@@ -34,7 +34,7 @@
 // ٧) **أخوات الرقم الواحد.** استدعاء مادةٍ برقمها يردّ كل من يحمل رقمها
 //    مرتّبةً بـ`duplicate_index`، لا الأولى وحدها: المرسوم المعدِّل يُدخل
 //    مادةً جديدة برقم مادةٍ قائمة، وردُّ الأولى يُخفي الثانية بلا أثر.
-import { normalizeArabic, normalizeArticleNo, extractArticleNo, ftsMatchExpression, stemMatchExpression } from './arabic';
+import { canonicalKey, normalizeArabic, normalizeArticleNo, extractArticleNo, ftsMatchExpression, stemMatchExpression } from './arabic';
 import { toHijri } from './hijri';
 import { embed, embedBatch } from './embed';
 import { uuid } from './crypto';
@@ -771,7 +771,8 @@ export function prepareChunk(raw: unknown, opts: ImportOptions = {}): PreparedCh
   }
   const o = raw as Record<string, unknown>;
 
-  const id = str(o.id);
+  // المعرّف بصورته المركّبة (`canonicalKey`): همزةٌ مفكوكة في المصدر لا تصنع معرّفاً لا يُستدعى.
+  const id = canonicalKey(str(o.id));
   if (!id) throw new ChunkError('missing_id', '`id` مطلوب — وهو المفتاح الأساسي الذي يقوم عليه الاستبدال');
   if (id.length > MAX_ID_LEN) throw new ChunkError('long_id', `\`id\` أطول من ${MAX_ID_LEN} حرفاً`);
 
@@ -780,7 +781,7 @@ export function prepareChunk(raw: unknown, opts: ImportOptions = {}): PreparedCh
   if (text.length > MAX_TEXT_LEN) throw new ChunkError('long_text', '`text` أطول من الحدّ المسموح');
 
   const articleNo = str(o.article_no) || null;
-  const lawTitle = str(o.law_title) || str(o.law_name) || str(o.title) || null;
+  const lawTitle = canonicalKey(str(o.law_title) || str(o.law_name) || str(o.title)) || null;
 
   let embedText = str(o.embed_text);
   let builtEmbedText = false;
@@ -826,7 +827,7 @@ export function prepareChunk(raw: unknown, opts: ImportOptions = {}): PreparedCh
   // النظام في `law_repealed` — فلا يُقرأ «ملغى» في `status` إلغاءً للمادة.
   const isRepealed = (!lawCard && status === 'repealed') || truthy(o.is_repealed) ? 1 : 0;
 
-  const lawId = str(o.law_id) || null;
+  const lawId = canonicalKey(str(o.law_id)) || null;
   const rawDocType = str(o.doc_type);
   // النوع يُقابَل كما تُقابَل الحالة: «نظام» و`law` معنىً واحد، وتركُهما
   // لغتين في عمودٍ واحد يجعل مرشّح النوع يعرض قيمتين له.
@@ -993,7 +994,7 @@ export function prepareChunk(raw: unknown, opts: ImportOptions = {}): PreparedCh
   return {
     id,
     law_id: lawId,
-    parent_law_id: str(o.parent_law_id) || null,
+    parent_law_id: canonicalKey(str(o.parent_law_id)) || null,
     doc_type: docType,
     article_no: articleNo,
     article_no_norm: normalizeArticleNo(articleNo),
@@ -3231,6 +3232,7 @@ export async function listLawChanges(
   const limit = Math.min(Math.max(opts.limit ?? 25, 1), 100);
   const offset = Math.max(opts.offset ?? 0, 0);
 
+  lawId = canonicalKey(lawId);
   const total = await env.DB.prepare('SELECT COUNT(*) AS n FROM legal_chunk_versions WHERE law_id = ?')
     .bind(lawId)
     .first<{ n: number }>();
@@ -3615,12 +3617,13 @@ function buildFilters(f: LegalFilters): { sql: string; binds: unknown[] } {
   if (!f.includeDefective) clauses.push(SOUND_SQL);
 
   if (f.lawId) {
+    const lawId = canonicalKey(f.lawId);
     if (f.withRegulations === false) {
       clauses.push('c.law_id = ?');
-      binds.push(f.lawId);
+      binds.push(lawId);
     } else {
       clauses.push('(c.law_id = ? OR c.parent_law_id = ?)');
-      binds.push(f.lawId, f.lawId);
+      binds.push(lawId, lawId);
     }
   }
   if (f.docType) {
@@ -4416,7 +4419,7 @@ export async function getChunkById(
   const row = await env.DB.prepare(
     `SELECT ${HIT_COLUMNS} FROM legal_chunks c WHERE c.id = ?${filters.sql} LIMIT 1`
   )
-    .bind(id, ...filters.binds)
+    .bind(canonicalKey(id), ...filters.binds)
     .first<HitRow>();
   return row ? toHit(row) : null;
 }
@@ -4426,7 +4429,7 @@ export async function getChunkById(
  * أو لم يوجد يسقط. بشرط `getChunkById` نفسه.
  */
 export async function getChunksByIds(env: Env, ids: string[], includeRepealed = false): Promise<LegalHit[]> {
-  const unique = [...new Set(ids)];
+  const unique = [...new Set(ids.map(canonicalKey))];
   const filters = buildFilters({ includeRepealed });
   const byId = new Map<string, LegalHit>();
   for (let i = 0; i < unique.length; i += IN_CHUNK) {
@@ -4450,7 +4453,7 @@ export async function getChunksByIds(env: Env, ids: string[], includeRepealed = 
  */
 export async function hiddenReason(env: Env, id: string): Promise<'missing' | 'repealed' | 'review'> {
   const row = await env.DB.prepare(`SELECT NOT (${EFFECTIVE_SQL}) AS repealed FROM legal_chunks c WHERE c.id = ?`)
-    .bind(id)
+    .bind(canonicalKey(id))
     .first<{ repealed: number }>();
   if (!row) return 'missing';
   return row.repealed ? 'repealed' : 'review';
@@ -4468,7 +4471,7 @@ export async function resolveLawByTitle(
   env: Env,
   title: string
 ): Promise<{ lawId: string | null; ambiguous: boolean }> {
-  const clean = title.trim();
+  const clean = canonicalKey(title);
   if (!clean) return { lawId: null, ambiguous: false };
   const rows = await env.DB.prepare(
     'SELECT DISTINCT law_id FROM legal_chunks WHERE law_title = ? AND law_id IS NOT NULL LIMIT 2'
@@ -4530,7 +4533,7 @@ export async function getChunkAmendment(env: Env, id: string): Promise<ChunkAmen
             prior_review_status, prior_reviewed_by, prior_reviewed_at, prior_review_text, prior_review_note
      FROM legal_chunks WHERE id = ? LIMIT 1`
   )
-    .bind(id)
+    .bind(canonicalKey(id))
     .first<
       Omit<ChunkAmendment, 'versions' | 'events' | 'instruments' | 'prior_review'> & {
         text_versions: string | null;
@@ -5409,6 +5412,7 @@ export async function lawArticleStats(env: Env, lawId: string): Promise<LawArtic
  * بلفظها كما ورد: الترشيح يُطابقها مطبَّعةً، والعرضُ يعرضها كما كُتبت.
  */
 export async function listLawBooks(env: Env, lawId: string): Promise<string[]> {
+  lawId = canonicalKey(lawId);
   const rows = await env.DB.prepare(
     `SELECT book, MIN(seq) AS first FROM legal_chunks
      WHERE law_id = ? AND book IS NOT NULL AND book <> ''
@@ -5441,6 +5445,7 @@ export async function getLawWithRegulations(
      نظامٍ أبوه هذا فيه مادةٌ واحدة على الأقل `parent_law_id` فيها هذا، فلا يفوت
      الاستعلامَ أحدٌ ممّا كانت القائمة الكاملة تعطيه. والفهرسان `idx_legal_law`
      و`idx_legal_parent` يحملانه. */
+  lawId = canonicalKey(lawId);
   const rows = await env.DB.prepare(
     `${LAW_SUMMARY_SELECT}
      WHERE c.law_id = ? OR c.law_id IN (SELECT law_id FROM legal_chunks WHERE parent_law_id = ?)
