@@ -3287,6 +3287,43 @@ await check('٣٩ · «قرار وزاري» نوعٌ مسجَّل يشمل ال
   q("DELETE FROM legal_chunks WHERE law_id IN ('labor-md', 'free-md')");
 });
 
+// ── المعرّف بصورته المركّبة (هجرة 0052): همزةٌ مفكوكة في المصدر لا تصنع مادةً لا تُستدعى ──
+// في نوفمبر 2026 استُورد 26 نظاماً معرّفاتُها من عناوين فيها «ئ» ياءً وهمزةً مستقلّة
+// (U+064A U+0654) و«أ» ألفاً وهمزة (U+0627 U+0654): يجدها البحث ولا يفتحها `get_article`.
+await check('المعرّف وعنوان النظام يُركَّبان عند الاستيراد، والاستدعاء يجدهما بأيّ الصورتين', async () => {
+  const composed = 'اللائحة-التنفيذية-لأنشطة-تأجير-الدراجات';
+  const split = composed.replace('ئ', '\u064A\u0654').replace('أ', '\u0627\u0654');
+  assert.notEqual(split, composed);
+  const p = lib.parseJsonl(
+    JSON.stringify({
+      id: `${split}/art-001`,
+      law_id: split,
+      doc_type: 'لائحة',
+      article_no: '1',
+      status: 'active',
+      law_title: 'اللائحة التنفيذية لأنشطة تأجير الدراجات'.replace('ئ', '\u064A\u0654'),
+      text: 'يُقصد بالألفاظ الآتية المعاني المبيّنة أمام كلٍّ منها.',
+      embed_text: 'اللائحة التنفيذية لأنشطة تأجير الدراجات — المادة 1.',
+    })
+  );
+  assert.equal(p.errors.length, 0, JSON.stringify(p.errors));
+  assert.equal(p.rows[0].id, `${composed}/art-001`, 'المعرّف خُزّن مفكوكاً');
+  assert.equal(p.rows[0].law_id, composed, 'معرّف النظام خُزّن مفكوكاً');
+  await lib.upsertLegalChunks(env, p.rows);
+
+  // بالصورة المركّبة وبالمفكوكة — كما قد ترد من رابطٍ أو أداة.
+  for (const id of [`${composed}/art-001`, `${split}/art-001`]) {
+    assert.ok(await lib.getChunkById(env, id, true), `لم تُستدعَ المادة بـ${id === `${split}/art-001` ? 'المفكوك' : 'المركّب'}`);
+  }
+  for (const lawId of [composed, split]) {
+    const { total } = await lib.listLawArticles(env, lawId, { limit: 5 });
+    assert.equal(total, 1, 'مواد النظام لم تُسرد بمعرّفه');
+  }
+  const byTitle = await lib.resolveLawByTitle(env, 'اللائحة التنفيذية لأنشطة تأجير الدراجات');
+  assert.equal(byTitle.lawId, composed, 'العنوان المركّب لم يطابق');
+  q(`DELETE FROM legal_chunks WHERE law_id = '${composed}'`);
+});
+
 console.log('\nفحص عقد استيراد المحتوى النظامي — NAF-legal\n');
 console.log(results.join('\n'));
 console.log(

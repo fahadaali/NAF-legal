@@ -51,7 +51,7 @@ import type { LegalHit, LawSummary } from '../lib/legal';
 import { joinArticleParts, fromLegalHit, formatRagBlock } from '../lib/rag';
 import { approvedIssues } from '../lib/research/issues';
 import { searchPrinciples, formatPrincipleBlock, listPrincipleCollections, PRINCIPLE_SEARCH_MAX } from '../lib/principles';
-import { arabicGlobPatterns, arabicMatchSql } from '../lib/arabic';
+import { arabicGlobPatterns, arabicMatchSql, canonicalKey } from '../lib/arabic';
 import { dualDate } from '../lib/hijri';
 import { argBool, argInt, argString } from './protocol';
 import type { McpTool, McpToolResult } from './protocol';
@@ -726,7 +726,7 @@ export function readTools(env: Env): McpTool[] {
       async run(args) {
         const id = argString(args, 'id', 300);
         if (!id) return refuse('id مطلوب.');
-        const base = articleBaseId(id);
+        const base = articleBaseId(canonicalKey(id));
         // البوابةُ نفسها التي في `get_article`: مادةٌ محجوبة — بانتظار المراجعة أو
         // معطوبة أو ملغاة — لا تُكشف إحالاتُها ولا يُقال إنها موجودة.
         if (!(await getChunkById(env, base))) {
