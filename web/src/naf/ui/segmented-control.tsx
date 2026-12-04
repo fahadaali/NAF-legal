@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.12.0 — العنصر «naf-segmented-control».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.14.0 — العنصر «naf-segmented-control».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -35,6 +35,8 @@ export interface SegmentedOption<T extends string = string> {
   /** أيقونة بلا نصّ: label يبقى اسمَ الخيار لقارئ الشاشة وفي title. */
   iconOnly?: boolean
   disabled?: boolean
+  /** عددٌ منسَّقٌ من naf-format بعد الاسم — كمرشّحٍ يعدّ ما تحت كل خيار. يُعزل اتجاهه هنا. */
+  count?: React.ReactNode
 }
 
 export interface SegmentedControlProps<T extends string = string>
@@ -138,6 +140,11 @@ function SegmentedControlInner<T extends string>(
           >
             {Icon ? <Icon size={icon} aria-hidden /> : null}
             {option.iconOnly ? null : option.label}
+            {option.count != null && !option.iconOnly ? (
+              <span className="tabular-nums">
+                <bdi>{option.count}</bdi>
+              </span>
+            ) : null}
           </button>
         )
       })}
