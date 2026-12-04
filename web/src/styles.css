@@ -200,11 +200,6 @@ a { color: var(--primary); }
   background: var(--card);
 }
 .chat-header .ch-title { font-weight: 600; font-size: var(--text-base); line-height: var(--text-base--line-height); flex: 1; color: var(--foreground); }
-.folder-select {
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); border: 1px solid var(--border);
-  background: var(--input); color: var(--foreground); font-family: inherit;
-}
-.folder-select:focus { border-color: var(--ring); }
 .msg-actions button.fb-on { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
 .chat-header .ch-badge {
   font-size: var(--text-sm); line-height: var(--text-sm--line-height); padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); font-weight: 700;
@@ -450,28 +445,23 @@ a { color: var(--primary); }
   display: inline-flex; align-items: center; gap: var(--space-2);
   font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground);
 }
-/* شكلُ `.folder-select` نفسه: قائمةٌ صغيرة في ترويسة أو شريط، لا حقلُ نموذج. */
-.reply-length-select {
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); border: 1px solid var(--border);
-  background: var(--input); color: var(--foreground); font-family: inherit;
-}
-.reply-length-select:focus { border-color: var(--ring); }
 
 .composer-box {
   display: flex; align-items: flex-end; gap: var(--space-2); border: 1px solid var(--border);
   border-radius: var(--radius-card); padding: var(--space-2); background: var(--input); transition: border-color 0.2s;
 }
 /* حقلُ الكتابة بلا حلقةٍ (‎outline: none‎ أدناه) لأن الصندوق كلَّه هو الحقل في
-   عين القارئ: الحلقةُ عليه، بالرمزين نفسيهما. */
-.composer-box:focus-within {
-  border-color: var(--ring);
-  outline: var(--focus-ring-width) solid var(--ring);
-  outline-offset: var(--focus-ring-offset);
-}
+   عين القارئ: الحلقةُ عليه، وهي حلقة السجلّ نفسها بأصنافها على العنصر
+   (focus-within:ring-2 ring-ring ring-offset-2). وهنا لونُ الحدّ وحده. */
+.composer-box:focus-within { border-color: var(--ring); }
+.composer-box.on-card { background: var(--card); }
+/* يقف الحقل عند ١٢rem من السلّم (‎--spacing × 48‎) ويتمرّر ما زاد. */
 .composer-box textarea {
   flex: 1; border: none; background: none; resize: none; color: var(--foreground);
-  font-family: inherit; font-size: var(--text-base); line-height: var(--text-base--line-height); max-height: 200px; outline: none;
+  font-family: inherit; font-size: var(--text-base); line-height: var(--text-base--line-height);
+  max-height: calc(var(--spacing) * 48); outline: none;
 }
+.composer-box textarea.is-compact { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .composer-hint { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-2); text-align: center; }
 
 /* ── المصادقة ── */

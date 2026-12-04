@@ -10,6 +10,7 @@ import { Spinner } from '../naf/ui/spinner';
 import { StatCard } from '../naf/ui/stat-card';
 import { Table, TableBody, TableRow, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Select } from '../naf/ui/select';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
 export default function CaseFile({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
@@ -51,9 +52,14 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
         ) : (
           <>
             <div className="user-add-row">
-              <select value={active} onChange={(e) => setActive(e.target.value)} style={{ minWidth: 260 }}>
+              <Select
+                aria-label="القضية"
+                wrapperClassName="w-auto min-w-64"
+                value={active}
+                onChange={(e) => setActive(e.target.value)}
+              >
                 {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
-              </select>
+              </Select>
               {active && (
                 <a href={api.caseExportUrl(active)} download>
                   <Button size="sm"><Icon.export size={ICON_SM} aria-hidden /> تصدير حزمة القضية (ZIP)</Button>

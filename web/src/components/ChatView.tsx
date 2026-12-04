@@ -29,6 +29,7 @@ import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAtta
 import { usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 import { Button } from '../naf/ui/button';
+import { Select } from '../naf/ui/select';
 
 interface Props {
   conversationId: string | null;
@@ -902,14 +903,21 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
         <span className="ch-title">{convTitle || 'محادثة جديدة'}</span>
         {convOrigin && <OriginTag client={convOrigin.client} />}
         {folders.length > 0 && (
-          <select className="folder-select" value={convFolder} onChange={(e) => assignFolder(e.target.value)} title="ربط بقضية">
+          <Select
+            size="sm"
+            wrapperClassName="w-auto"
+            aria-label="ربط بقضية"
+            title="ربط بقضية"
+            value={convFolder}
+            onChange={(e) => assignFolder(e.target.value)}
+          >
             <option value="">بدون قضية</option>
             {folders.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.name}
               </option>
             ))}
-          </select>
+          </Select>
         )}
         {convType && <span className="ch-badge">{labelFor(convType)}</span>}
       </div>
@@ -1103,8 +1111,9 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
           <div className="composer-controls">
             <label className="reply-length">
               طول الرد
-              <select
-                className="reply-length-select"
+              <Select
+                size="sm"
+                wrapperClassName="w-auto"
                 value={replyLength}
                 onChange={(e) => setReplyLength(e.target.value as typeof replyLength)}
               >
@@ -1113,10 +1122,10 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
                     {o.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
-          <div className="composer-box">
+          <div className="composer-box focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
             <input
               ref={fileInput}
               type="file"

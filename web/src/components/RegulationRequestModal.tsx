@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_MD } from '../lib/icons';
 import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
 import { SegmentedControl } from '../naf/ui/segmented-control';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
+import { Textarea } from '../naf/ui/textarea';
 
 // نافذة طلب إضافة نظام غير موجود في قاعدة المعرفة.
 // تُفتح من موضعين بالبيانات نفسها: من داخل المحادثة حين يتبيّن أن الإسناد
@@ -30,6 +33,7 @@ export default function RegulationRequestModal({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const id = useId();
 
   const submit = async () => {
     if (!name.trim()) {
@@ -66,24 +70,26 @@ export default function RegulationRequestModal({
         <div className="modal-body intake-body">
           <ErrorBox message={error} className="mb-4" />
 
-          <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 0 }}>
+          <p className="mb-4 text-sm text-muted-foreground">
             يصل الطلب إلى مسؤول النظام لرفع النظام إلى قاعدة المعرفة. اسم النظام وحده مطلوب، وبقيّة الحقول اختيارية.
           </p>
 
-          <div className="field">
-            <label>
-              اسم النظام <span style={{ color: 'var(--destructive)' }}>*</span>
-            </label>
-            <input
+          <Field className="mb-4">
+            <Label htmlFor={`${id}-name`}>
+              اسم النظام <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id={`${id}-name`}
+              required
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="مثال: نظام المعاملات المدنية"
               autoFocus
             />
-          </div>
+          </Field>
 
-          <div className="field">
-            <label>هل يوجد له لائحة تنفيذية؟</label>
+          <Field className="mb-4">
+            <Label id={`${id}-bylaw`}>هل يوجد له لائحة تنفيذية؟</Label>
             <SegmentedControl
               aria-label="هل يوجد له لائحة تنفيذية"
               size="sm"
@@ -97,36 +103,37 @@ export default function RegulationRequestModal({
                 if (v === 'no') setBylawUrl('');
               }}
             />
-          </div>
+          </Field>
 
-          <div className="field">
-            <label>رابط النظام (اختياري)</label>
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" dir="ltr" style={{ textAlign: 'end' }} />
-          </div>
+          {/* الرابط لاتينيّ فيُكتب من اليسار، ويحاذي حافّة الحقل في الصفحة العربية. */}
+          <Field className="mb-4">
+            <Label htmlFor={`${id}-url`}>رابط النظام (اختياري)</Label>
+            <Input id={`${id}-url`} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" dir="ltr" className="text-end" />
+          </Field>
 
           {hasBylaw === true && (
-            <div className="field">
-              <label>رابط اللائحة (اختياري)</label>
-              <input
+            <Field className="mb-4">
+              <Label htmlFor={`${id}-bylaw-url`}>رابط اللائحة (اختياري)</Label>
+              <Input
+                id={`${id}-bylaw-url`}
                 value={bylawUrl}
                 onChange={(e) => setBylawUrl(e.target.value)}
                 placeholder="https://"
                 dir="ltr"
-                style={{ textAlign: 'end' }}
+                className="text-end"
               />
-            </div>
+            </Field>
           )}
 
-          <div className="field">
-            <label>ملاحظة (اختياري)</label>
-            <textarea
-              className="intake-textarea"
-              style={{ minHeight: 90 }}
+          <Field>
+            <Label htmlFor={`${id}-note`}>ملاحظة (اختياري)</Label>
+            <Textarea
+              id={`${id}-note`}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="سبب الحاجة إليه أو المادة المطلوبة تحديداً…"
             />
-          </div>
+          </Field>
         </div>
 
         <div className="modal-foot">
@@ -134,7 +141,6 @@ export default function RegulationRequestModal({
             إلغاء
           </Button>
           <Button size="lg"
-            style={{ padding: '11px 26px' }}
             onClick={submit}
             disabled={busy}
           >

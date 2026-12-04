@@ -20,6 +20,8 @@ import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
 
 /** «مربوط» أو «غير مربوط» — أيقونة ونصّ، لا لونٌ وحده (§6). */
 function StatusPill({ status }: { status: 'connected' | 'not_connected' }) {
@@ -61,13 +63,18 @@ function ConnectUrl() {
   };
   return (
     <div className="mcp-url">
-      <label className="mcp-url-label" htmlFor="mcp-url">
+      <Label htmlFor="mcp-url" className="mb-2 block">
         رابط الربط
-      </label>
+      </Label>
       <div className="mcp-url-row">
-        <div className="field mcp-url-field">
-          <input id="mcp-url" value={url} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} />
-        </div>
+        <Input
+          id="mcp-url"
+          className="min-w-0 grow basis-64"
+          value={url}
+          readOnly
+          dir="ltr"
+          onFocus={(e) => e.currentTarget.select()}
+        />
         <Button size="sm" onClick={copy}>
           <Icon.copy size={ICON_SM} aria-hidden /> {copied ? 'تم النسخ' : 'نسخ الرابط'}
         </Button>
@@ -286,9 +293,9 @@ export function AiToolsAdmin() {
         الضيف يربط أداته ببريده ورمز تحقق، فيقرأ الأنظمة واللوائح ومكتبة البنود ولا يُحفظ له شيء. لا حساب له في المنصة.
       </p>
       <form className="mcp-guest-form" onSubmit={add}>
-        <div className="field">
-          <label htmlFor="mcp-guest-email">البريد الإلكتروني</label>
-          <input
+        <Field className="grow basis-64">
+          <Label htmlFor="mcp-guest-email">البريد الإلكتروني</Label>
+          <Input
             id="mcp-guest-email"
             type="email"
             dir="ltr"
@@ -297,7 +304,7 @@ export function AiToolsAdmin() {
             autoComplete="off"
             required
           />
-        </div>
+        </Field>
         <Button size="sm" type="submit" disabled={busy === 'add' || !email.trim()}>
           <Icon.add size={ICON_SM} aria-hidden /> إضافة ضيف
         </Button>

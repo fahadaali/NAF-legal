@@ -9,6 +9,7 @@ import PeerReviewStatus from './PeerReviewStatus';
 import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
 import { Button } from '../naf/ui/button';
+import { Input } from '../naf/ui/input';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -98,16 +99,23 @@ export default function ReviewPage({ token }: { token: string }) {
             </div>
           ))}
 
-          <div className="field" style={{ marginTop: 'var(--space-4)' }}>
-            <input placeholder="اسمك (اختياري)" value={author} onChange={(e) => setAuthor(e.target.value)} />
-          </div>
-          <div className="composer-box" style={{ background: 'var(--card)' }}>
+          <Input
+            className="my-4"
+            aria-label="اسمك (اختياري)"
+            placeholder="اسمك (اختياري)"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+          />
+          {/* صندوق الملاحظة محلّيّ كصندوق المحادثة: الصندوق كلّه هو الحقل،
+              وحلقة التركيز عليه (focus-within) لا على النصّ داخله. */}
+          <div className="composer-box on-card focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
             <textarea
+              className="is-compact"
+              aria-label="اكتب ملاحظتك على المسودّة…"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="اكتب ملاحظتك على المسودّة…"
               rows={2}
-              style={{ flex: 1, border: 'none', background: 'none', resize: 'none', color: 'var(--foreground)', fontFamily: 'inherit', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', outline: 'none' }}
             />
             <Button size="icon-md" className="send-btn" onClick={addComment} disabled={busy || !body.trim()} aria-label="إرسال">
               <Icon.send size={ICON_MD} aria-hidden />
