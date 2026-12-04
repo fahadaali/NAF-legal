@@ -16,6 +16,7 @@ import {
   MenuButton,
   PanelToggle,
   Rail,
+  RailItem,
   ShellBackdrop,
   useShell,
   type RailPlatform,
@@ -37,6 +38,7 @@ import { cn } from './naf/lib/utils';
  * المواعيد، الأدوات، الدعم) يُحمَّل في الخلفية بعد أوّل رسم (`preloadScreens`)،
  * فلا ينتظر أوّلَ ضغطةٍ عليه. والمحادثة نفسها في الحزمة: هي الشاشة الأولى. */
 const loadAdmin = () => import('./components/Admin');
+type AdminTab = import('./components/Admin').AdminTab;
 const loadMembers = () => import('./components/Members');
 const loadTools = () => import('./components/Tools');
 const loadDeadlines = () => import('./components/Deadlines');
@@ -61,7 +63,7 @@ const ConnectConsent = lazy(() => loadConnect().then((m) => ({ default: m.Connec
 /** شاشاتُ المستخدم العادي — تُجلب في وقت فراغ المتصفّح بعد أوّل رسم. */
 function preloadScreens(role: string): void {
   const run = () => {
-    const all = [loadSearch, loadCase, loadDeadlines, loadTools, loadSupport, loadAiTools];
+    const all: Array<() => Promise<unknown>> = [loadSearch, loadCase, loadDeadlines, loadTools, loadSupport, loadAiTools];
     if (role === 'admin') all.push(loadAdmin, loadMembers);
     for (const load of all) load().catch(() => {});
   };
@@ -305,6 +307,15 @@ function AppBody({
     setOpen(false);
   };
 
+  /* «الإعدادات» تبويبٌ في لوحة الإدارة، وله رابطان: آخر الشريط و«النظام» في
+     اللوحة (naf-ui v2.13.0). كلاهما يفتح الشاشة على التبويب مباشرة. والتبويب
+     هنا لا في الشاشة ليُعلَّم الرابط الحاليّ بحسبه. */
+  const [adminTab, setAdminTab] = useState<AdminTab>('kb');
+  const openSettings = () => {
+    setAdminTab('settings');
+    openView('admin');
+  };
+
   return (
     <>
       <ShellBackdrop />
@@ -318,7 +329,21 @@ function AppBody({
         platforms={platforms}
         currentId={platform ?? undefined}
         mark={<NafLogo variant="mark" onSurface="deep" alt="ناف" className="h-full" />}
-      />
+      >
+        {user.role === 'admin' && (
+          <RailItem
+            href="?v=admin"
+            label="الإعدادات"
+            /* بمقاس خانة «كل المنصات» في Rail نفسه (22) — خانات الشريط بمقاسٍ واحد. */
+            icon={<Icon.settings size={22} aria-hidden />}
+            current={view === 'admin' && adminTab === 'settings'}
+            onClick={(e) => {
+              e.preventDefault();
+              openSettings();
+            }}
+          />
+        )}
+      </Rail>
 
       {/* الشريط أوّلَ الهيكل: جهة البداية هي اليمين في RTL. كان آخره فوقع
           يساراً وحده بين المنصات الخمس. */}
@@ -335,7 +360,12 @@ function AppBody({
           setActiveConv(null);
           openView('chat');
         }}
-        onOpenAdmin={() => openView('admin')}
+        onOpenAdmin={() => {
+          setAdminTab('kb');
+          openView('admin');
+        }}
+        onOpenSettings={openSettings}
+        settingsActive={adminTab === 'settings'}
         onOpenMembers={() => openView('members')}
         onOpenTools={() => openView('tools')}
         onOpenDeadlines={() => openView('deadlines')}
@@ -392,7 +422,7 @@ function AppBody({
             readOnly={user?.role === 'viewer'}
           />
         )}
-        {view === 'admin' && <Admin />}
+        {view === 'admin' && <Admin tab={adminTab} onTabChange={setAdminTab} />}
         {view === 'members' && <Members />}
         {view === 'tools' && <Tools />}
         {view === 'deadlines' && <Deadlines />}

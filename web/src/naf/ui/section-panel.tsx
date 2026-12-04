@@ -1,7 +1,6 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.12.0 — العنصر «naf-section-panel».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.15.0 — العنصر «naf-section-panel».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
-   أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
-   أنماطه في ../naf-app-shell.css، وبنيته في naf-section-panel.md في السجلّ. */
+   أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
 "use client"
 
@@ -169,7 +168,9 @@ export const SectionPanel = React.forwardRef<HTMLElement, SectionPanelProps>(
     },
     ref
   ) => {
-    if (process.env.NODE_ENV !== "production" && sections.length > MAX_UNGROUPED) {
+    // بلا process.env: المكوّن يُستهلك في Vite وNext معاً، وVite لا يعرّف process
+    // في الواجهة. والتنبيه لا يظهر إلا لمنصةٍ خالفت القاعدة، فلا ضجيج منه.
+    if (sections.length > MAX_UNGROUPED) {
       console.warn(
         `SectionPanel: ${sections.length} أقسام بلا عنوان. فوق ${MAX_UNGROUPED} تُوزَّع على المجموعات الأربع — naf-terms.md «مجموعات التنقّل».`
       )

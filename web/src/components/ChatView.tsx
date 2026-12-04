@@ -1142,7 +1142,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
                   {uploading ? <Spinner /> : <Icon.attachment size={ICON_SM} aria-hidden />}
                 </Button>
                 <Button
-                  variant={internet ? 'default' : 'outline'}
+                  variant="outline"
                   size="icon-sm"
                   title="البحث في الإنترنت"
                   aria-label="البحث في الإنترنت"
@@ -1166,7 +1166,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
                   <Icon.clauseBank size={ICON_SM} aria-hidden />
                 </Button>
                 <Button
-                  variant={bilingual ? 'default' : 'outline'}
+                  variant="outline"
                   size="icon-sm"
                   title="مخرَج ثنائي اللغة (عربي/إنجليزي)"
                   aria-label="مخرَج ثنائي اللغة (عربي/إنجليزي)"

@@ -85,6 +85,7 @@ import {
   Plug,
   UserRound,
   SlidersHorizontal,
+  Settings,
   SpellCheck,
   Square,
   SquarePen,
@@ -231,6 +232,7 @@ export const Icon = {
   notifications: Bell,     // الإشعارات
   menu: Menu,              // القائمة
   adminPanel: SlidersHorizontal, // لوحة الإدارة — وليست Settings (إعدادات) ولا LayoutDashboard (لوحة التحكم)
+  settings: Settings,      // الإعدادات — في الشريط وفي «النظام»، رابطان لشاشة واحدة (naf-ui v2.13.0)
   next: ArrowLeft,         // التالي
   light: Sun,              // المظهر: الوضع الفاتح
   dark: Moon,              // المظهر: الوضع الداكن

@@ -49,8 +49,18 @@ const TABS: [Tab, string][] = [
   ['audit', 'سجل التدقيق'],
 ];
 
-export default function Admin() {
-  const [tab, setTab] = useState<Tab>('kb');
+/* التبويب بيد الصفحة حين تمرّره: رابط «الإعدادات» في الشريط وفي «النظام»
+   يفتح هذه الشاشة على تبويب «الإعدادات» مباشرة، ويُعلَّم الرابط الحاليّ بحسبه.
+   وبلا مَعلَم تحفظ الشاشة تبويبها بنفسها كما كانت. */
+export type AdminTab = Tab;
+
+export default function Admin({ tab: tabProp, onTabChange }: { tab?: Tab; onTabChange?: (tab: Tab) => void } = {}) {
+  const [ownTab, setOwnTab] = useState<Tab>('kb');
+  const tab = tabProp ?? ownTab;
+  const setTab = (t: Tab) => {
+    setOwnTab(t);
+    onTabChange?.(t);
+  };
   const [pendingRequests, setPendingRequests] = useState(0);
   /* حاوية التمرير الوحيدة في الشاشة. تُمرَّر إلى الأبناء ليُعيدوها إلى أعلاها
      عند تبدّل ما تعرضه — التفصيل في `lib/scrollBox.tsx`. */

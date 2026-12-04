@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.11.0 — العنصر «button».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.15.0 — العنصر «naf-button».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -11,6 +11,10 @@ import { cn } from "../lib/utils"
 // ثلاثة ارتفاعات فقط: sm و md و lg — و md هو الافتراضي.
 // والانحناء rounded-sm: الزرّ عنصرُ تحكّم، أصغر سطوح السلّم الخمسة (§٤).
 // حلقة التركيز إلزامية وظاهرة في كل الحالات.
+//
+// زرّ التشغيل والإطفاء (المحاذاة، العريض، البحث في الإنترنت) يحمل aria-pressed،
+// ويُرى مضغوطاً بما تُرى به FilterChip المختارة: سطح primary-soft ونصّ
+// primary-strong — لا outline تختلف عن الأصل بحدٍّ لا يكاد يُرى في الداكن.
 const buttonVariants = cva(
   cn(
     "inline-flex items-center justify-center gap-2 whitespace-nowrap",
@@ -18,6 +22,7 @@ const buttonVariants = cva(
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
     "disabled:pointer-events-none disabled:opacity-50",
+    "aria-pressed:bg-primary-soft aria-pressed:text-primary-strong",
     "[&_svg]:size-5 [&_svg]:shrink-0"
   ),
   {

@@ -411,6 +411,92 @@
   padding-inline: var(--space-3);
 }
 
+/* ── صفّ السجلّ (PanelRecord) — سطرٌ واحد، والإجراءات في «المزيد» ── */
+.naf-record-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding-block: var(--space-1) var(--space-2);
+}
+
+.naf-record-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.naf-record-day-heading {
+  padding: var(--space-2) var(--space-3) 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+}
+
+/* الزرّ فوق الصفّ في طرفه، داخل خلفية الصفّ الحاليّ لا خارجها، وموضعه
+   محجوزٌ بحشو الطرف فلا يغطّي الوقت. */
+.naf-record {
+  position: relative;
+}
+
+.naf-record-main {
+  padding-inline-end: calc(var(--space-8) + var(--space-2));
+}
+
+.naf-record-meta {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* «المزيد» موضعه محجوزٌ دائماً فلا يقفز الوقت حين يظهر. يظهر عند المرور
+   والتركيز وفي الصفّ الحاليّ، وعلى اللمس دائماً — لا مرور هناك يُظهره. */
+.naf-record-more {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  border: none;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s, background-color 0.12s;
+}
+
+.naf-record:hover .naf-record-more,
+.naf-record:focus-within .naf-record-more,
+.naf-record.is-active .naf-record-more,
+.naf-record-more[data-state='open'] {
+  opacity: 1;
+}
+
+.naf-record-more:hover {
+  background: var(--surface-inset);
+  color: var(--foreground);
+}
+
+@media (hover: none) {
+  .naf-record-more {
+    opacity: 1;
+  }
+}
+
+.naf-record-empty {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--muted-foreground);
+}
+
 .naf-nav-label {
   min-width: 0;
   overflow: hidden;
@@ -823,6 +909,7 @@
 
 .naf-rail-item:focus-visible,
 .naf-nav-link:focus-visible,
+.naf-record-more:focus-visible,
 .naf-icon-btn:focus-visible,
 .naf-platforms-link:focus-visible,
 .naf-account:focus-visible,
