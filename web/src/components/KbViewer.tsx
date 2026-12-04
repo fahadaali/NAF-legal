@@ -53,7 +53,7 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
             {target.kind === 'pdf' ? 'PDF ' : target.kind === 'image' ? <Icon.fileImage size={ICON_SM} aria-hidden /> : <Icon.fileText size={ICON_SM} aria-hidden />}{' '}
             {target.title}
           </span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {target.kind === 'text' && (
               <button className="btn-sm" onClick={copyAll}>{copied ? 'تم النسخ' : 'نسخ الكل'}</button>
             )}

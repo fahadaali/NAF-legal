@@ -68,7 +68,7 @@ export default function RegulationRequestModal({
         <div className="modal-body intake-body">
           {error && <div className="error-box">{error}</div>}
 
-          <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem', marginTop: 0 }}>
+          <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 0 }}>
             يصل الطلب إلى مسؤول النظام لرفع النظام إلى قاعدة المعرفة. اسم النظام وحده مطلوب، وبقيّة الحقول اختيارية.
           </p>
 

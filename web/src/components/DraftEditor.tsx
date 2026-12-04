@@ -144,7 +144,7 @@ export default function DraftEditor({
       <div className="modal-card" {...modalCardProps}>
         <div className="modal-head">
           <span className="modal-title"><Icon.edit size={ICON_SM} aria-hidden /> {title}</span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {approval ? (
               <span className="pill ready" title={`اعتمدها ${approval.approver ?? ''}`}><Icon.approved size={ICON_SM} aria-hidden /> معتمد</span>
             ) : (
@@ -162,7 +162,7 @@ export default function DraftEditor({
           </button>
         </div>
 
-        <div className="modal-body" style={{ padding: 16 }}>
+        <div className="modal-body" style={{ padding: 'var(--space-4)' }}>
           {loading ? (
             <div className="empty-state"><span className="spinner" /></div>
           ) : tab === 'edit' ? (
@@ -182,11 +182,11 @@ export default function DraftEditor({
                 <div key={v.id} className="version-row">
                   <div>
                     <strong>النسخة {v.version}</strong>
-                    <span style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem', marginInlineStart: 8 }}>
+                    <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginInlineStart: 'var(--space-2)' }}>
                       <bdi>{formatDate(v.created_at)} {formatTime(v.created_at)}</bdi> {v.note ? `— ${v.note}` : ''}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
                     <button className="btn-sm" onClick={() => setCompareWith(compareWith?.id === v.id ? null : v)}>
                       {compareWith?.id === v.id ? 'إخفاء المقارنة' : 'مقارنة بالحالية'}
                     </button>
@@ -236,7 +236,7 @@ function DiffView({ oldText, newText }: { oldText: string; newText: string }) {
             {r.kind === 'removed' ? '−' : '+'} {r.text}
           </div>
         ))}
-      {rows.every((r) => r.kind === 'same') && <div style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>لا فروق.</div>}
+      {rows.every((r) => r.kind === 'same') && <div style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا فروق.</div>}
     </div>
   );
 }

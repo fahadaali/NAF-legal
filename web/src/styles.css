@@ -215,13 +215,13 @@ a { color: var(--primary); }
 /* .main كانت هنا — صارت .naf-main في السجلّ. */
 
 /* ── شاشة اختيار النوع ── */
-.picker { flex: 1; overflow-y: auto; padding: 48px var(--space-6); position: relative; }
+.picker { flex: 1; overflow-y: auto; padding: var(--space-12) var(--space-6); position: relative; }
 .picker-inner { max-width: 900px; margin: 0 auto; }
 .picker h1 {
   font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); margin: 0 0 var(--space-2); font-weight: 700; letter-spacing: -0.5px;
   color: var(--foreground);
 }
-.picker .lead { color: var(--muted-foreground); margin: 0 0 32px; font-size: var(--text-base); line-height: var(--text-base--line-height); }
+.picker .lead { color: var(--muted-foreground); margin: 0 0 var(--space-8); font-size: var(--text-base); line-height: var(--text-base--line-height); }
 .picker-group-title { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--primary); margin: var(--space-6) 0 var(--space-3); font-weight: 700; letter-spacing: 0.3px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--space-4); }
 .card {
@@ -543,7 +543,7 @@ a { color: var(--primary); }
 .auth-card {
   width: 100%; max-width: 410px; position: relative; z-index: 1;
   background: var(--card);
-  border: 1px solid var(--border); border-radius: var(--radius-card); padding: 40px 32px; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-10) var(--space-8); box-shadow: var(--shadow-lg);
 }
 .auth-brand { text-align: center; margin-bottom: var(--space-6); }
 .auth-brand .brand-logo, .auth-brand .brand-logo-img { margin: 0 auto var(--space-4); width: 64px; height: 64px; border-radius: var(--radius-control); }
@@ -580,7 +580,7 @@ a { color: var(--primary); }
 }
 
 /* ── لوحة الإدارة والأدوات ── */
-.admin-wrap { flex: 1; overflow-y: auto; padding: 32px; }
+.admin-wrap { flex: 1; overflow-y: auto; padding: var(--space-8); }
 .admin-inner { max-width: 1020px; margin: 0 auto; }
 /* عنوان اللوحة من السلّم لا بقيمةٍ في السطر: كان `1.5rem` مكتوباً في
    `style` فلا يتبع السلّم ولا يظهر في بحث الانحراف. */
@@ -634,7 +634,7 @@ a { color: var(--primary); }
 /* جدول أعرض من الشاشة: يُمرَّر داخل حاويته، لا داخل الصفحة */
 .table-scroll { overflow-x: auto; }
 .section-title { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: 700; margin: var(--space-6) 0 var(--space-2); color: var(--foreground); }
-.empty-state { text-align: center; color: var(--muted-foreground); padding: 44px; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+.empty-state { text-align: center; color: var(--muted-foreground); padding: var(--space-11); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-bottom: var(--space-2); }
 .stat-card {
   background: var(--card);
@@ -645,7 +645,7 @@ a { color: var(--primary); }
 }
 .stat-lbl { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-1); }
 .dropzone {
-  border: 2px dashed var(--border); border-radius: var(--radius-card); padding: 32px; text-align: center;
+  border: 2px dashed var(--border); border-radius: var(--radius-card); padding: var(--space-8); text-align: center;
   color: var(--muted-foreground); cursor: pointer; transition: 0.2s ease-out; margin-bottom: var(--space-4); background: var(--card);
 }
 .dropzone:hover { border-color: var(--primary); color: var(--primary); background: var(--muted); }
@@ -661,7 +661,7 @@ a { color: var(--primary); }
 .tool-textarea:focus { border-color: var(--ring); }
 
 /* ── صفحة المراجعة العامة ── */
-.review-wrap { min-height: 100vh; padding: 32px var(--space-4); position: relative; }
+.review-wrap { min-height: 100vh; padding: var(--space-8) var(--space-4); position: relative; }
 .review-card {
   max-width: 840px; margin: 0 auto; position: relative; z-index: 1;
   background: var(--card);

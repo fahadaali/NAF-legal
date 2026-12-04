@@ -38,7 +38,7 @@ export default function Support() {
   return (
     <div className="admin-wrap">
       <div className="admin-inner">
-        <h1 style={{ fontSize: '1.5rem', marginTop: 0 }}>الدعم</h1>
+        <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>الدعم</h1>
 
         <div className="cards">
           <button className="card" onClick={() => setAsking(true)}>

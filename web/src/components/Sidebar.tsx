@@ -267,7 +267,7 @@ export default function Sidebar(props: Props) {
             بعد» لأنه بحث عن كلمةٍ ليست فيها. وكلتاهما تدعو إلى فعلٍ صحيح
             (§7): هذه إلى توسيع البحث، وتلك إلى بدء الاستشارة الأولى. */}
         {convs.length === 0 && (
-          <div className="empty-state" style={{ fontSize: '0.875rem' }}>
+          <div className="empty-state" style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
             {noMatches
               ? activeFolder
                 ? 'لا محادثة تطابق بحثك في هذه القضية. جرّب كلمة أخرى، أو اختر «الكل».'
