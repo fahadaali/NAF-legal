@@ -18,10 +18,16 @@ button { font-family: inherit; cursor: pointer; }
    السجلّ ‎--focus-ring-width‎ و‎--focus-ring-offset‎ ولون ‎--ring‎.
    وكانت للحقول حلقةٌ ثانية: ‎outline: none‎ وظلٌّ خامٌ بثلاث بكسلات في ثلاثة
    عشر موضعاً، فالحقلُ بحلقةٍ والزرُّ بجانبه بأخرى. أُسقطت، وبقي للحقل لونُ
-   حدّه عند التركيز فوق الحلقة. و:where تُبقي الأولوية صفراً. */
-:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: var(--focus-ring-width) solid var(--ring);
-  outline-offset: var(--focus-ring-offset);
+   حدّه عند التركيز فوق الحلقة. و:where تُبقي الأولوية صفراً.
+   وهي في ‎@layer base‎: خارج الطبقات كانت تغلب ‎outline-none‎ في مكوّنات
+   السجلّ (وهو في ‎@layer utilities‎)، فيظهر على Input وSelect وTextarea
+   خطٌّ فوق حلقتها، وعلى حقل Composer خطٌّ داخل إطاره المحلَّق. والطبقة
+   تُبقيها لكل عنصرٍ لم يُعطِ حلقته بنفسه. */
+@layer base {
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--ring);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 a { color: var(--primary); }
 /* التحديد بلونه المسجَّل ونصِّه.
