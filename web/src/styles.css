@@ -337,7 +337,7 @@ a { color: var(--primary); }
 
 .source-excerpt {
   margin: 0; white-space: pre-wrap;
-  line-height: var(--leading-relaxed, 1.9); color: var(--foreground);
+  line-height: var(--leading-prose); color: var(--foreground);
 }
 
 /* ══ إشارةُ مادةٍ داخل نصّ الردّ ══
@@ -917,7 +917,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 /* الشارات تلتفّ ولا تخرج: مادةٌ منسوخة بانتظار المراجعة برقمٍ مكرّر تحمل
    ثلاث شارات، وسطرٌ لا يلتفّ يدفعها خارج الشاشة عند 375px. */
 .legal-article h4 { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.legal-article p { margin: 0; line-height: var(--leading-relaxed, 1.9); white-space: pre-wrap; }
+.legal-article p { margin: 0; line-height: var(--leading-prose); white-space: pre-wrap; }
 /* أجزاء المادة الواحدة فقراتٌ متتابعة تحت عنوانٍ واحد، يفصل بينها فراغٌ
    ولا يفصل بينها عنوان. */
 .legal-article p + p { margin-top: var(--space-3); }
@@ -1089,7 +1089,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 /* ── مقارنة إعادة الرفع: القديم والجديد جنباً إلى جنب ── */
 .compare-row { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
 .compare-row h4 { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.compare-row p { margin: 0; line-height: var(--leading-relaxed, 1.9); white-space: pre-wrap; }
+.compare-row p { margin: 0; line-height: var(--leading-prose); white-space: pre-wrap; }
 /* عمودان على الشاشة الواسعة، وواحدٌ تحت الآخر على الضيّقة: نصّان طويلان
    في عمودين ضيّقين لا يُقرآن. */
 .compare-pair { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
@@ -1112,7 +1112,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 .review-text { min-height: 220px; }
 .review-note { min-height: 80px; }
 .review-raw {
-  margin: 0; white-space: pre-wrap; line-height: var(--leading-relaxed, 1.9);
+  margin: 0; white-space: pre-wrap; line-height: var(--leading-prose);
   background: var(--muted); border-radius: var(--radius-row); padding: var(--space-3);
   max-height: 320px; overflow-y: auto;
 }
@@ -1167,7 +1167,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 }
 .search-hit:hover { border-color: var(--primary); }
 .search-hit-title { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
-.search-hit-snippet { color: var(--muted-foreground); line-height: var(--leading-relaxed, 1.9); }
+.search-hit-snippet { color: var(--muted-foreground); line-height: var(--leading-prose); }
 
 /* ── نافذة سجلّ التعديلات ── */
 /* والتاريخ لا يُخفى بل يُطوى خلف زرّ: البطاقة تعرض النافذ وحده، وهذه تقول
@@ -1206,7 +1206,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 
 /* أسطر الفقرات تبقى كما وردت: التعداد جزءٌ من المعنى النظامي، ودمجُه في
    فقرةٍ واحدة يُفسده. */
-.legal-text { white-space: pre-line; line-height: var(--leading-relaxed, 1.9); }
+.legal-text { white-space: pre-line; line-height: var(--leading-prose); }
 
 /* الطباعة تُخرج النصّ النافذ وسجلّ التعديلات معاً، ولا تُخرج ما لا يُقرأ
    على ورق: أزرارَ التبويب وزرَّ الإغلاق. */

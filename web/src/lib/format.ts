@@ -62,6 +62,22 @@ export function formatAmount(value: number): string {
   return AMOUNT_FORMAT.format(value)
 }
 
+/**
+ * مبلغ بالدولار الأمريكي: 12.4 -> "12.40 $".
+ *
+ * للتكاليف التي تُدفع بالدولار فعلاً، كفاتورة مزوّد نموذج الذكاء الاصطناعي
+ * أو خدمة سحابية، تُعرض كما تصدر بها الفاتورة بلا تحويل. ليست بديلاً عن
+ * الريال: كل مبلغ تتعامل به ناف مع عميل أو مورّد محلي يُعرض بـ Money من
+ * naf-currency.
+ *
+ * القاعدة نفسها التي في naf-terms.md §٥ «المبالغ»: خانتان عشريتان دائماً،
+ * والرمز بعد المبلغ. والمسافة بينهما غير قابلة للكسر حتى لا ينفصل الرمز
+ * عن رقمه في آخر السطر. يُعزل في الواجهة كاملاً بـ<bdi> مع رمزه.
+ */
+export function formatUsd(value: number): string {
+  return `${AMOUNT_FORMAT.format(value)}\u00A0$`
+}
+
 /** عدد صحيح بفاصل آلاف: 12400 -> "12,400" */
 export function formatNumber(value: number): string {
   return NUMBER_FORMAT.format(value)

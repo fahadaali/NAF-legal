@@ -9,7 +9,7 @@ import { PrincipleCollections, PrinciplesImport } from './PrincipleView';
 import { LegalReview } from './LegalReview';
 import ClauseLibrary from './ClauseLibrary';
 import { RequestStatusPill } from './Support';
-import { formatAmount, formatDate, formatNumber, formatTime, isolate } from '../lib/format';
+import { formatDate, formatNumber, formatTime, formatUsd, isolate } from '../lib/format';
 import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
 import { ScrollBoxProvider, useScrollReset } from '../lib/scrollBox';
 import { spendTypeLabel, usageKindLabel } from '../lib/labels';
@@ -1515,17 +1515,14 @@ function ResetDefaultDialog({
 }
 
 /**
- * مبلغٌ بالدولار — رمزُ العملة ثم القيمة من `naf-format`.
- *
- * وكان التنسيق سطرياً: `‎(Number(x)||0).toFixed(2)‎` ملتصقاً بـ`$` مكتوبٍ
- * باليد — بلا فاصل آلاف، وقيمتان منه بلا `<bdi>` أصلاً فينقلب ترتيبهما في
- * السطر العربي. و§8 يقول: لا يُنسَّق رقمٌ في مكوّن.
+ * مبلغٌ بالدولار — `formatUsd` من `naf-format`: «12.40 $»، والرمز بعد المبلغ.
  *
  * ودولارٌ لا ريال، فلا `Money` من `naf-currency`: تلك لرمز الريال
- * `U+20C1` وحده، وهذه كلفةُ نموذجٍ تُفوتَر بالدولار.
+ * `U+20C1` وحده، وهذه كلفةُ نموذجٍ تُفوتَر بالدولار. والقيمة تصل من الخادم
+ * نصّاً أو عدداً، فتُحوَّل هنا قبل التنسيق.
  */
 function usd(value: unknown): string {
-  return `$${formatAmount(Number(value) || 0)}`;
+  return formatUsd(Number(value) || 0);
 }
 
 function AnalyticsTab() {
