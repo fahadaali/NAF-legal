@@ -19,6 +19,7 @@ import { Spinner } from '../naf/ui/spinner';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { buttonVariants } from '../naf/ui/button';
 import { SegmentedControl } from '../naf/ui/segmented-control';
+import { Select } from '../naf/ui/select';
 
 const INTERNAL_SCOPES: [string, string][] = [
   ['all', 'الكل'],
@@ -129,13 +130,20 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
           />
         </div>
 
-        <div className="intake-toggle wrap">
+        {/* النطاق قائمةٌ لا رقاقات: خياراته تزيد بعدد المصادر المربوطة ولا سقف
+            لها، والقاعدة أن ما زاد على خمسة خيارات Select. */}
+        <Select
+          aria-label="المصدر"
+          wrapperClassName="mb-4 sm:max-w-xs"
+          value={scope}
+          onChange={(e) => setScope(e.target.value)}
+        >
           {[...INTERNAL_SCOPES, ...known].map(([s, label]) => (
-            <button key={s} className={`seg ${scope === s ? 'on' : ''}`} onClick={() => setScope(s)}>
+            <option key={s} value={s}>
               {label}
-            </button>
+            </option>
           ))}
-        </div>
+        </Select>
 
         {/* ترشيحُ مواد الأنظمة حين تكون في النطاق (§6-1). و«تشمل الملغاة» تُطلب
             ولا تُفرض: الملغاة لا يُستشهد بها، ويحتاجها الباحث القانوني لنزاعٍ
