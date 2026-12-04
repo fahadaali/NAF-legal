@@ -1,15 +1,14 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { api, Conversation, Folder, User } from '../lib/api';
 import { optionFor } from '../lib/consultations';
-import { ConsultationIcon, Icon, ICON_SM } from '../lib/icons';
-import OriginTag from './OriginTag';
-import { formatDayHeading, formatTime, isolate } from '../lib/format';
+import { Icon, ICON_SM } from '../lib/icons';
+import { formatDayHeading, formatNumber, formatTime } from '../lib/format';
 import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStream';
 import { SectionPanel, type PanelItem } from '../naf/ui/section-panel';
 import { Button } from '../naf/ui/button';
-import { FilterChip } from '../naf/ui/filter-chip';
+import { PanelRecord, PanelRecordList } from '../naf/ui/panel-records';
 import { useConfirm, usePrompt } from './ConfirmDialog';
-import { Spinner } from '../naf/ui/spinner';
 
 interface Props {
   user: User;
@@ -26,45 +25,57 @@ interface Props {
   onOpenSearch: (q: string) => void;
   onOpenCase: () => void;
   onOpenSupport: () => void;
+  /** يفتح لوحة الإدارة على تبويب «الإعدادات». */
+  onOpenSettings: () => void;
+  /** «الإعدادات» هي الحالية — لوحة الإدارة مفتوحةٌ على تبويبها. */
+  settingsActive: boolean;
+}
+
+/** يؤجّل فعلاً إلى ما بعد إغلاق قائمة «المزيد» — انظر موضع استدعائه. */
+function afterMenu(run: () => void): void {
+  setTimeout(run, 0);
+}
+
+/** أيقونة نوع الاستشارة لصفّ السجلّ — مكوّن Lucide نفسه لا عنصرٌ مرسوم. */
+function consultationGlyph(type: string | null | undefined): LucideIcon {
+  const key = optionFor(type)?.iconKey;
+  return key ? Icon[key] : Icon.consultation;
 }
 
 /**
- * صنفُ نغمة الشارة من قيمة `color` المخزَّنة.
+ * المحادثات بأيامها لـ PanelRecordList.
  *
- * القيمة اسمُ نغمةٍ (`chart-1`…`chart-5`) لا لونٌ خام — انظر هجرة `0024`.
- * وما لا يُعرف يأخذ الأولى: صفٌّ قديم نجا من الهجرة يُرسم ولا يختفي.
+ * القائمة مرتَّبة بـ`updated_at` تنازلياً، فتبدّلُ العنوان بين صفٍّ وسابقه هو
+ * حدُّ اليوم. والمحادثة بلا وقت — صفٌّ اصطناعيّ من نتيجة بحث — تبقى في
+ * مجموعة ما قبلها، أو في مجموعةٍ بلا عنوانٍ إن بدأت القائمة بها.
  */
-function folderTone(color: string | null | undefined): string {
-  return /^chart-[1-5]$/.test(color ?? '') ? `tone-${color!.slice(-1)}` : 'tone-1';
-}
-
-/**
- * عنوان اليوم إن بدأت به مجموعة جديدة، وإلا فلا عنوان.
- *
- * القائمة مرتَّبة بـ`updated_at` تنازلياً، فتبدّلُ العنوان بين صفٍّ وسابقه
- * هو حدُّ اليوم. والمحادثة بلا وقت — صفٌّ اصطناعيّ من نتيجة بحث — لا تحمل
- * عنواناً ولا تكسر مجموعةَ ما قبلها.
- */
-function dayHeadingFor(conv: Conversation, previous?: Conversation): string | null {
-  if (!conv.updated_at) return null;
-  const heading = formatDayHeading(conv.updated_at);
-  if (previous?.updated_at && formatDayHeading(previous.updated_at) === heading) return null;
-  return heading;
+function dayGroups(convs: Conversation[]): { heading: string; items: Conversation[] }[] {
+  const groups: { heading: string; items: Conversation[] }[] = [];
+  for (const c of convs) {
+    const heading = c.updated_at ? formatDayHeading(c.updated_at) : groups[groups.length - 1]?.heading ?? '';
+    const last = groups[groups.length - 1];
+    if (last && last.heading === heading) last.items.push(c);
+    else groups.push({ heading, items: [c] });
+  }
+  return groups;
 }
 
 /* أقسام العمل — أربعة، فتُسرد بلا عنوان مجموعة (naf-terms.md: «ومنصةٌ أقسامُ
    عملها أربعةٌ أو أقل تسردها بلا عنوان»). والأيقونات من naf-icons.md. */
-type SectionOpen = 'onOpenTools' | 'onOpenDeadlines' | 'onOpenCase' | 'onOpenSupport' | 'onOpenAdmin' | 'onOpenMembers';
+type SectionOpen = 'onOpenTools' | 'onOpenDeadlines' | 'onOpenCase' | 'onOpenSupport' | 'onOpenAdmin' | 'onOpenMembers' | 'onOpenSettings';
 const SECTIONS: [Props['view'], string, keyof typeof Icon, SectionOpen][] = [
   ['tools', 'الأدوات القانونية', 'tools', 'onOpenTools'],
   ['deadlines', 'المواعيد النظامية', 'appointment', 'onOpenDeadlines'],
   ['case', 'ملف القضية', 'matter', 'onOpenCase'],
   ['support', 'الدعم', 'support', 'onOpenSupport'],
 ];
-/* «النظام» — ما يضبطه المسؤول في المنصة. */
-const ADMIN_SECTIONS: [Props['view'], string, keyof typeof Icon, SectionOpen][] = [
+/* «النظام» — ما يضبطه المسؤول في المنصة. و«المستخدمون والصلاحيات» بأيقونة
+   الفريق (Users) لا الصلاحية، و«الإعدادات» آخرها: تبويب «الإعدادات» في لوحة
+   الإدارة، ورابطه الثاني في الشريط (naf-terms.md، naf-ui v2.13.0). */
+const ADMIN_SECTIONS: [Props['view'] | 'settings', string, keyof typeof Icon, SectionOpen][] = [
   ['admin', 'لوحة الإدارة', 'adminPanel', 'onOpenAdmin'],
-  ['members', 'المستخدمون والصلاحيات', 'permissions', 'onOpenMembers'],
+  ['members', 'المستخدمون والصلاحيات', 'members', 'onOpenMembers'],
+  ['settings', 'الإعدادات', 'settings', 'onOpenSettings'],
 ];
 
 export default function Sidebar(props: Props) {
@@ -125,8 +136,7 @@ export default function Sidebar(props: Props) {
     loadFolders();
   };
 
-  const removeFolder = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
+  const removeFolder = async (id: string) => {
     if (!(await confirmAction({ title: 'حذف القضية', description: 'لن تُحذف محادثاتها', action: 'حذف' }))) return;
     await api.deleteFolder(id);
     if (activeFolder === id) setActiveFolder(null);
@@ -164,16 +174,14 @@ export default function Sidebar(props: Props) {
     return () => clearTimeout(t);
   }, [search, activeFolder, props.refreshKey]);
 
-  const del = async (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
+  const del = async (id: string) => {
     if (!(await confirmAction({ title: 'حذف هذه المحادثة', action: 'حذف' }))) return;
     await api.deleteConversation(id);
     load();
     if (props.activeConv === id) props.onNewChat();
   };
 
-  const rename = async (e: React.MouseEvent, c: Conversation) => {
-    e.stopPropagation();
+  const rename = async (c: Conversation) => {
     const title = await askValue({ title: 'إعادة تسمية', label: 'اسم المحادثة', defaultValue: c.title || '', action: 'حفظ' });
     if (title == null || title.trim() === '' || title === c.title) return;
     await api.renameConversation(c.id, title.trim()).catch(() => {});
@@ -183,13 +191,23 @@ export default function Sidebar(props: Props) {
   /* الأقسام عناصرُ لا شجرة: اللوحة من السجلّ ترتّبها وترسمها روابطَ تنقّل
      بـ navLinkClassName، وتعلّم الحاليّ بـ aria-current، وتغلق الورقة على
      الجوال عند الاختيار. والوجهة حالةٌ في المنصة لا مسار، فهي onSelect. */
-  const toItem = ([key, label, glyph, open]: (typeof SECTIONS)[number]): PanelItem => ({
+  /* «الإعدادات» تبويبٌ في لوحة الإدارة: فالحاليّ بينهما بحسب التبويب، لا
+     يُعلَّم الاثنان معاً. */
+  const isActive = (key: string) =>
+    key === 'settings'
+      ? props.view === 'admin' && props.settingsActive
+      : key === 'admin'
+        ? props.view === 'admin' && !props.settingsActive
+        : props.view === key;
+  const toItem = ([key, label, glyph, open]: (typeof ADMIN_SECTIONS)[number]): PanelItem => ({
     key,
     label,
     icon: Icon[glyph],
     onSelect: props[open],
-    active: props.view === key,
+    active: isActive(key),
   });
+
+  const activeFolderRow = folders.find((f) => f.id === activeFolder);
 
   return (
     <>
@@ -225,112 +243,68 @@ export default function Sidebar(props: Props) {
         records={{
           label: 'المحادثات',
           children: (
-            <>
-      {/* ══ الشارة غلافٌ لا زرّ ══
-          كان زرّ الحذف `<span onClick>` داخل زرّ الشارة: زرٌّ داخل زرّ لا
-          يصحّ في HTML، و`<span>` بلا `tabindex` لا تبلغه لوحة المفاتيح ولا
-          تشمله قاعدةُ حلقة التركيز في `styles.css` — فكان حذف القضية فعلاً
-          بالفأرة وحدها. والآن زرّان متجاوران في غلافٍ محايد، ولكلٍّ اسمٌ
-          مقروء وحلقةُ تركيز. */}
-      <div className="folder-bar">
-        <FilterChip pressed={!activeFolder} onClick={() => setActiveFolder(null)}>
-          الكل
-        </FilterChip>
-        {folders.map((f) => (
-          <span key={f.id} className="inline-flex items-center gap-1">
-            <FilterChip
-              pressed={activeFolder === f.id}
-              onClick={() => setActiveFolder(f.id)}
-              /* العدد معزولٌ اتجاهياً: رقمٌ عارٍ في نصٍّ عربي ينقلب ترتيبه،
-                 و`<bdi>` لا تصلح في سمة — و`isolate` من `naf-format` لها. */
-              title={`${isolate(f.count)} محادثة`}
-            >
-              <span className={`folder-dot ${folderTone(f.color)}`} />
-              {f.name}
-            </FilterChip>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={(e) => removeFolder(e, f.id)}
-              aria-label={`حذف القضية ${f.name}`}
-            >
-              <Icon.close size={ICON_SM} aria-hidden />
-            </Button>
-          </span>
-        ))}
-        <Button variant="outline" size="sm" onClick={createFolder}>
-          <Icon.add size={ICON_SM} aria-hidden /> قضية جديدة
-        </Button>
-      </div>
-
-      <div className="conv-list">
-        {/* بحثٌ لم يُطابق شيئاً ليس قائمةً لم تبدأ.
-            كانت الرسالة واحدة، فيقرأ صاحبُ ثمانين محادثة «لم تبدأ أي محادثة
-            بعد» لأنه بحث عن كلمةٍ ليست فيها. وكلتاهما تدعو إلى فعلٍ صحيح
-            (§7): هذه إلى توسيع البحث، وتلك إلى بدء الاستشارة الأولى. */}
-        {convs.length === 0 && (
-          <div className="empty-state" style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
-            {noMatches
-              ? activeFolder
-                ? 'لا محادثة تطابق بحثك في هذه القضية. جرّب كلمة أخرى، أو اختر «الكل».'
-                : 'لا محادثة تطابق بحثك. جرّب كلمة أخرى، أو ابحث في المنصة كلها.'
-              : 'لم تبدأ أي محادثة بعد. ابدأ بأول استشارة.'}
-          </div>
-        )}
-        {convs.map((c, i) => (
-          <Fragment key={c.id}>
-            {/* عنوان المجموعة يظهر عند تبدّل اليوم فقط — القائمة مرتَّبة
-                بـ`updated_at` تنازلياً، فتبدّلُه هو حدُّ اليوم. */}
-            {dayHeadingFor(c, convs[i - 1]) && (
-              <div className="conv-day">{dayHeadingFor(c, convs[i - 1])}</div>
-            )}
-          <div
-            className={`conv-item ${props.activeConv === c.id && props.view === 'chat' ? 'active' : ''}`}
-            onClick={() => props.onSelectConv(c.id)}
-          >
-            <span className="conv-icon"><ConsultationIcon option={optionFor(c.consultation_type)} size={ICON_SM} /></span>
-            {/* العنوان زرٌّ يفتح المحادثة: الصفّ كان <div onClick> لا تبلغه لوحة
-                المفاتيح، فلا تُفتح محادثةٌ من القائمة بغير الفأرة. والصفّ كلّه
-                يبقى منطقةَ نقرٍ للفأرة كما كان. */}
-            <button
-              type="button"
-              className="conv-main"
-              aria-current={props.activeConv === c.id && props.view === 'chat' ? 'page' : undefined}
-              onClick={(e) => {
-                e.stopPropagation();
-                props.onSelectConv(c.id);
-              }}
-            >
-              <span className="conv-title">{c.title || 'محادثة'}</span>
-              {/* «دورٌ يجري» — شارةٌ نصّية لا لونٌ وحده (§6: لا معنى بلون
-                  مفرد). و`aria-live` مرفوعٌ عنها: القائمة تُقرأ بالتنقّل،
-                  وإعلانُ كل بدءٍ وختام في محادثةٍ أخرى ضجيجٌ للقارئ بالصوت. */}
-              {/* «من ‹الأداة›» — أين بدأت المحادثة لا من يكملها (naf-terms.md §١٥).
-                  أيقونةٌ ونصّ، والاسم بياناتٌ معزولة. */}
-              {c.origin === 'mcp' && <OriginTag client={c.origin_client ?? null} />}
-              {busyConvs.includes(c.id) && (
-                <span className="conv-busy" title="جارٍ التوليد">
-                  <Spinner className="size-4" /> جارٍ
-                </span>
-              )}
-              {/* الوقت وحده: يومُه في عنوان المجموعة فوقه، وتكراره في كل
-                  صفٍّ حشوٌ يزاحم العنوان. والصيغة من `naf-format` لا من هنا،
-                  وفي `bdi`: وقتٌ عارٍ داخل نصّ عربي ينقلب ترتيبه (§٥). */}
-              {c.updated_at > 0 && (
-                <span className="conv-time"><bdi>{formatTime(c.updated_at)}</bdi></span>
-              )}
-            </button>
-            <button className="conv-del" onClick={(e) => rename(e, c)} title="إعادة تسمية" aria-label="إعادة تسمية">
-              <Icon.edit size={ICON_SM} aria-hidden />
-            </button>
-            <button className="conv-del" onClick={(e) => del(e, c.id)} title="حذف" aria-label="حذف">
-              <Icon.delete size={ICON_SM} aria-hidden />
-            </button>
-          </div>
-          </Fragment>
-        ))}
-      </div>
-            </>
+            /* قائمة السجلّات من السجلّ (naf-ui v2.15.0): صفٌّ في سطرٍ واحد —
+               أيقونة النوع والعنوان و«جارٍ التوليد» والوقت — وإعادة التسمية
+               والحذف في «المزيد». والشرائح فوقها قضايا، و«قضية جديدة» بعدها.
+               وحذف القضية المختارة زرٌّ بجوارها: لا موضع له في الشريحة نفسها،
+               وهو الموضع الوحيد في المنصة الذي تُحذف منه قضية. */
+            <PanelRecordList
+              filters={[
+                { key: 'all', label: 'الكل' },
+                ...folders.map((f) => ({ key: f.id, label: f.name, count: formatNumber(f.count) })),
+              ]}
+              activeFilter={activeFolder ?? 'all'}
+              onFilterChange={(key) => setActiveFolder(key === 'all' ? null : key)}
+              filterAction={
+                <>
+                  {activeFolderRow && (
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => removeFolder(activeFolderRow.id)}
+                      aria-label={`حذف القضية ${activeFolderRow.name}`}
+                      title="حذف القضية"
+                    >
+                      <Icon.delete size={ICON_SM} aria-hidden />
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" onClick={createFolder}>
+                    <Icon.add size={ICON_SM} aria-hidden /> قضية جديدة
+                  </Button>
+                </>
+              }
+              groups={dayGroups(convs).map(({ heading, items }) => ({
+                heading,
+                items: items.map((c) => (
+                  <PanelRecord
+                    key={c.id}
+                    icon={consultationGlyph(c.consultation_type)}
+                    title={c.title || 'محادثة'}
+                    meta={c.updated_at > 0 ? formatTime(c.updated_at) : undefined}
+                    active={props.activeConv === c.id && props.view === 'chat'}
+                    onSelect={() => props.onSelectConv(c.id)}
+                    busyLabel={busyConvs.includes(c.id) ? 'جارٍ التوليد' : undefined}
+                    /* النافذة تُفتح بعد أن تُغلق القائمة لا معها: قائمة Radix
+                       تضع pointer-events: none على body ما دامت مفتوحة، والنافذة
+                       التي تُفتح في أثناء إغلاقها تحفظ تلك القيمة وتعيدها عند
+                       إغلاقها — فتبقى الصفحة كلّها لا تُنقر. مرفوعٌ إلى السجلّ. */
+                    actions={[
+                      { key: 'rename', label: 'إعادة تسمية', icon: Icon.edit, onSelect: () => afterMenu(() => rename(c)) },
+                      { key: 'delete', label: 'حذف', icon: Icon.delete, destructive: true, onSelect: () => afterMenu(() => del(c.id)) },
+                    ]}
+                  />
+                )),
+              }))}
+              /* بحثٌ لم يُطابق شيئاً ليس قائمةً لم تبدأ (§7): هذه تدعو إلى
+                 توسيع البحث، وتلك إلى بدء الاستشارة الأولى. */
+              empty={
+                noMatches
+                  ? activeFolder
+                    ? 'لا محادثة تطابق بحثك في هذه القضية. جرّب كلمة أخرى، أو اختر «الكل».'
+                    : 'لا محادثة تطابق بحثك. جرّب كلمة أخرى، أو ابحث في المنصة كلها.'
+                  : 'لم تبدأ أي محادثة بعد. ابدأ بأول استشارة.'
+              }
+            />
           ),
         }}
       />
