@@ -54,6 +54,8 @@ a { color: var(--primary); }
    الشريط نفسه (.naf-sidebar) وترويسته وتنقّله من السجلّ. ما دونه خاصٌّ
    بقائمة المحادثات: شرائح القضايا وصفوف المحادثات. */
 
+/* لون النصّ في صندوق الكتابة — بقي من قاعدةٍ مشتركة حُذفت بقيّتها مع حقولها. */
+.composer-box { color: var(--foreground); }
 .folder-bar {
   display: flex; gap: var(--space-2); padding: 0 0 var(--space-2); flex-wrap: wrap; align-items: center;
   border-bottom: 1px solid var(--border); margin-bottom: var(--space-2);
@@ -444,17 +446,16 @@ a { color: var(--primary); }
   border-radius: var(--radius-card); padding: var(--space-2); background: var(--input); transition: border-color 0.2s;
 }
 /* حقلُ الكتابة بلا حلقةٍ (‎outline: none‎ أدناه) لأن الصندوق كلَّه هو الحقل في
-   عين القارئ: الحلقةُ عليه، وهي حلقة السجلّ نفسها بأصنافها على العنصر
-   (focus-within:ring-2 ring-ring ring-offset-2). وهنا لونُ الحدّ وحده. */
-.composer-box:focus-within { border-color: var(--ring); }
-.composer-box.on-card { background: var(--card); }
-/* يقف الحقل عند ١٢rem من السلّم (‎--spacing × 48‎) ويتمرّر ما زاد. */
+   عين القارئ: الحلقةُ عليه، بالرمزين نفسيهما. */
+.composer-box:focus-within {
+  border-color: var(--ring);
+  outline: var(--focus-ring-width) solid var(--ring);
+  outline-offset: var(--focus-ring-offset);
+}
 .composer-box textarea {
   flex: 1; border: none; background: none; resize: none; color: var(--foreground);
-  font-family: inherit; font-size: var(--text-base); line-height: var(--text-base--line-height);
-  max-height: calc(var(--spacing) * 48); outline: none;
+  font-family: inherit; font-size: var(--text-base); line-height: var(--text-base--line-height); max-height: 200px; outline: none;
 }
-.composer-box textarea.is-compact { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .composer-hint { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-2); text-align: center; }
 
 /* ── المصادقة ── */

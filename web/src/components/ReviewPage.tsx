@@ -106,16 +106,13 @@ export default function ReviewPage({ token }: { token: string }) {
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
           />
-          {/* صندوق الملاحظة محلّيّ كصندوق المحادثة: الصندوق كلّه هو الحقل،
-              وحلقة التركيز عليه (focus-within) لا على النصّ داخله. */}
-          <div className="composer-box on-card focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+          <div className="composer-box" style={{ background: 'var(--card)' }}>
             <textarea
-              className="is-compact"
-              aria-label="اكتب ملاحظتك على المسودّة…"
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="اكتب ملاحظتك على المسودّة…"
               rows={2}
+              style={{ flex: 1, border: 'none', background: 'none', resize: 'none', color: 'var(--foreground)', fontFamily: 'inherit', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', outline: 'none' }}
             />
             <Button size="icon-md" className="send-btn" onClick={addComment} disabled={busy || !body.trim()} aria-label="إرسال">
               <Icon.send size={ICON_MD} aria-hidden />

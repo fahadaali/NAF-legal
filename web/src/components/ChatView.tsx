@@ -1125,7 +1125,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
               </Select>
             </label>
           </div>
-          <div className="composer-box focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background">
+          <div className="composer-box">
             <input
               ref={fileInput}
               type="file"
