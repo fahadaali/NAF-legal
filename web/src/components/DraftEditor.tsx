@@ -6,6 +6,7 @@ import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm, usePrompt } from './ConfirmDialog';
+import { Spinner } from '../naf/ui/spinner';
 
 interface Version {
   id: string;
@@ -172,7 +173,7 @@ export default function DraftEditor({
 
         <div className="modal-body" style={{ padding: 'var(--space-4)' }}>
           {loading ? (
-            <div className="empty-state"><span className="spinner" /></div>
+            <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>
           ) : tab === 'edit' ? (
             <textarea
               ref={ta}

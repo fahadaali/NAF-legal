@@ -6,6 +6,7 @@ import { formatDate, formatTime } from '../lib/format';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { NafLogo } from '../naf/ui/naf-logo';
 import PeerReviewStatus from './PeerReviewStatus';
+import { Spinner } from '../naf/ui/spinner';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -67,7 +68,7 @@ export default function ReviewPage({ token }: { token: string }) {
   };
 
   if (error && !data) return <div className="center-load"><div className="error-box" role="alert">{error}</div></div>;
-  if (!data) return <div className="center-load"><div className="spinner" style={{ width: 30, height: 30 }} /></div>;
+  if (!data) return <div className="center-load"><Spinner label="جارٍ التحميل" className="size-8" /></div>;
 
   return (
     <div className="review-wrap">

@@ -27,6 +27,7 @@ import OriginTag from './OriginTag';
 import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
 import { usePrompt } from './ConfirmDialog';
+import { Spinner } from '../naf/ui/spinner';
 
 interface Props {
   conversationId: string | null;
@@ -1135,7 +1136,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
               }}
               disabled={uploading}
             >
-              {uploading ? <span className="spinner" /> : <Icon.attachment size={ICON_MD} aria-hidden />}
+              {uploading ? <Spinner /> : <Icon.attachment size={ICON_MD} aria-hidden />}
             </button>
             <button
               className={`icon-btn ${internet ? 'on' : ''}`}
@@ -1182,7 +1183,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
               onClick={() => send()}
               disabled={sending || generatingElsewhere || attachmentsBusy || !input.trim()}
             >
-              {sending ? <span className="spinner" /> : <Icon.send size={ICON_MD} aria-hidden />}
+              {sending ? <Spinner /> : <Icon.send size={ICON_MD} aria-hidden />}
             </button>
           </div>
           <div className="composer-hint">
@@ -1290,12 +1291,12 @@ function AttachChip({
           تعني أن نصّ الملف بلغ المساعد. */}
       {uploading && (
         <span className="attach-state" role="status">
-          <span className="spinner" /> جارٍ الرفع
+          <Spinner /> جارٍ الرفع
         </span>
       )}
       {parsing && (
         <span className="attach-state" role="status">
-          <span className="spinner" /> جارٍ استخراج النصّ
+          <Spinner /> جارٍ استخراج النصّ
         </span>
       )}
       {failed && (

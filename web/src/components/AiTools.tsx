@@ -17,6 +17,7 @@ import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import ErrorBox from './ErrorBox';
 import { Badge } from '../naf/ui/badge';
+import { Spinner } from '../naf/ui/spinner';
 
 /** «مربوط» أو «غير مربوط» — أيقونة ونصّ، لا لونٌ وحده (§6). */
 function StatusPill({ status }: { status: 'connected' | 'not_connected' }) {
@@ -129,7 +130,7 @@ export function AiToolsMember() {
 
         {loading ? (
           <div className="center-load">
-            <div className="spinner" />
+            <Spinner label="جارٍ التحميل" />
           </div>
         ) : rows.length === 0 ? (
           <div className="empty-state">لم تربط أداةً بعد. انسخ رابط الربط والصقه في أداتك لتبدأ.</div>
@@ -254,7 +255,7 @@ export function AiToolsAdmin() {
   if (loading) {
     return (
       <div className="center-load">
-        <div className="spinner" />
+        <Spinner label="جارٍ التحميل" />
       </div>
     );
   }

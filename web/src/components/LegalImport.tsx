@@ -25,6 +25,7 @@ import { formatNumber } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
+import { Spinner } from '../naf/ui/spinner';
 
 /**
  * أسطر الدفعة الواحدة.
@@ -697,7 +698,7 @@ export function LegalImport() {
       <div className="dropzone" onClick={() => !busy && input.current?.click()}>
         {busy && now ? (
           <>
-            <span className="spinner" /> جارٍ الاستيراد <bdi>{now.name}</bdi>{' '}
+            <Spinner /> جارٍ الاستيراد <bdi>{now.name}</bdi>{' '}
             {now.files > 1 ? (
               <>
                 (<bdi>{formatNumber(now.file)}</bdi> / <bdi>{formatNumber(now.files)}</bdi>)

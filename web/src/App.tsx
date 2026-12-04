@@ -21,6 +21,7 @@ import {
 import { useTheme, type ThemeChoice } from './lib/theme';
 import { subscribeChatActivity } from './lib/chatStream';
 import { Icon, ICON_LG } from './lib/icons';
+import { Spinner } from './naf/ui/spinner';
 
 /* ══ الشاشات خارج حزمة البدء ══
  *
@@ -66,7 +67,7 @@ function preloadScreens(role: string): void {
 function ScreenFallback() {
   return (
     <div className="center-load">
-      <div className="spinner" style={{ width: 32, height: 32 }} />
+      <Spinner label="جارٍ التحميل" className="size-8" />
     </div>
   );
 }

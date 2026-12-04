@@ -17,6 +17,7 @@ import { labelIfKnown } from '../lib/consultations';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../naf/ui/dialog';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm, usePrompt } from './ConfirmDialog';
+import { Spinner } from '../naf/ui/spinner';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -365,7 +366,7 @@ function KbStatusStrip({
           </span>
           <button className="btn-sm" disabled={draining} onClick={drain}>
             {draining ? (
-              <><span className="spinner" /> جارٍ التضمين</>
+              <><Spinner /> جارٍ التضمين</>
             ) : (
               'تضمين الآن'
             )}
@@ -650,7 +651,7 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
       ) : source === 'file' ? (
         <div className="dropzone" onClick={() => !busy && fileInput.current?.click()}>
           {busy ? (
-            <><span className="spinner" /> جارٍ الرفع</>
+            <><Spinner /> جارٍ الرفع</>
           ) : (
             <><Icon.upload size={ICON_SM} aria-hidden /> اختر ملفات — PDF أو Word أو صورة أو نصّ</>
           )}
@@ -676,7 +677,7 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
             onChange={(e) => setPasteText(e.target.value)}
           />
           <button className="btn-sm primary" onClick={uploadText} disabled={busy}>
-            {busy ? <><span className="spinner" /> جارٍ الحفظ</> : 'حفظ'}
+            {busy ? <><Spinner /> جارٍ الحفظ</> : 'حفظ'}
           </button>
         </div>
       )}
@@ -861,7 +862,7 @@ function TrackingTab() {
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> {TRACKING_SOURCES_NOTE} يفحص النظام دوريًا (يوميًا) كل نظام في قاعدة المعرفة مقابل هذه المصادر لرصد التعديلات، ويضع علامة «يحتاج مراجعة».</p>
       <div className="admin-actions">
         <button className="btn-sm primary" onClick={scan} disabled={scanning}>
-          {scanning ? <><span className="spinner" /> جارٍ الفحص</> : <><Icon.refresh size={ICON_SM} aria-hidden /> تشغيل فحص التتبّع الآن</>}
+          {scanning ? <><Spinner /> جارٍ الفحص</> : <><Icon.refresh size={ICON_SM} aria-hidden /> تشغيل فحص التتبّع الآن</>}
         </button>
       </div>
 
@@ -1006,7 +1007,7 @@ function UpdateChecksSection() {
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
         <button className="btn-sm primary" onClick={() => fileInput.current?.click()} disabled={busy}>
-          {busy ? <><span className="spinner" /> جارٍ الرفع</> : <><Icon.upload size={ICON_SM} aria-hidden /> رفع تقرير الفحص</>}
+          {busy ? <><Spinner /> جارٍ الرفع</> : <><Icon.upload size={ICON_SM} aria-hidden /> رفع تقرير الفحص</>}
         </button>
         {last ? (
           <span className="muted-line">
@@ -1215,7 +1216,7 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
   useEffect(() => {
     api.kbVersions(docId).then((r) => setVersions(r.versions)).catch(() => setVersions([]));
   }, [docId]);
-  if (versions === null) return <span className="spinner" />;
+  if (versions === null) return <Spinner label="جارٍ التحميل" />;
   if (!versions.length) return <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا إصدارات سابقة بعد. يُؤرشف الإصدار الحالي عند رفع نسخة أحدث</span>;
   const view = (v: any) =>
     onView({
@@ -1258,7 +1259,7 @@ function NewsTab() {
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> يُرصد الجديد والمحدَّث من: جريدة أم القرى (خلاصة RSS رسمية) · هيئة الخبراء بمجلس الوزراء · المركز الوطني للوثائق والمحفوظات.</p>
       <div className="admin-actions">
         <button className="btn-sm primary" onClick={scan} disabled={scanning}>
-          {scanning ? <><span className="spinner" /> جارٍ الرصد</> : <><Icon.refresh size={ICON_SM} aria-hidden /> رصد الأنظمة الجديدة والمحدَّثة</>}
+          {scanning ? <><Spinner /> جارٍ الرصد</> : <><Icon.refresh size={ICON_SM} aria-hidden /> رصد الأنظمة الجديدة والمحدَّثة</>}
         </button>
       </div>
       {news.length === 0 ? (
@@ -1360,7 +1361,7 @@ function FormsTab() {
     setDraft({ ...draft, fields });
   };
 
-  if (!draft) return <div className="empty-state"><span className="spinner" /></div>;
+  if (!draft) return <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>;
 
   return (
     <div>
@@ -1539,7 +1540,7 @@ function usd(value: unknown): string {
 function AnalyticsTab() {
   const [data, setData] = useState<any>(null);
   useEffect(() => { api.analytics().then(setData).catch(() => {}); }, []);
-  if (!data) return <div className="empty-state"><span className="spinner" /></div>;
+  if (!data) return <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>;
   const t = data.totals ?? {};
   return (
     <div>
@@ -1658,7 +1659,7 @@ function SettingsTab() {
       </p>
       <input ref={lhInput} type="file" hidden accept="image/svg+xml,image/png,image/jpeg" onChange={(e) => { uploadLetterhead(e.target.files?.[0]); e.target.value = ''; }} />
       <button className="btn-sm primary" onClick={() => lhInput.current?.click()} disabled={uploading}>
-        {uploading ? <><span className="spinner" /> جارٍ الرفع…</> : <><Icon.upload size={ICON_SM} aria-hidden /> رفع صورة الرأسية</>}
+        {uploading ? <><Spinner /> جارٍ الرفع</> : <><Icon.upload size={ICON_SM} aria-hidden /> رفع صورة الرأسية</>}
       </button>
 
       <DocTemplateFields />
@@ -1832,7 +1833,7 @@ function DocTemplateFields() {
       </div>
 
       <button className="btn-sm primary" onClick={save} disabled={saving}>
-        {saving ? <><span className="spinner" /> جارٍ الحفظ…</> : 'حفظ'}
+        {saving ? <><Spinner /> جارٍ الحفظ</> : 'حفظ'}
       </button>
     </>
   );
@@ -1856,7 +1857,7 @@ function AiCheck() {
   return (
     <div>
       <button className="btn-sm primary" onClick={run} disabled={busy}>
-        {busy ? <><span className="spinner" /> جارٍ الفحص</> : 'فحص Workers AI'}
+        {busy ? <><Spinner /> جارٍ الفحص</> : 'فحص Workers AI'}
       </button>
       {result && <p style={{ marginTop: 'var(--space-2)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>{result}</p>}
     </div>
@@ -1889,7 +1890,7 @@ function ClaudeCheck() {
   return (
     <div>
       <button className="btn-sm primary" onClick={run} disabled={busy}>
-        {busy ? <><span className="spinner" /> جارٍ الفحص</> : 'فحص Claude'}
+        {busy ? <><Spinner /> جارٍ الفحص</> : 'فحص Claude'}
       </button>
       {checks?.map((r) => (
         <p key={r.model} className="source-note">
