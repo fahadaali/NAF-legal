@@ -120,6 +120,7 @@ Never upgrade in one repository alone. Six repositories on two different icon vo
 
 - **Never rebuild what exists in the registry.** Check `naf-ui` first, every time.
 - A new shared component is a decision. If a screen needs something new, ask before adding it.
+- **The shell is assembled, never rebuilt.** The section panel is `SectionPanel` — the platform passes its name, primary action, search, sections, groups and one record list, and the component owns the order and every dimension. The header is `AppHeader` with `AccountMenu`; the rail is `Rail`. Never compose the panel from `Sidebar` and `SidebarNav` in a platform, never put the logo in it, never draw a section as a button. A platform without React writes the structure in `docs/naf-section-panel.md` with the same classes. Wrapping the old panel in the new container is not a migration: every value can be a token and the screen still be the old design.
 - Components accept `className` and forward refs. They never hardcode outer margins — spacing belongs to the parent.
 - Every interactive element needs a visible `:focus-visible` state. Do not remove it with `outline-none` without an equally visible replacement.
 - The focus ring is one ring everywhere: `outline: var(--focus-ring-width) solid var(--ring); outline-offset: var(--focus-ring-offset);` in plain CSS, `ring-2 ring-ring ring-offset-2` in Tailwind. Never draw it as a hand-written `box-shadow`.
@@ -257,6 +258,7 @@ Before reporting any UI work complete:
 9. Confirm every icon exists in `naf-icons.md` with the same meaning
 10. Confirm no number, date or amount is formatted inline — every one of them comes from `naf-format`
 11. Confirm every amount renders through `Money` from `naf-currency`: symbol `U+20C1` (never `U+E900`, never `U+FDFC`), direction-isolated, tabular numerals, `ر.س` fallback intact
+12. Compare a screenshot of the shell against the registry preview `/shell` — same order, same dimensions; only names, icons and counts may differ
 
 **State which of these you actually verified. Never claim a check you did not run.**
 

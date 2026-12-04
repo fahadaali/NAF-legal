@@ -365,6 +365,59 @@
   text-align: center;
 }
 
+/* ── لوحة الأقسام مركّبةً (SectionPanel) ──
+   الترتيب ثابت: الرأس، ثم الإجراء والبحث، ثم جسمٌ يتمرّر فيه التنقّل
+   وقائمة السجلّات معاً. والمنصة بلا React تكتب البنية نفسها بهذه الأصناف —
+   انظر docs/naf-section-panel.md. */
+.naf-panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
+}
+
+.naf-panel-search {
+  position: relative;
+}
+
+.naf-panel-search > svg {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+/* الجسم هو ما يتمرّر: قائمة محادثاتٍ طويلة لا تدفع التنقّل خارج اللوحة،
+   ولا التنقّلُ يحجز نصف اللوحة فارغاً فوقها. */
+.naf-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block-end: var(--space-3);
+}
+
+.naf-panel-body > .naf-sidebar-nav {
+  flex: none;
+  overflow: visible;
+}
+
+.naf-panel-records {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-inline: var(--space-3);
+}
+
+.naf-nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .naf-sidebar-footer {
   padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--border);

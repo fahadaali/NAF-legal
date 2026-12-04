@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui — العنصر «naf-segmented-control»، من naf-ui#80 (الفرع claude/great-mendel-17mpb2، يصدر v2.12.0).
+/* من سجلّ ناف: fahadaali/naf-ui#v2.12.0 — العنصر «naf-segmented-control».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
