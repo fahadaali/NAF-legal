@@ -943,7 +943,7 @@ button svg, .verify-badge svg, .modal-title svg,
 /* الأيقونة تنزل عن حافة السطر بخطوةٍ واحدة: سطرُ الأمر أطول من الأيقونة
    بفارق ارتفاع السطر، ورأسُها مع رأسه يجعلها تبدو معلّقة فوق النصّ. */
 .legal-notice svg { flex: none; margin-top: var(--space-1); }
-.legal-notice p { margin: 0; line-height: var(--leading-relaxed, 1.9); }
+.legal-notice p { margin: 0; }
 .legal-notice button { margin-top: var(--space-2); }
 .legal-notice-meta { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .legal-notice .legal-notice-meta { color: inherit; opacity: 0.85; }
@@ -1129,7 +1129,7 @@ button svg, .verify-badge svg, .modal-title svg,
 /* نافذة التأكيد: نصٌّ قصير وزرّان. و`.modal-card` مبنيّةٌ لعارض المستندات
    بارتفاعٍ ثابت `86vh` — فسؤالٌ من سطرين فيها بطاقةٌ فارغة تملأ الشاشة. */
 .confirm-card { width: min(32rem, 100%); height: auto; max-height: 86vh; }
-.confirm-body { padding: var(--space-4); line-height: var(--leading-relaxed, 1.9); }
+.confirm-body { padding: var(--space-4); }
 .confirm-body p { margin: 0; }
 /* جملةٌ ثانية في السؤال تُفصل عن أولاها: «منها كذا لم تظهر على الشاشة» خبرٌ
    قائم بنفسه، وإلصاقُه بما قبله يجعله ذيلاً يمرّ عليه الطرف. */
@@ -1237,7 +1237,7 @@ button svg, .verify-badge svg, .modal-title svg,
 .review-event-reason {
   margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3);
   background: var(--warning-soft); color: var(--warning-strong);
-  border-radius: var(--radius-row); line-height: var(--leading-relaxed, 1.9);
+  border-radius: var(--radius-row);
 }
 
 /* ============================================================
