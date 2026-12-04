@@ -612,14 +612,6 @@ a { color: var(--primary); }
 .section-title { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: 700; margin: var(--space-6) 0 var(--space-2); color: var(--foreground); }
 .empty-state { text-align: center; color: var(--muted-foreground); padding: var(--space-11); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-bottom: var(--space-2); }
-.stat-card {
-  background: var(--card);
-  border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-5); text-align: center; box-shadow: var(--shadow-md);
-}
-.stat-val {
-  font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); font-weight: 700; color: var(--primary);
-}
-.stat-lbl { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-1); }
 .dropzone {
   border: 2px dashed var(--border); border-radius: var(--radius-card); padding: var(--space-8); text-align: center;
   color: var(--muted-foreground); cursor: pointer; transition: 0.2s ease-out; margin-bottom: var(--space-4); background: var(--card);

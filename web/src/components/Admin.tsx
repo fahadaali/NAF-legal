@@ -19,6 +19,7 @@ import { Badge } from '../naf/ui/badge';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
+import { StatCard } from '../naf/ui/stat-card';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -1551,9 +1552,9 @@ function AnalyticsTab() {
     <div>
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>آخر 30 يوماً</p>
       <div className="stat-row">
-        <div className="stat-card"><div className="stat-val"><bdi>{formatNumber(Number(t.events) || 0)}</bdi></div><div className="stat-lbl">عملية</div></div>
-        <div className="stat-card"><div className="stat-val"><bdi>{formatNumber(Number(t.in_tok) + Number(t.out_tok))}</bdi></div><div className="stat-lbl">إجمالي الرموز</div></div>
-        <div className="stat-card"><div className="stat-val"><bdi>{usd(t.cost)}</bdi></div><div className="stat-lbl">التكلفة التقديرية</div></div>
+        <StatCard featured label="عملية" value={formatNumber(Number(t.events) || 0)} />
+        <StatCard label="إجمالي الرموز" value={formatNumber(Number(t.in_tok) + Number(t.out_tok))} />
+        <StatCard label="التكلفة التقديرية" value={usd(t.cost)} />
       </div>
 
       {/* المفاتيح مخزَّنة بالإنجليزية وتُعرض بألفاظها المسجَّلة. وما لا لفظ له
