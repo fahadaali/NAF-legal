@@ -16,6 +16,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { Badge, type BadgeProps } from '../naf/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
@@ -99,26 +100,26 @@ export function LegalText({ text, className }: { text: string; className?: strin
           <p key={i} className={className}>{b.text}</p>
         ) : (
           <div key={i} className="table-scroll legal-table">
-            <table className="data-table">
-              <thead>
-                <tr>
+            <Table>
+              <TableHeader>
+                <TableRow>
                   {b.head.map((c, k) => (
-                    <th key={k} scope="col"><bdi>{c}</bdi></th>
+                    <TableHead key={k} scope="col"><bdi>{c}</bdi></TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {b.rows.map((row, r) => (
-                  <tr key={r}>
+                  <TableRow key={r}>
                     {/* الخلية التي هي كلمةٌ واحدة — مبلغٌ أو رقمُ قضيةٍ أو تاريخ —
                         لا تنكسر: «2291/ت/1447» مشطوراً عند الخط المائل يُقرأ رقمين. */}
                     {row.map((c, k) => (
-                      <td key={k} className={/\s/.test(c) ? undefined : 'legal-cell-token'}><bdi>{c}</bdi></td>
+                      <TableCell key={k} className={/\s/.test(c) ? undefined : 'legal-cell-token'}><bdi>{c}</bdi></TableCell>
                     ))}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )
       )}

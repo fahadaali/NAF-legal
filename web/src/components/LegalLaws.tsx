@@ -23,6 +23,7 @@ import {
   groupWithAttachments,
 } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 /** أسماء الحقول التي تُقارَن، بالعربية — كما في نافذة إعادة الرفع. */
 const FIELD_LABELS: Record<string, string> = {
@@ -211,21 +212,21 @@ function LawsTable({ laws, onOpen }: { laws: LegalLaw[]; onOpen: (id: string) =>
   const shared = sharedTitles(laws);
   return (
     <div className="table-scroll">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>النظام</th>
-            <th>النوع</th>
-            <th>المواد</th>
-            <th>السارية</th>
-            <th>المنسوخة</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>النظام</TableHead>
+            <TableHead>النوع</TableHead>
+            <TableHead>المواد</TableHead>
+            <TableHead>السارية</TableHead>
+            <TableHead>المنسوخة</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {laws.map((l) => (
-            <tr key={l.law_id}>
-              <td>
+            <TableRow key={l.law_id}>
+              <TableCell>
                 <bdi>{l.law_title || l.law_id}</bdi>
                 <LawTags repealed={!!l.law_repealed} pending={!!l.law_pending} from={l.law_effective_from} />
                 {shared.has(l.law_title || l.law_id) ? (
@@ -233,18 +234,18 @@ function LawsTable({ laws, onOpen }: { laws: LegalLaw[]; onOpen: (id: string) =>
                     <bdi>{[[l.instrument, l.instrument_no].filter(Boolean).join(' '), l.issue_date_hijri].filter(Boolean).join(' — ') || l.law_id}</bdi>
                   </p>
                 ) : null}
-              </td>
-              <td>{docTypeLabel(l.doc_type)}</td>
-              <td><bdi>{formatNumber(l.chunks)}</bdi></td>
-              <td><bdi>{formatNumber(l.effective)}</bdi></td>
-              <td><bdi>{formatNumber(l.repealed)}</bdi></td>
-              <td>
+              </TableCell>
+              <TableCell>{docTypeLabel(l.doc_type)}</TableCell>
+              <TableCell><bdi>{formatNumber(l.chunks)}</bdi></TableCell>
+              <TableCell><bdi>{formatNumber(l.effective)}</bdi></TableCell>
+              <TableCell><bdi>{formatNumber(l.repealed)}</bdi></TableCell>
+              <TableCell>
                 <button className="btn-sm primary" onClick={() => onOpen(l.law_id)}>عرض</button>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -347,22 +348,22 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
           لأيّ نظام هي. */}
       {law?.parent_law_id ? (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>النظام الأصل</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><bdi>{parentTitle ?? law.parent_law_id}</bdi></td>
-                <td>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>النظام الأصل</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell><bdi>{parentTitle ?? law.parent_law_id}</bdi></TableCell>
+                <TableCell>
                   <button className="btn-sm primary" onClick={() => onOpen(law.parent_law_id!)}>عرض</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
       ) : null}
 
@@ -371,24 +372,24 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
           لا سطرٌ مستقل: الصلة تُقرأ من الطرفين بالشكل نفسه. */}
       {relatedLaws.length > 0 && (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>يتعلق بـ</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>يتعلق بـ</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {relatedLaws.map((r) => (
-                <tr key={r.law_id}>
-                  <td><bdi>{r.law_title || r.law_id}</bdi></td>
-                  <td>
+                <TableRow key={r.law_id}>
+                  <TableCell><bdi>{r.law_title || r.law_id}</bdi></TableCell>
+                  <TableCell>
                     <button className="btn-sm primary" onClick={() => onOpen(r.law_id)}>عرض</button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -401,26 +402,26 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
         { title: 'وثائق ذات صلة', rows: related },
       ].map(({ title, rows }) => rows.length > 0 && (
         <div className="table-scroll" key={title}>
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>{title}</th>
-                <th>المواد</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{title}</TableHead>
+                <TableHead>المواد</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => (
-                <tr key={r.law_id}>
-                  <td><bdi>{r.law_title || r.law_id}</bdi></td>
-                  <td><bdi>{formatNumber(r.chunks)}</bdi></td>
-                  <td>
+                <TableRow key={r.law_id}>
+                  <TableCell><bdi>{r.law_title || r.law_id}</bdi></TableCell>
+                  <TableCell><bdi>{formatNumber(r.chunks)}</bdi></TableCell>
+                  <TableCell>
                     <button className="btn-sm primary" onClick={() => onOpen(r.law_id)}>عرض</button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       ))}
 

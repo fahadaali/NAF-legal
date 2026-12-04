@@ -12,6 +12,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 /** ألفاظ الحالة كما تظهر في بقيّة اللوحة — لا لفظان لمعنى واحد. */
 const STATUS_LABELS: Record<string, string> = { active: 'ساري', amended: 'معدَّل', repealed: 'ملغى' };
@@ -54,24 +55,24 @@ export function ImportCompare({
 
         <div className="modal-body intake-body">
           <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>مواد جديدة</th>
-                  <th>مواد تتغيّر</th>
-                  <th>مواد بلا تغيير</th>
-                  <th>مواد ليست في الملف</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><bdi>{formatNumber(diff.added)}</bdi></td>
-                  <td><bdi>{formatNumber(diff.changed)}</bdi></td>
-                  <td><bdi>{formatNumber(diff.unchanged)}</bdi></td>
-                  <td><bdi>{formatNumber(diff.missing)}</bdi></td>
-                </tr>
-              </tbody>
-            </table>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>مواد جديدة</TableHead>
+                  <TableHead>مواد تتغيّر</TableHead>
+                  <TableHead>مواد بلا تغيير</TableHead>
+                  <TableHead>مواد ليست في الملف</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell><bdi>{formatNumber(diff.added)}</bdi></TableCell>
+                  <TableCell><bdi>{formatNumber(diff.changed)}</bdi></TableCell>
+                  <TableCell><bdi>{formatNumber(diff.unchanged)}</bdi></TableCell>
+                  <TableCell><bdi>{formatNumber(diff.missing)}</bdi></TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
           </div>
 
           {/* الغائب عن الملف يُحصى هنا ولا يُحذف: الحذف سؤالٌ مستقلّ في ختام

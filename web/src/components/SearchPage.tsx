@@ -16,6 +16,7 @@ import { PrincipleCard } from './PrincipleView';
 import { ArticleFlags, ArticleName, ArticleNotices, LawIdentity, LawTags, LegalText, groupArticleParts } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 const INTERNAL_SCOPES: [string, string][] = [
   ['all', 'الكل'],
@@ -254,24 +255,24 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
           <>
             <div className="kb-section">الوثائق المرفوعة</div>
             <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>النظام</th>
-                    <th>التصنيف</th>
-                    <th>الجهة</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>النظام</TableHead>
+                    <TableHead>التصنيف</TableHead>
+                    <TableHead>الجهة</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {result.kb.documents.map((d) => (
-                    <tr key={d.id}>
-                      <td><bdi>{d.title}</bdi></td>
-                      <td>{d.category ?? '—'}</td>
-                      <td>{d.source_authority ?? '—'}</td>
-                    </tr>
+                    <TableRow key={d.id}>
+                      <TableCell><bdi>{d.title}</bdi></TableCell>
+                      <TableCell>{d.category ?? '—'}</TableCell>
+                      <TableCell>{d.source_authority ?? '—'}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </>
         ) : null}

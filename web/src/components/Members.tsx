@@ -18,6 +18,7 @@ import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -183,26 +184,26 @@ export default function Members() {
           «مسؤول» يملك كل الصلاحيات · «محرّر» يعمل دون إدارة الأعضاء · «مستخدم (اطّلاع)» يطّلع فقط.
         </p>
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>الاسم</th>
-                <th>البريد الإلكتروني</th>
-                <th>الصلاحية</th>
-                <th>الحالة</th>
-                <th>آخر نشاط</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>الاسم</TableHead>
+                <TableHead>البريد الإلكتروني</TableHead>
+                <TableHead>الصلاحية</TableHead>
+                <TableHead>الحالة</TableHead>
+                <TableHead>آخر نشاط</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {members.map((m) => (
-                <tr key={m.user_id}>
-                  <td>{m.display_name ?? '—'}</td>
+                <TableRow key={m.user_id}>
+                  <TableCell>{m.display_name ?? '—'}</TableCell>
                   {/* البريد لاتيني داخل صفحة عربية — يُعزل أو انقلب ترتيبه */}
-                  <td>
+                  <TableCell>
                     <bdi>{m.email ?? '—'}</bdi>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <select
                       className="folder-select"
                       value={m.role}
@@ -216,8 +217,8 @@ export default function Members() {
                         </option>
                       ))}
                     </select>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {/* أيقونة ونصّ — لا حالة تُبلَّغ باللون وحده */}
                     {m.is_active ? (
                       <Badge variant="success">
@@ -228,9 +229,9 @@ export default function Members() {
                         <Icon.disabled size={ICON_SM} aria-hidden /> معطّل
                       </Badge>
                     )}
-                  </td>
-                  <td>{m.last_seen_at ? <bdi>{formatDate(m.last_seen_at)}</bdi> : '—'}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{m.last_seen_at ? <bdi>{formatDate(m.last_seen_at)}</bdi> : '—'}</TableCell>
+                  <TableCell>
                     {!m.is_self && (
                       <button
                         className="btn-sm"
@@ -243,11 +244,11 @@ export default function Members() {
                         {m.is_active ? 'سحب' : 'منح'}
                       </button>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         </>
       )}

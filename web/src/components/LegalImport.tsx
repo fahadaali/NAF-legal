@@ -26,6 +26,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 /**
  * أسطر الدفعة الواحدة.
@@ -717,30 +718,30 @@ export function LegalImport() {
       {results.length > 0 && (
         <div className="import-report">
           <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>الملف</th>
-                  <th>الحالة</th>
-                  <th>مواد جديدة</th>
-                  <th>مواد مستبدَلة</th>
-                  <th>مواد محذوفة</th>
-                  <th>نصّ تضمين مبنيّ</th>
-                  <th>أسطر متخطّاة</th>
-                  <th>نسخ مؤرشفة</th>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>الملف</TableHead>
+                  <TableHead>الحالة</TableHead>
+                  <TableHead>مواد جديدة</TableHead>
+                  <TableHead>مواد مستبدَلة</TableHead>
+                  <TableHead>مواد محذوفة</TableHead>
+                  <TableHead>نصّ تضمين مبنيّ</TableHead>
+                  <TableHead>أسطر متخطّاة</TableHead>
+                  <TableHead>نسخ مؤرشفة</TableHead>
                   {/* ما حُجب وما سيُعرض بتنبيه: ملفٌّ نصفُ مواده محجوب يبدو
                       مستورَداً تامّاً في العمود، ثم لا يجد المحامي أثره في
                       البحث ولا يعرف لماذا. */}
-                  <th>بانتظار المراجعة</th>
-                  <th>تعديل غير مطبَّق</th>
-                  <th>بلا ختم الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead>بانتظار المراجعة</TableHead>
+                  <TableHead>تعديل غير مطبَّق</TableHead>
+                  <TableHead>بلا ختم الحالة</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {results.map((r, i) => (
-                  <tr key={i}>
-                    <td><bdi>{r.name}</bdi></td>
-                    <td>
+                  <TableRow key={i}>
+                    <TableCell><bdi>{r.name}</bdi></TableCell>
+                    <TableCell>
                       {/* نتيجة استيراد ملف النظام — naf-icons.md «المواعيد والمسوّدات والاستيراد». */}
                       {!r.ok ? (
                         <Badge variant="destructive"><Icon.rejected size={ICON_SM} aria-hidden /> الملف مرفوض</Badge>
@@ -751,20 +752,20 @@ export function LegalImport() {
                       ) : (
                         <Badge variant="success"><Icon.approved size={ICON_SM} aria-hidden /> تم الاستيراد</Badge>
                       )}
-                    </td>
-                    <td><bdi>{formatNumber(r.inserted)}</bdi></td>
-                    <td><bdi>{formatNumber(r.updated)}</bdi></td>
-                    <td><bdi>{formatNumber(r.deleted ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(r.built ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(r.skipped ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(r.archived ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(r.withheld ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(r.amendmentPending ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(r.unstamped ?? 0)}</bdi></td>
-                  </tr>
+                    </TableCell>
+                    <TableCell><bdi>{formatNumber(r.inserted)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.updated)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.deleted ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.built ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.skipped ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.archived ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.withheld ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.amendmentPending ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(r.unstamped ?? 0)}</bdi></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {/* ما يُقال عن الملف بعد الأعداد: الختمُ الفائت يُعدّ ولا يُرفض، والجملة
@@ -805,19 +806,19 @@ export function LegalImport() {
 
               {r.report?.error_summary?.length ? (
                 <div className="table-scroll">
-                  <table className="data-table">
-                    <thead>
-                      <tr>
-                        <th>السبب</th>
-                        <th>الأسطر</th>
-                        <th>الحقول الموجودة</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>السبب</TableHead>
+                        <TableHead>الأسطر</TableHead>
+                        <TableHead>الحقول الموجودة</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {r.report.error_summary.map((g, j) => (
-                        <tr key={j}>
-                          <td>{g.error}</td>
-                          <td>
+                        <TableRow key={j}>
+                          <TableCell>{g.error}</TableCell>
+                          <TableCell>
                             <bdi>{formatNumber(g.count)}</bdi>
                             {/* أمثلةٌ من أرقام الأسطر: تكفي لفتح الملف على
                                 موضع العطب، ولا تُغرق الجدول بمئة رقم. */}
@@ -827,12 +828,12 @@ export function LegalImport() {
                                 (<bdi>{g.lines.map((l) => formatNumber(l)).join(' · ')}</bdi>)
                               </>
                             ) : null}
-                          </td>
-                          <td>{g.keys?.length ? <bdi>{g.keys.join(' · ')}</bdi> : '—'}</td>
-                        </tr>
+                          </TableCell>
+                          <TableCell>{g.keys?.length ? <bdi>{g.keys.join(' · ')}</bdi> : '—'}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               ) : null}
             </div>
@@ -844,42 +845,42 @@ export function LegalImport() {
         <>
           <div className="kb-section">سجل الاستيراد</div>
           <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>الملف</th>
-                  <th>التاريخ</th>
-                  <th>مواد جديدة</th>
-                  <th>مواد مستبدَلة</th>
-                  <th>مواد محذوفة</th>
-                  <th>أسطر متخطّاة</th>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>الملف</TableHead>
+                  <TableHead>التاريخ</TableHead>
+                  <TableHead>مواد جديدة</TableHead>
+                  <TableHead>مواد مستبدَلة</TableHead>
+                  <TableHead>مواد محذوفة</TableHead>
+                  <TableHead>أسطر متخطّاة</TableHead>
                   {/* بها يُعرف أيُّ ملفٍ أنتج ما في القاعدة، وتُطابَق ببصمة المُرسِل. */}
-                  <th>بصمة الملف</th>
-                </tr>
-              </thead>
-              <tbody>
+                  <TableHead>بصمة الملف</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {history.map((h) => (
-                  <tr key={h.id}>
-                    <td>
+                  <TableRow key={h.id}>
+                    <TableCell>
                       <bdi>{h.filename ?? '—'}</bdi>
                       {h.kind === 'correction' ? <Badge variant="outline">تصحيح بيانات</Badge> : null}
-                    </td>
-                    <td><bdi>{formatDate(h.created_at)}</bdi></td>
-                    <td><bdi>{formatNumber(h.inserted)}</bdi></td>
-                    <td><bdi>{formatNumber(h.updated)}</bdi></td>
-                    <td><bdi>{formatNumber(h.deleted ?? 0)}</bdi></td>
-                    <td><bdi>{formatNumber(h.failed)}</bdi></td>
+                    </TableCell>
+                    <TableCell><bdi>{formatDate(h.created_at)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(h.inserted)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(h.updated)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(h.deleted ?? 0)}</bdi></TableCell>
+                    <TableCell><bdi>{formatNumber(h.failed)}</bdi></TableCell>
                     {/* البصمة تُقصّ في الجدول ولا تمدّه، وكاملُها في النصّ نفسه
                         يُنسخ ويُقرأ عند المرور. والخانة يسارية الاتجاه: القصّ
                         يقع في آخر ما يُقرأ، فيبقى أوّلُ البصمة ظاهراً — وبه
                         تُقابَل. */}
-                    <td className="audit-value" dir="ltr" title={h.file_sha256 ?? undefined}>
+                    <TableCell className="audit-value" dir="ltr" title={h.file_sha256 ?? undefined}>
                       {h.file_sha256 ?? '—'}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </>
       )}

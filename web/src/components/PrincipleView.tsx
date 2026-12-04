@@ -13,6 +13,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { useScrollReset } from '../lib/scrollBox';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 /**
  * حالُ المبدأ — لفظاً وأيقونةً ولوناً، والأيقونتان بمعناهما المسجَّل للمادة
@@ -167,34 +168,34 @@ export function PrincipleCollections({ refreshKey }: { refreshKey?: unknown }) {
   }
   return (
     <div className="table-scroll">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>المدوّنة</th>
-            <th>المبادئ</th>
-            <th>نافذ</th>
-            <th>نافذ بتحذير</th>
-            <th>أساسه معدَّل</th>
-            <th>أساسه ملغى</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>المدوّنة</TableHead>
+            <TableHead>المبادئ</TableHead>
+            <TableHead>نافذ</TableHead>
+            <TableHead>نافذ بتحذير</TableHead>
+            <TableHead>أساسه معدَّل</TableHead>
+            <TableHead>أساسه ملغى</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {collections.map((c) => (
-            <tr key={c.collection_id}>
-              <td><bdi>{c.collection_title}</bdi></td>
-              <td>{cell(c.principles)}</td>
-              <td>{cell(c.by_status['نافذ'])}</td>
-              <td>{cell(c.by_status['نافذ_بتحذير'])}</td>
-              <td>{cell(c.by_status['أساسه معدَّل'])}</td>
-              <td>{cell(c.by_status['أساسه ملغى'])}</td>
-              <td>
+            <TableRow key={c.collection_id}>
+              <TableCell><bdi>{c.collection_title}</bdi></TableCell>
+              <TableCell>{cell(c.principles)}</TableCell>
+              <TableCell>{cell(c.by_status['نافذ'])}</TableCell>
+              <TableCell>{cell(c.by_status['نافذ_بتحذير'])}</TableCell>
+              <TableCell>{cell(c.by_status['أساسه معدَّل'])}</TableCell>
+              <TableCell>{cell(c.by_status['أساسه ملغى'])}</TableCell>
+              <TableCell>
                 <button className="btn-sm primary" onClick={() => setOpen(c)}>عرض</button>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { extractPdfText, readableLocally } from '../lib/extractText';
 import PeerReviewStatus from './PeerReviewStatus';
 import { useConfirm } from './ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 // أدوات قانونية مستقلّة: مقارنة نسختين + حاسبة المواعيد
 export default function Tools() {
@@ -54,28 +55,28 @@ function Shares() {
   return (
     <div className="table-scroll">
       {confirmDialog}
-      <table className="data-table">
-        <thead>
-          <tr><th>المحادثة</th><th>المراجِع</th><th>الحالة</th><th>التعليقات</th><th>التاريخ</th><th></th></tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader>
+          <TableRow><TableHead>المحادثة</TableHead><TableHead>المراجِع</TableHead><TableHead>الحالة</TableHead><TableHead>التعليقات</TableHead><TableHead>التاريخ</TableHead><TableHead></TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
           {shares.map((s) => (
-            <tr key={s.id}>
-              <td style={{ fontWeight: 600 }}>{s.title}</td>
-              <td>{s.reviewer_label ?? '—'}</td>
-              <td>
+            <TableRow key={s.id}>
+              <TableCell style={{ fontWeight: 600 }}>{s.title}</TableCell>
+              <TableCell>{s.reviewer_label ?? '—'}</TableCell>
+              <TableCell>
                 <PeerReviewStatus status={s.status} />
-              </td>
-              <td>{s.comment_count}</td>
-              <td><bdi>{formatDate(s.updated_at)}</bdi></td>
-              <td style={{ whiteSpace: 'nowrap' }}>
+              </TableCell>
+              <TableCell>{s.comment_count}</TableCell>
+              <TableCell><bdi>{formatDate(s.updated_at)}</bdi></TableCell>
+              <TableCell style={{ whiteSpace: 'nowrap' }}>
                 <button className="btn-sm" onClick={() => copyLink(s.token)}>نسخ الرابط</button>{' '}
                 <button className="btn-sm" onClick={() => del(s.id)}>حذف</button>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

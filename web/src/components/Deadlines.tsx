@@ -6,6 +6,7 @@ import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
@@ -116,34 +117,34 @@ export default function Deadlines() {
           <div className="empty-state">لم تُضِف أي موعد بعد. ابدأ بإضافة أول موعد.</div>
         ) : (
           <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr><th>العنوان</th><th>النوع</th><th>الاستحقاق</th><th>المتبقّي</th><th>القضية</th><th></th></tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow><TableHead>العنوان</TableHead><TableHead>النوع</TableHead><TableHead>الاستحقاق</TableHead><TableHead>المتبقّي</TableHead><TableHead>القضية</TableHead><TableHead></TableHead></TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((d) => {
                   return (
-                    <tr key={d.id}>
-                      <td style={{ fontWeight: 600 }}>{d.title}</td>
-                      <td>{d.kind ?? '—'}</td>
+                    <TableRow key={d.id}>
+                      <TableCell style={{ fontWeight: 600 }}>{d.title}</TableCell>
+                      <TableCell>{d.kind ?? '—'}</TableCell>
                       {/* تاريخ قضائي: ميلاديّ يتبعه الهجريّ بين قوسين، من naf-format (CLAUDE.md §8). والهجريّ
                           يُحسب بأم القرى من الميلاديّ نفسه كما يحسبه الخادم في due_hijri. */}
-                      <td><bdi>{statutoryDate(d.due_date)}</bdi></td>
-                      <td>
+                      <TableCell className="whitespace-nowrap"><bdi>{statutoryDate(d.due_date)}</bdi></TableCell>
+                      <TableCell>
                         <DeadlineStatus status={d.status} dueDate={d.due_date} />
-                      </td>
-                      <td>{d.folder_name ?? '—'}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}>
+                      </TableCell>
+                      <TableCell>{d.folder_name ?? '—'}</TableCell>
+                      <TableCell style={{ whiteSpace: 'nowrap' }}>
                         {d.status === 'open' && (
                           <button className="btn-sm" onClick={() => api.setDeadlineStatus(d.id, 'done').then(load)}>إنجاز</button>
                         )}{' '}
                         <button className="btn-sm" onClick={async () => { if (await confirmAction({ title: 'حذف الموعد', action: 'حذف' })) api.deleteDeadline(d.id).then(load); }}>حذف</button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
           </TabsContent>

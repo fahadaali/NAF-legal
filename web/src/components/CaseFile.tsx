@@ -8,6 +8,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { StatCard } from '../naf/ui/stat-card';
+import { Table, TableBody, TableRow, TableCell } from '../naf/ui/table';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
 export default function CaseFile({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
@@ -76,18 +77,18 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                   <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا مواعيد مرتبطة بهذه القضية. أضف أول موعد.</div>
                 ) : (
                   <div className="table-scroll">
-                    <table className="data-table">
-                      <tbody>
+                    <Table>
+                      <TableBody>
                         {data.deadlines.map((d: any) => (
-                          <tr key={d.id}>
-                            <td style={{ fontWeight: 600 }}>{d.title}</td>
-                            <td>{d.kind ?? '—'}</td>
-                            <td><bdi>{statutoryDate(d.due_date)}</bdi></td>
-                            <td><DeadlineStatus status={d.status} dueDate={d.due_date} /></td>
-                          </tr>
+                          <TableRow key={d.id}>
+                            <TableCell style={{ fontWeight: 600 }}>{d.title}</TableCell>
+                            <TableCell>{d.kind ?? '—'}</TableCell>
+                            <TableCell className="whitespace-nowrap"><bdi>{statutoryDate(d.due_date)}</bdi></TableCell>
+                            <TableCell><DeadlineStatus status={d.status} dueDate={d.due_date} /></TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
 
@@ -96,18 +97,18 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                   <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا محادثات مرتبطة بهذه القضية. اربط أول محادثة من الشريط الجانبي.</div>
                 ) : (
                   <div className="table-scroll">
-                    <table className="data-table">
-                      <tbody>
+                    <Table>
+                      <TableBody>
                         {data.conversations.map((cv: any) => (
-                          <tr key={cv.id}>
-                            <td style={{ fontWeight: 600 }}>{cv.title}</td>
-                            <td>{labelFor(cv.consultation_type)}</td>
-                            <td><bdi>{formatDate(cv.updated_at)}</bdi></td>
-                            <td><button className="btn-sm" onClick={() => onOpenConversation(cv.id)}>فتح</button></td>
-                          </tr>
+                          <TableRow key={cv.id}>
+                            <TableCell style={{ fontWeight: 600 }}>{cv.title}</TableCell>
+                            <TableCell>{labelFor(cv.consultation_type)}</TableCell>
+                            <TableCell><bdi>{formatDate(cv.updated_at)}</bdi></TableCell>
+                            <TableCell><button className="btn-sm" onClick={() => onOpenConversation(cv.id)}>فتح</button></TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
 
@@ -116,18 +117,18 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                   <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا مسوّدات في هذه القضية بعد. ابدأ بإنشاء أول مسودّة.</div>
                 ) : (
                   <div className="table-scroll">
-                    <table className="data-table">
-                      <tbody>
+                    <Table>
+                      <TableBody>
                         {data.drafts.map((d: any) => (
-                          <tr key={d.id}>
-                            <td>{labelFor(d.consultation_type)}</td>
-                            <td style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{d.excerpt}…</td>
-                            <td>{d.approved_at ? <Badge variant="success"><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge> : <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>}</td>
-                            <td><a href={api.exportUrl(d.id, 'docx')} download><button className="btn-sm">Word</button></a></td>
-                          </tr>
+                          <TableRow key={d.id}>
+                            <TableCell>{labelFor(d.consultation_type)}</TableCell>
+                            <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{d.excerpt}…</TableCell>
+                            <TableCell>{d.approved_at ? <Badge variant="success"><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge> : <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>}</TableCell>
+                            <TableCell><a href={api.exportUrl(d.id, 'docx')} download><button className="btn-sm">Word</button></a></TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
 
@@ -136,17 +137,17 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                   <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا مرفقات في هذا الملف. أضف أول مرفق.</div>
                 ) : (
                   <div className="table-scroll">
-                    <table className="data-table">
-                      <tbody>
+                    <Table>
+                      <TableBody>
                         {data.attachments.map((a: any) => (
-                          <tr key={a.id}>
-                            <td><Icon.attachment size={ICON_SM} aria-hidden /> <bdi>{a.filename}</bdi></td>
-                            <td>{Math.round((a.size ?? 0) / 1024)} كيلوبايت</td>
-                            <td><bdi>{formatDate(a.created_at)}</bdi></td>
-                          </tr>
+                          <TableRow key={a.id}>
+                            <TableCell><Icon.attachment size={ICON_SM} aria-hidden /> <bdi>{a.filename}</bdi></TableCell>
+                            <TableCell>{Math.round((a.size ?? 0) / 1024)} كيلوبايت</TableCell>
+                            <TableCell><bdi>{formatDate(a.created_at)}</bdi></TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                 )}
               </>
