@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { api, Folder } from '../lib/api';
 import { labelFor } from '../lib/consultations';
-import { formatDate } from '../lib/format';
+import { formatDate, formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { DeadlineStatus } from './Deadlines';
 import { Icon, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
+import { StatCard } from '../naf/ui/stat-card';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
 export default function CaseFile({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
@@ -65,9 +66,9 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
             ) : (
               <>
                 <div className="stat-row" style={{ marginTop: 'var(--space-4)' }}>
-                  <div className="stat-card"><div className="stat-val"><bdi>{data.conversations.length}</bdi></div><div className="stat-lbl">محادثة</div></div>
-                  <div className="stat-card"><div className="stat-val"><bdi>{data.drafts.length}</bdi></div><div className="stat-lbl">مسودّة</div></div>
-                  <div className="stat-card"><div className="stat-val"><bdi>{data.attachments.length}</bdi></div><div className="stat-lbl">مرفق</div></div>
+                  <StatCard featured label="محادثة" value={formatNumber(data.conversations.length)} />
+                  <StatCard label="مسودّة" value={formatNumber(data.drafts.length)} />
+                  <StatCard label="مرفق" value={formatNumber(data.attachments.length)} />
                 </div>
 
                 <div className="section-title">المواعيد النظامية</div>
