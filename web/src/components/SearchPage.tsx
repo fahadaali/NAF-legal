@@ -15,6 +15,7 @@ import { docTypeLabel } from '../lib/labels';
 import { PrincipleCard } from './PrincipleView';
 import { ArticleFlags, ArticleName, ArticleNotices, LawIdentity, LawTags, LegalText, groupArticleParts } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
+import { Spinner } from '../naf/ui/spinner';
 
 const INTERNAL_SCOPES: [string, string][] = [
   ['all', 'الكل'],
@@ -205,7 +206,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
           بحث دلالي
         </label>
 
-        {busy ? <p className="muted-line"><span className="spinner" /> جارٍ التحميل</p> : null}
+        {busy ? <p className="muted-line"><Spinner /> جارٍ التحميل</p> : null}
 
         {empty ? <div className="empty-state">لا نتائج مطابقة لبحثك. جرّب كلمات أخرى.</div> : null}
 

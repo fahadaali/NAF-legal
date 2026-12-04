@@ -8,6 +8,7 @@ import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStre
 import { Sidebar as NafSidebar } from '../naf/ui/app-shell';
 import { NafLogo } from '../naf/ui/naf-logo';
 import { useConfirm, usePrompt } from './ConfirmDialog';
+import { Spinner } from '../naf/ui/spinner';
 
 interface Props {
   user: User;
@@ -302,7 +303,7 @@ export default function Sidebar(props: Props) {
               {c.origin === 'mcp' && <OriginTag client={c.origin_client ?? null} />}
               {busyConvs.includes(c.id) && (
                 <span className="conv-busy" title="جارٍ التوليد">
-                  <Icon.embedding size={ICON_SM} className="icon-spin" aria-hidden /> جارٍ
+                  <Spinner className="size-4" /> جارٍ
                 </span>
               )}
               {/* الوقت وحده: يومُه في عنوان المجموعة فوقه، وتكراره في كل

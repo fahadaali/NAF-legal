@@ -13,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { api, type Attachment } from '../lib/api';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Spinner } from '../naf/ui/spinner';
 
 /** كيف يُعرض الملفّ نفسه: إطارٌ للـ PDF، وصورةٌ للصور، ونصٌّ لما عداهما. */
 type ViewKind = 'pdf' | 'image' | 'text';
@@ -124,7 +125,7 @@ export default function AttachmentViewer({
           )}
           {pane === 'text' &&
             (loading ? (
-              <div className="empty-state"><span className="spinner" /></div>
+              <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>
             ) : noText ? (
               <p className="empty-state">
                 تعذّر استخراج النصّ من هذا الملف. يبقى مرفقاً يُفتح ويُنزَّل، ولا يبلغ نصُّه المساعد.

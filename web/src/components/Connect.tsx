@@ -21,6 +21,7 @@ import { api } from '../lib/api';
 import { Icon, ICON_SM, ICON_LG } from '../lib/icons';
 import { NafLogo } from '../naf/ui/naf-logo';
 import ErrorBox from './ErrorBox';
+import { Spinner } from '../naf/ui/spinner';
 
 const T = {
   memberCan:
@@ -196,7 +197,7 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
   if (loading) {
     return (
       <div className="center-load">
-        <div className="spinner" />
+        <Spinner label="جارٍ التحميل" />
       </div>
     );
   }
@@ -355,7 +356,7 @@ export function ConnectConsent({ requestId }: { requestId: string }) {
   if (loading) {
     return (
       <div className="center-load">
-        <div className="spinner" />
+        <Spinner label="جارٍ التحميل" />
       </div>
     );
   }

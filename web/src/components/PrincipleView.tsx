@@ -12,6 +12,7 @@ import { formatNumber, isolate } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { useScrollReset } from '../lib/scrollBox';
 import { Badge } from '../naf/ui/badge';
+import { Spinner } from '../naf/ui/spinner';
 
 /**
  * حالُ المبدأ — لفظاً وأيقونةً ولوناً، والأيقونتان بمعناهما المسجَّل للمادة
@@ -367,7 +368,7 @@ export function PrinciplesImport({ onDone }: { onDone?: () => void }) {
         />
         {busy ? (
           <>
-            <span className="spinner" /> جارٍ الاستيراد <bdi>{formatNumber(state.staged)}</bdi> /{' '}
+            <Spinner /> جارٍ الاستيراد <bdi>{formatNumber(state.staged)}</bdi> /{' '}
             <bdi>{formatNumber(state.total)}</bdi>
           </>
         ) : (

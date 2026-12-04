@@ -111,10 +111,6 @@ a { color: var(--primary); }
   display: inline-flex; align-items: center; gap: var(--space-1); flex-shrink: 0;
   font-size: var(--text-xs); line-height: var(--text-xs--line-height); font-weight: 600; color: var(--primary-strong);
 }
-/* دورانُ أيقونة الانتظار — على `@keyframes spin` القائمة لا على أخرى.
-   ومن طلب تقليل الحركة يراها ساكنة: الشارة تحمل نصّها فلا يضيع معناها. */
-.icon-spin { animation: spin 0.9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .icon-spin { animation: none; } }
 
 .folder-open {
   display: inline-flex; align-items: center; gap: var(--space-1);
@@ -836,11 +832,6 @@ a { color: var(--primary); }
 }
 .cfg-prompt:focus { border-color: var(--ring); }
 
-.spinner {
-  width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--primary);
-  border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; vertical-align: middle;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
 .center-load { display: grid; place-items: center; height: 100vh; }
 
 .disclaimer-bar {

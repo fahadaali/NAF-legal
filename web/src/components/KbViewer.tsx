@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Spinner } from '../naf/ui/spinner';
 
 export type ViewKind = 'pdf' | 'image' | 'text';
 
@@ -71,7 +72,7 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
           )}
           {target.kind === 'text' &&
             (loading ? (
-              <div className="empty-state"><span className="spinner" /></div>
+              <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>
             ) : (
               <pre className="kb-text-view" dir="auto">{text}</pre>
             ))}

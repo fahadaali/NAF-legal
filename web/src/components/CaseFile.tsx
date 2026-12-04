@@ -6,6 +6,7 @@ import { statutoryDate } from './LegalArticleView';
 import { DeadlineStatus } from './Deadlines';
 import { Icon, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
+import { Spinner } from '../naf/ui/spinner';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
 export default function CaseFile({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
@@ -58,7 +59,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
             </div>
 
             {loading ? (
-              <div className="empty-state"><span className="spinner" /></div>
+              <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>
             ) : !data ? (
               <div className="empty-state">تعذّر تحميل القضية. أعد المحاولة بعد قليل.</div>
             ) : (

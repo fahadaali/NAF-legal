@@ -16,6 +16,7 @@ import { formatDate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
+import { Spinner } from '../naf/ui/spinner';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -156,7 +157,7 @@ export default function Members() {
   if (loading) {
     return (
       <div className="center-load">
-        <div className="spinner" />
+        <Spinner label="جارٍ التحميل" />
       </div>
     );
   }
