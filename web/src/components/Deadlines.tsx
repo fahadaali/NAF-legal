@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_SM } from '../lib/icons';
+import { formatNumber } from '../lib/format';
+import { statutoryDate } from './LegalArticleView';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 export default function Deadlines() {
@@ -93,13 +95,15 @@ export default function Deadlines() {
                     <tr key={d.id}>
                       <td style={{ fontWeight: 600 }}>{d.title}</td>
                       <td>{d.kind ?? '—'}</td>
-                      <td dir="auto">{d.due_date}{d.due_hijri ? ` (${d.due_hijri})` : ''}</td>
+                      {/* تاريخ قضائي: ميلاديّ يتبعه الهجريّ بين قوسين، من naf-format (CLAUDE.md §8). والهجريّ
+                          يُحسب بأم القرى من الميلاديّ نفسه كما يحسبه الخادم في due_hijri. */}
+                      <td><bdi>{statutoryDate(d.due_date)}</bdi></td>
                       <td>
                         {d.status !== 'open' ? <span className="pill pending">—</span>
-                          : left < 0 ? <span className="pill error">فات بـ {Math.abs(left)} يوم</span>
+                          : left < 0 ? <span className="pill error">فات بـ <bdi>{formatNumber(Math.abs(left))}</bdi> يوم</span>
                           : left === 0 ? <span className="pill warn">اليوم</span>
-                          : left <= 3 ? <span className="pill warn">{left} يوم</span>
-                          : <span className="pill ready">{left} يوم</span>}
+                          : left <= 3 ? <span className="pill warn"><bdi>{formatNumber(left)}</bdi> يوم</span>
+                          : <span className="pill ready"><bdi>{formatNumber(left)}</bdi> يوم</span>}
                       </td>
                       <td>{d.folder_name ?? '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>
