@@ -289,7 +289,18 @@ export default function Sidebar(props: Props) {
             onClick={() => props.onSelectConv(c.id)}
           >
             <span className="conv-icon"><ConsultationIcon option={optionFor(c.consultation_type)} size={ICON_SM} /></span>
-            <span className="conv-main">
+            {/* العنوان زرٌّ يفتح المحادثة: الصفّ كان <div onClick> لا تبلغه لوحة
+                المفاتيح، فلا تُفتح محادثةٌ من القائمة بغير الفأرة. والصفّ كلّه
+                يبقى منطقةَ نقرٍ للفأرة كما كان. */}
+            <button
+              type="button"
+              className="conv-main"
+              aria-current={props.activeConv === c.id && props.view === 'chat' ? 'page' : undefined}
+              onClick={(e) => {
+                e.stopPropagation();
+                props.onSelectConv(c.id);
+              }}
+            >
               <span className="conv-title">{c.title || 'محادثة'}</span>
               {/* «دورٌ يجري» — شارةٌ نصّية لا لونٌ وحده (§6: لا معنى بلون
                   مفرد). و`aria-live` مرفوعٌ عنها: القائمة تُقرأ بالتنقّل،
@@ -308,11 +319,11 @@ export default function Sidebar(props: Props) {
               {c.updated_at > 0 && (
                 <span className="conv-time"><bdi>{formatTime(c.updated_at)}</bdi></span>
               )}
-            </span>
-            <button className="conv-del" onClick={(e) => rename(e, c)} title="إعادة تسمية">
+            </button>
+            <button className="conv-del" onClick={(e) => rename(e, c)} title="إعادة تسمية" aria-label="إعادة تسمية">
               <Icon.edit size={ICON_SM} aria-hidden />
             </button>
-            <button className="conv-del" onClick={(e) => del(e, c.id)} title="حذف">
+            <button className="conv-del" onClick={(e) => del(e, c.id)} title="حذف" aria-label="حذف">
               <Icon.delete size={ICON_SM} aria-hidden />
             </button>
           </div>
