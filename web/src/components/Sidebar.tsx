@@ -5,9 +5,8 @@ import { ConsultationIcon, Icon, ICON_SM } from '../lib/icons';
 import OriginTag from './OriginTag';
 import { formatDayHeading, formatTime, isolate } from '../lib/format';
 import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStream';
-import { Sidebar as NafSidebar, SidebarGroupLabel, SidebarHeader, SidebarNav, navLinkClassName } from '../naf/ui/app-shell';
+import { SectionPanel, type PanelItem } from '../naf/ui/section-panel';
 import { Button } from '../naf/ui/button';
-import { Input } from '../naf/ui/input';
 import { FilterChip } from '../naf/ui/filter-chip';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
@@ -181,103 +180,52 @@ export default function Sidebar(props: Props) {
     load();
   };
 
+  /* الأقسام عناصرُ لا شجرة: اللوحة من السجلّ ترتّبها وترسمها روابطَ تنقّل
+     بـ navLinkClassName، وتعلّم الحاليّ بـ aria-current، وتغلق الورقة على
+     الجوال عند الاختيار. والوجهة حالةٌ في المنصة لا مسار، فهي onSelect. */
+  const toItem = ([key, label, glyph, open]: (typeof SECTIONS)[number]): PanelItem => ({
+    key,
+    label,
+    icon: Icon[glyph],
+    onSelect: props[open],
+    active: props.view === key,
+  });
+
   return (
-    /* العنصر من السجلّ: يحمل `id` و`naf-sidebar` وحالةَ الفتح من `useShell`.
-       كانت هذه الشجرة تكتبها بيدها وتأخذ الفتحَ مَعلَماً — نسختان لعقدٍ واحد. */
-    <NafSidebar>
+    <>
       {confirmDialog}
       {valueDialog}
-      {/* الرأس: اسم المنصة وسطر وصفها، بلا شعار — الشعار في الشريط
-          (naf-terms.md «محتوى لوحة الأقسام وترتيبه»). */}
-      <SidebarHeader>
-        <div>
-          <div className="naf-sidebar-brand-name">مستشار ناف</div>
-          <div className="naf-sidebar-brand-sub">الاستشارات القانونية الذكية</div>
-        </div>
-      </SidebarHeader>
-
-      <div className="flex flex-col gap-2 px-3 pb-2">
-        {/* «مستخدم (اطّلاع)» يقرأ ولا ينشئ. والزرّ يُخفى ولا يُعطَّل: زرٌّ
-            معطَّل بلا سبب ظاهر يُقرأ عطلاً في المنصة، والخادم يردّ الإنشاء
-            بـ٤٠٣ على أي حال. */}
-        {props.user.role !== 'viewer' && (
-          <Button size="md" className="w-full" onClick={props.onNewChat}>
-            <Icon.add size={ICON_SM} aria-hidden /> محادثة جديدة
-          </Button>
-        )}
-
-        {/* الحقل يرشّح المحادثات، و«Enter» يفتح البحث في المنصة كلها:
-            محادثاتٍ ومخرجاتٍ وقاعدةَ معرفة. وكلاهما لفظيّ بلا نموذج. */}
-        <div className="relative">
-          <Icon.search
-            size={ICON_SM}
-            aria-hidden
-            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            className="ps-9"
-            placeholder="البحث في المحادثات"
-            aria-label="البحث في المحادثات"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && search.trim()) props.onOpenSearch(search.trim());
-            }}
-          />
-        </div>
-        {search.trim() ? (
-          <Button variant="ghost" size="sm" className="justify-start" onClick={() => props.onOpenSearch(search.trim())}>
-            <Icon.search size={ICON_SM} aria-hidden /> البحث في المنصة
-          </Button>
-        ) : null}
-      </div>
-
-      <SidebarNav aria-label="الأقسام">
-        {/* الأقسام روابطُ تنقّل لا أزرار: كلٌّ بـ navLinkClassName، والحاليّ
-            معلَّمٌ بـ aria-current. وهي أربعة، فتُسرد بلا عنوان مجموعة. */}
-        {SECTIONS.map(([key, label, glyph, open]) => {
-          const Glyph = Icon[glyph];
-          const active = props.view === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              className={navLinkClassName(active)}
-              aria-current={active ? 'page' : undefined}
-              onClick={props[open]}
-            >
-              <Glyph size={ICON_SM} aria-hidden />
-              <span>{label}</span>
-            </button>
-          );
-        })}
-
-        {/* «النظام» للمسؤول وحده، ويسقط عنوانه مع عنصريه لغيره. */}
-        {props.user.role === 'admin' && (
-          <>
-            <SidebarGroupLabel>النظام</SidebarGroupLabel>
-            {ADMIN_SECTIONS.map(([key, label, glyph, open]) => {
-              const Glyph = Icon[glyph];
-              const active = props.view === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className={navLinkClassName(active)}
-                  aria-current={active ? 'page' : undefined}
-                  onClick={props[open]}
-                >
-                  <Glyph size={ICON_SM} aria-hidden />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </>
-        )}
-
-        {/* قائمة السجلّات تحت التنقّل، بعنوانٍ يسمّيها. */}
-        <SidebarGroupLabel>المحادثات</SidebarGroupLabel>
-
+      {/* اللوحة مركّبةً من السجلّ (naf-terms.md «محتوى لوحة الأقسام وترتيبه»):
+          الرأس بلا شعار — الشعار في الشريط — ثم الإجراء والبحث، ثم التنقّل،
+          ثم قائمة المحادثات. والترتيب والمقاسات للمكوّن لا للمنصة. */}
+      <SectionPanel
+        title="مستشار ناف"
+        subtitle="الاستشارات القانونية الذكية"
+        /* «مستخدم (اطّلاع)» يقرأ ولا ينشئ. والزرّ يُخفى ولا يُعطَّل: زرٌّ
+           معطَّل بلا سبب ظاهر يُقرأ عطلاً في المنصة، والخادم يردّ الإنشاء
+           بـ٤٠٣ على أي حال. */
+        primaryAction={
+          props.user.role !== 'viewer'
+            ? { label: 'محادثة جديدة', icon: Icon.add, onClick: props.onNewChat }
+            : undefined
+        }
+        /* الحقل يرشّح المحادثات، و«Enter» أو الزرّ تحته يفتح البحث في المنصة
+           كلها: محادثاتٍ ومخرجاتٍ وقاعدةَ معرفة. وكلاهما لفظيّ بلا نموذج. */
+        search={{
+          value: search,
+          onValueChange: setSearch,
+          placeholder: 'البحث في المحادثات',
+          onSubmit: props.onOpenSearch,
+          submitLabel: 'البحث في المنصة',
+        }}
+        /* أقسام العمل أربعة، فتُسرد بلا عنوان. و«النظام» للمسؤول وحده،
+           والمجموعة الفارغة يسقط عنوانها مع عناصرها. */
+        sections={SECTIONS.map(toItem)}
+        groups={props.user.role === 'admin' ? { system: ADMIN_SECTIONS.map(toItem) } : undefined}
+        records={{
+          label: 'المحادثات',
+          children: (
+            <>
       {/* ══ الشارة غلافٌ لا زرّ ══
           كان زرّ الحذف `<span onClick>` داخل زرّ الشارة: زرٌّ داخل زرّ لا
           يصحّ في HTML، و`<span>` بلا `tabindex` لا تبلغه لوحة المفاتيح ولا
@@ -371,11 +319,12 @@ export default function Sidebar(props: Props) {
           </Fragment>
         ))}
       </div>
-      </SidebarNav>
-
-      {/* الهوية والمظهر والإشعارات وتسجيل الخروج انتقلت إلى قائمة الحساب
-          في الترويسة — الموضع نفسه في المنصات الخمس. وكانت هنا في أسفل
-          الشريط، فيختفي الخروج كلّه حين ينزلق الشريط خارج الشاشة. */}
-    </NafSidebar>
+            </>
+          ),
+        }}
+      />
+      {/* الهوية والمظهر والإشعارات وتسجيل الخروج في قائمة الحساب في الترويسة
+          — الموضع نفسه في المنصات الخمس، ولا تدخل اللوحة. */}
+    </>
   );
 }
