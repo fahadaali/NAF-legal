@@ -19,7 +19,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_SM, ICON_LG } from '../lib/icons';
-import NafMark from './NafMark';
+import { NafLogo } from '../naf/ui/naf-logo';
 import ErrorBox from './ErrorBox';
 
 const T = {
@@ -47,7 +47,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="auth-wrap">
       <div className="auth-card connect-card">
         <div className="auth-brand">
-          <NafMark />
+          <NafLogo variant="mark" alt="ناف" className="h-auto shrink-0" imageClassName="brand-logo-img" />
         </div>
         {children}
       </div>

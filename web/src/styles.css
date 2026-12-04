@@ -873,12 +873,6 @@ button svg, .verify-badge svg, .modal-title svg,
    الأسهم والشيفرون لا تُقلب: أسماؤها في السجلّ مسجَّلة بمظهرها في RTL. */
 [dir='rtl'] .send-btn svg { transform: scaleX(-1); }
 
-/* علامة ناف: نسخة لكل وضع، والاختيار بصنف `dark` على الجذر. */
-.naf-mark { flex-shrink: 0; }
-.naf-mark-dark { display: none; }
-.dark .naf-mark-light { display: none; }
-.dark .naf-mark-dark { display: block; }
-
 /* ── صفحة الرفض ──
    تبني على `.auth-wrap` و `.auth-card` القائمتين، وتزيد ما يخصّها وحدها.
    كل قيمة لون ومقاس خط من رموز naf-theme، والاتجاه منطقي لا فيزيائي. */
