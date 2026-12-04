@@ -953,7 +953,7 @@ function UpdateChecksSection() {
       alert(
         r.duplicate
           ? `هذا التقرير مرفوعٌ من قبل (${isolate(r.run)}).`
-          : `تم رفع التقرير — ${isolate(r.added)} بنود جديدة، ${isolate(r.updated)} محدَّثة، ${isolate(r.notices)} مواد عليها تنبيه`
+          : `تم رفع التقرير — ${isolate(r.added)} بنود جديدة، ${isolate(r.updated)} محدَّثة، ${isolate(r.resolved)} أُغلقت، ${isolate(r.notices)} مواد عليها تنبيه`
       );
       load();
     } catch (e: any) {
@@ -2081,14 +2081,16 @@ function SourcesTab() {
         <div className="cfg-card" key={r.id}>
           <h4>
             <Icon.externalSource size={ICON_SM} aria-hidden /> <bdi>{r.label}</bdi>
-            {/* «مربوط» و«غير مربوط» بأيقونتيهما من «الربط والتفعيل». و«تعذّر الوصول
-                إلى المصدر» و«لم يُفحص» بلا أيقونة: لا حالَ مسجّلةً لهما بعد. */}
+            {/* حال المصدر الخارجي — naf-icons.md «المواعيد والمسوّدات والاستيراد ورصد
+                الأنظمة» (fahadaali/naf-ui#80). */}
             {r.lastStatus === 'ok' ? (
               <Badge variant="success"><Icon.connected size={ICON_SM} aria-hidden /> مربوط</Badge>
             ) : r.lastStatus === 'unconfigured' ? (
               <Badge variant="default"><Icon.disconnected size={ICON_SM} aria-hidden /> غير مربوط</Badge>
+            ) : r.lastStatus ? (
+              <Badge variant="destructive"><Icon.failed size={ICON_SM} aria-hidden /> تعذّر الوصول إلى المصدر</Badge>
             ) : (
-              <Badge variant="default">{r.lastStatus ? 'تعذّر الوصول إلى المصدر' : 'لم يُفحص'}</Badge>
+              <Badge variant="default"><Icon.unknownStatus size={ICON_SM} aria-hidden /> لم يُفحص بعد</Badge>
             )}
           </h4>
           {r.lastError && <p className="legal-notice-meta"><bdi>{r.lastError}</bdi></p>}

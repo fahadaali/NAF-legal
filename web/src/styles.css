@@ -885,8 +885,6 @@ button svg, .verify-badge svg, .modal-title svg,
   font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--muted-foreground);
   margin-block: var(--space-4) 0; margin-inline: auto; max-width: 34ch;
 }
-/* المقاس المقروء لا يُضغط: العربية تحتاج ارتفاعاً للصواعد والنوازل. */
-.denied-reason { line-height: 1.8; }
 .denied-action { margin-block-start: var(--space-6); text-decoration: none; }
 /* «معطّل» مسجَّل بـ muted-foreground لا destructive: عضويةٌ موقوفة
    ليست عطلاً في النظام، واللون يقول ذلك قبل النصّ. */
