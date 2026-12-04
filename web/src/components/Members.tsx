@@ -20,6 +20,9 @@ import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Field, Label } from '../naf/ui/field';
+import { Select } from '../naf/ui/select';
+import { Textarea } from '../naf/ui/textarea';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -60,19 +63,18 @@ function RevokeModal({
 
         <div className="modal-body intake-body">
           <ErrorBox message={error} className="mb-4" />
-          <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', marginTop: 0 }}>
+          <p className="mb-4 text-sm text-muted-foreground">
             {member.display_name ?? member.email ?? ''}
           </p>
-          <div className="field">
-            <label htmlFor="revoke-reason">السبب</label>
-            <textarea
+          <Field>
+            <Label htmlFor="revoke-reason">السبب</Label>
+            <Textarea
               id="revoke-reason"
-              className="intake-textarea"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               autoFocus
             />
-          </div>
+          </Field>
         </div>
 
         <div className="modal-foot">
@@ -205,8 +207,9 @@ export default function Members() {
                     <bdi>{m.email ?? '—'}</bdi>
                   </TableCell>
                   <TableCell>
-                    <select
-                      className="folder-select"
+                    <Select
+                      size="sm"
+                      wrapperClassName="w-auto inline-block"
                       value={m.role}
                       disabled={busy === m.user_id || m.is_self}
                       onChange={(e) => changeRole(m, e.target.value as PlatformRole)}
@@ -217,7 +220,7 @@ export default function Members() {
                           {ROLE_LABELS[r]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </TableCell>
                   <TableCell>
                     {/* أيقونة ونصّ — لا حالة تُبلَّغ باللون وحده */}

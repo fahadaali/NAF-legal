@@ -8,6 +8,8 @@ import { useConfirm } from './ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Input } from '../naf/ui/input';
+import { Select } from '../naf/ui/select';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
@@ -93,14 +95,16 @@ export default function Deadlines() {
 
         <div className="section-title">إضافة موعد</div>
         <div className="user-add-row">
-          <input placeholder="العنوان (مثال: اعتراض على الحكم رقم…)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ minWidth: 260 }} />
-          <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
+          {/* صفٌّ مضغوط بجوار زرٍّ sm: الحقول بمقاسه. والاسم المقروء هو النائب
+              نفسه، فلا عنوان مرئيّ فوق كل حقل في الصفّ. */}
+          <Input size="sm" className="w-auto min-w-64" aria-label="العنوان (مثال: اعتراض على الحكم رقم…)" placeholder="العنوان (مثال: اعتراض على الحكم رقم…)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <Select size="sm" wrapperClassName="w-auto" aria-label="النوع" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
             {['اعتراض', 'استئناف', 'جلسة', 'تسليم مذكرة', 'أخرى'].map((k) => <option key={k} value={k}>{k}</option>)}
-          </select>
-          <input placeholder="تاريخ التبليغ (هجري/ميلادي)" value={form.base_date} onChange={(e) => setForm({ ...form, base_date: e.target.value })} />
-          <input placeholder="عدد الأيام" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} style={{ minWidth: 110 }} />
-          <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>أو</span>
-          <input placeholder="تاريخ الاستحقاق مباشرة" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+          </Select>
+          <Input size="sm" className="w-auto" aria-label="تاريخ التبليغ (هجري/ميلادي)" placeholder="تاريخ التبليغ (هجري/ميلادي)" value={form.base_date} onChange={(e) => setForm({ ...form, base_date: e.target.value })} />
+          <Input size="sm" className="w-auto min-w-28" aria-label="عدد الأيام" placeholder="عدد الأيام" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} />
+          <span className="text-sm text-muted-foreground">أو</span>
+          <Input size="sm" className="w-auto" aria-label="تاريخ الاستحقاق مباشرة" placeholder="تاريخ الاستحقاق مباشرة" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
           <Button size="sm" type="button" onClick={add} disabled={busy}>
             {busy ? '…' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
           </Button>

@@ -30,6 +30,9 @@ import { Badge } from '../naf/ui/badge';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Checkbox } from '../naf/ui/checkbox';
+import { Select } from '../naf/ui/select';
+import { Textarea } from '../naf/ui/textarea';
 
 /**
  * أسماء الطوابير بترتيب أولويتها: ما يُفسد الاسترجاع أوّلاً.
@@ -285,7 +288,9 @@ export function LegalReview() {
       <div className="review-filters">
         <label className="import-option">
           النظام
-          <select
+          <Select
+            size="sm"
+            wrapperClassName="w-auto"
             value={filters.lawId ?? ''}
             onChange={(e) => {
               setSeat({ queue, filters: { ...filters, lawId: e.target.value || null } });
@@ -298,11 +303,13 @@ export function LegalReview() {
                 {lawOption(l)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <label className="import-option">
           دفعة الاستيراد
-          <select
+          <Select
+            size="sm"
+            wrapperClassName="w-auto"
             value={filters.capturedAt ?? ''}
             onChange={(e) => {
               setSeat({ queue, filters: { ...filters, capturedAt: e.target.value || null } });
@@ -315,13 +322,15 @@ export function LegalReview() {
                 {b.captured_at}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {/* النوع يفصل الأنظمة عن اللوائح. وقيمُه من الملف كما وردت — تُشتقّ
             من الأنظمة المستوردة، فما يُستورد بنوعٍ جديد يظهر بلا تعديل هنا. */}
         <label className="import-option">
           النوع
-          <select
+          <Select
+            size="sm"
+            wrapperClassName="w-auto"
             value={filters.docType ?? ''}
             onChange={(e) => {
               setSeat({ queue, filters: { ...filters, docType: e.target.value || null } });
@@ -337,14 +346,16 @@ export function LegalReview() {
                 {docTypeLabel(t)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         {/* نوعُ التعديل كما ورد في الملف (§6-3). مفرداتُه تتغيّر بين إصدارات
             الوثيقة، والطوابير مسمّاةٌ بأنواعٍ بعينها — فالقائمة من القاعدة، ولا
             يبقى نوعٌ جديد بلا طريقٍ إليه. */}
         <label className="import-option">
           نوع التعديل
-          <select
+          <Select
+            size="sm"
+            wrapperClassName="w-auto"
             value={filters.amendmentKind ?? ''}
             onChange={(e) => {
               setSeat({ queue, filters: { ...filters, amendmentKind: e.target.value || null } });
@@ -357,7 +368,7 @@ export function LegalReview() {
                 {k.kind} ({formatNumber(k.pending)})
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 
@@ -532,8 +543,7 @@ function QueueList({
       <div className="kb-section">المنتظرة في الطابور</div>
       <div className="review-actions">
         <label className="import-option">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={allPicked || !!wide}
             disabled={busy || fetching || !shown.length}
             onChange={(e) => {
@@ -603,8 +613,7 @@ function QueueList({
               g.map((a) => (
                 <TableRow key={a.id} className={i === at ? 'row-open' : undefined}>
                   <TableCell>
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={picked.has(a.id)}
                       disabled={busy}
                       onChange={() => toggle(a.id)}
@@ -786,9 +795,9 @@ function ReviewCard({
 
       <div className="review-actions">
         <label className="compare-label" htmlFor={`note-${first.id}`}>ملاحظة المراجع</label>
-        <textarea
+        <Textarea
           id={`note-${first.id}`}
-          className="cfg-prompt review-note"
+          className="resize-y"
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
@@ -886,9 +895,9 @@ function ArticlePanes({
       <div className="review-panes">
         <div>
           <label className="compare-label" htmlFor={`text-${a.id}`}>نصّ المادة</label>
-          <textarea
+          <Textarea
             id={`text-${a.id}`}
-            className="cfg-prompt review-text"
+            className="min-h-56 resize-y"
             value={draft}
             disabled={busy}
             onChange={(e) => onDraft(e.target.value)}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
 import { api, ConsultConfig } from '../lib/api';
@@ -8,6 +8,10 @@ import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
 import { SegmentedControl } from '../naf/ui/segmented-control';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
+import { Select } from '../naf/ui/select';
+import { Textarea } from '../naf/ui/textarea';
 
 // نافذة إدخال البيانات الأولية ورفع الملف قبل الدخول إلى المحادثة
 export default function IntakeModal({
@@ -33,6 +37,7 @@ export default function IntakeModal({
   const [replyLength, setReplyLength] = useReplyLength();
   const [error, setError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
+  const id = useId();
 
   // قارئ PDF يُحمَّل والمستخدم يملأ الحقول، لا بعد أن يضغط «بدء الاستشارة».
   useEffect(() => {
@@ -54,7 +59,8 @@ export default function IntakeModal({
 
   const grow = (el: HTMLTextAreaElement) => {
     el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 320) + 'px';
+    // الحدّ الأعلى في الصنف (max-h-80) لا هنا: يقف الحقل عنده ويتمرّر ما زاد.
+    el.style.height = el.scrollHeight + 'px';
   };
 
   const submit = async () => {
@@ -107,13 +113,16 @@ export default function IntakeModal({
           <ErrorBox message={error} className="mb-4" />
 
           {config.fields.map((f) => (
-            <div className="field" key={f.key}>
-              <label>
-                {f.label} {f.required && <span style={{ color: 'var(--destructive)' }}>*</span>}
-              </label>
+            <Field className="mb-4" key={f.key}>
+              <Label htmlFor={`${id}-${f.key}`}>
+                {f.label} {f.required && <span className="text-destructive">*</span>}
+              </Label>
+              {/* الحقل الطويل ينمو مع ما يُكتب فيه حتى حدٍّ ثم يتمرّر. */}
               {f.type === 'textarea' ? (
-                <textarea
-                  className="intake-textarea"
+                <Textarea
+                  id={`${id}-${f.key}`}
+                  required={f.required}
+                  className="max-h-80 resize-none"
                   value={values[f.key] ?? ''}
                   placeholder={f.placeholder ?? ''}
                   onChange={(e) => {
@@ -122,27 +131,29 @@ export default function IntakeModal({
                   }}
                 />
               ) : (
-                <input
+                <Input
+                  id={`${id}-${f.key}`}
+                  required={f.required}
                   type={f.type === 'number' ? 'number' : 'text'}
                   value={values[f.key] ?? ''}
                   placeholder={f.placeholder ?? ''}
                   onChange={(e) => setVal(f.key, e.target.value)}
                 />
               )}
-            </div>
+            </Field>
           ))}
 
           {config.file.enabled && (
-            <div className="field">
-              <label>
-                {config.file.label} {config.file.required && <span style={{ color: 'var(--destructive)' }}>*</span>}
-              </label>
+            <Field className="mb-4">
+              <Label id={`${id}-file`}>
+                {config.file.label} {config.file.required && <span className="text-destructive">*</span>}
+              </Label>
 
               {config.file.allow_text && (
                 <SegmentedControl
                   aria-label={config.file.label}
                   size="sm"
-                  className="mb-2"
+                  className="self-start"
                   options={[
                     { value: 'file', label: 'رفع ملف' },
                     { value: 'text', label: 'لصق النص' },
@@ -184,21 +195,21 @@ export default function IntakeModal({
                   </div>
                 </>
               ) : (
-                <textarea
-                  className="intake-textarea"
-                  style={{ minHeight: 160 }}
+                <Textarea
+                  aria-labelledby={`${id}-file`}
+                  className="min-h-40"
                   value={pastedText}
                   placeholder="الصق نص المذكرة/اللائحة/الحكم هنا…"
                   onChange={(e) => setPastedText(e.target.value)}
                 />
               )}
-            </div>
+            </Field>
           )}
 
-          <div className="field">
-            <label htmlFor="intake-reply-length">طول الرد</label>
-            <select
-              id="intake-reply-length"
+          <Field>
+            <Label htmlFor={`${id}-reply-length`}>طول الرد</Label>
+            <Select
+              id={`${id}-reply-length`}
               value={replyLength}
               onChange={(e) => setReplyLength(e.target.value as typeof replyLength)}
             >
@@ -207,13 +218,13 @@ export default function IntakeModal({
                   {o.label}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         </div>
 
         <div className="modal-foot">
           <Button variant="outline" size="sm" onClick={onClose}>إلغاء</Button>
-          <Button size="lg" style={{ padding: '11px 26px' }} onClick={submit} disabled={busy}>
+          <Button size="lg" onClick={submit} disabled={busy}>
             {busy ? 'جارٍ بدء الاستشارة' : <>بدء الاستشارة <Icon.next size={ICON_SM} aria-hidden /></>}
           </Button>
         </div>

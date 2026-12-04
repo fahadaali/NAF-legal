@@ -25,6 +25,7 @@ import {
 import { Badge } from '../naf/ui/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Input } from '../naf/ui/input';
 
 /** أسماء الحقول التي تُقارَن، بالعربية — كما في نافذة إعادة الرفع. */
 const FIELD_LABELS: Record<string, string> = {
@@ -100,7 +101,12 @@ export function LegalLaws({ stats }: { stats?: LegalStats | null }) {
       {stats && stats.chunks > 0 ? <KbHealth stats={stats} /> : null}
 
       <div className="search-page-box">
-        <input placeholder="ابحث باسم النظام أو في نصّ مواده" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Input
+          aria-label="ابحث باسم النظام أو في نصّ مواده"
+          placeholder="ابحث باسم النظام أو في نصّ مواده"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
       </div>
 
       {hits?.length ? (

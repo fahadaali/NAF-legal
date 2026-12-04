@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useId, useRef, useState, type ReactNode } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -8,6 +8,8 @@ import {
   DialogTitle,
 } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
 
 /* ═══ السؤال في نافذة المنصة لا في مربّع المتصفح ═══
 
@@ -49,6 +51,7 @@ type Pending = { options: PromptOptions; withInput: boolean };
 function useAsk(): [(options: PromptOptions, withInput: boolean) => Promise<string | null>, ReactNode] {
   const [pending, setPending] = useState<Pending | null>(null);
   const [value, setValue] = useState('');
+  const fieldId = useId();
   const resolver = useRef<((value: string | null) => void) | null>(null);
 
   const ask = useCallback((options: PromptOptions, withInput: boolean) => {
@@ -83,12 +86,10 @@ function useAsk(): [(options: PromptOptions, withInput: boolean) => Promise<stri
               {o.description ? <DialogDescription>{o.description}</DialogDescription> : null}
             </DialogHeader>
             {pending!.withInput ? (
-              <div className="field">
-                <label>
-                  {o.label}
-                  <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
-                </label>
-              </div>
+              <Field>
+                <Label htmlFor={fieldId}>{o.label}</Label>
+                <Input id={fieldId} autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
+              </Field>
             ) : null}
             <DialogFooter>
               <Button variant="outline" size="sm" type="button" onClick={() => settle(null)}>إلغاء</Button>

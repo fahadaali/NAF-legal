@@ -24,6 +24,8 @@ import ErrorBox from './ErrorBox';
 import { Spinner } from '../naf/ui/spinner';
 import { Button, buttonVariants } from '../naf/ui/button';
 import { cn } from '../naf/lib/utils';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
 
 const T = {
   memberCan:
@@ -247,9 +249,9 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
           <Scope can={T.guestCan} cannot={T.guestCannot} host={host} />
           {!sent ? (
             <form onSubmit={sendCode}>
-              <div className="field">
-                <label htmlFor="connect-email">البريد الإلكتروني</label>
-                <input
+              <Field className="mb-4">
+                <Label htmlFor="connect-email">البريد الإلكتروني</Label>
+                <Input
                   id="connect-email"
                   type="email"
                   dir="ltr"
@@ -259,7 +261,7 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
                   required
                   autoFocus
                 />
-              </div>
+              </Field>
               <div className="connect-actions">
                 <Button variant="outline" size="sm" type="button" onClick={back}>
                   رجوع
@@ -277,11 +279,14 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
               <p className="connect-muted" role="status">
                 {sent}
               </p>
-              <div className="field">
-                <label htmlFor="connect-code">رمز التحقق</label>
-                <input
+              {/* الرمز ستّة أرقام تُقرأ وتُقارن بالبريد: الحقل الكبير في وسطه
+                  وأرقامه بعرضٍ واحد. */}
+              <Field className="mb-4">
+                <Label htmlFor="connect-code">رمز التحقق</Label>
+                <Input
                   id="connect-code"
-                  className="connect-code"
+                  size="lg"
+                  className="text-center tabular-nums"
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   dir="ltr"
@@ -291,7 +296,7 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
                   required
                   autoFocus
                 />
-              </div>
+              </Field>
               <div className="connect-actions">
                 <Button variant="outline" size="sm" type="button" onClick={back}>
                   رجوع

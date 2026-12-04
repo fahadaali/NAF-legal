@@ -9,6 +9,7 @@ import PeerReviewStatus from './PeerReviewStatus';
 import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
 import { Button } from '../naf/ui/button';
+import { Input } from '../naf/ui/input';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -98,9 +99,13 @@ export default function ReviewPage({ token }: { token: string }) {
             </div>
           ))}
 
-          <div className="field" style={{ marginTop: 'var(--space-4)' }}>
-            <input placeholder="اسمك (اختياري)" value={author} onChange={(e) => setAuthor(e.target.value)} />
-          </div>
+          <Input
+            className="my-4"
+            aria-label="اسمك (اختياري)"
+            placeholder="اسمك (اختياري)"
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
+          />
           <div className="composer-box" style={{ background: 'var(--card)' }}>
             <textarea
               value={body}

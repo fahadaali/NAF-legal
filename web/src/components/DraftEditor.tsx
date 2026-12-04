@@ -9,6 +9,7 @@ import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
+import { Textarea } from '../naf/ui/textarea';
 
 interface Version {
   id: string;
@@ -176,8 +177,9 @@ export default function DraftEditor({
           {loading ? (
             <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>
           ) : tab === 'edit' ? (
-            <textarea
+            <Textarea
               ref={ta}
+              aria-label="تعديل"
               className="draft-textarea"
               value={content}
               onChange={(e) => setContent(e.target.value)}
