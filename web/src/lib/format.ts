@@ -20,6 +20,10 @@ const NUMBER_FORMAT = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 })
 
+const PERCENT_FORMAT = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 1,
+})
+
 const HIJRI_FORMAT = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura-nu-latn", {
   year: "numeric",
   month: "2-digit",
@@ -61,6 +65,16 @@ export function formatAmount(value: number): string {
 /** عدد صحيح بفاصل آلاف: 12400 -> "12,400" */
 export function formatNumber(value: number): string {
   return NUMBER_FORMAT.format(value)
+}
+
+/**
+ * نسبة مئوية من قيمتها بالمئة لا كسراً: 20.4 -> "20.4%"، و20 -> "20%".
+ * منزلةٌ عشرية واحدة في أقصى حدّ، والعلامة ملاصقة بعد الرقم — naf-terms.md
+ * §٥ «النسب المئوية». تُعزل في الواجهة كاملةً بـ<bdi> مع علامتها.
+ */
+export function formatPercent(value: number): string {
+  // ما يُقرَّب إلى الصفر يُكتب صفراً لا «-0»: -0.04 -> "0%".
+  return `${PERCENT_FORMAT.format(value).replace(/^-(?=0$)/, "")}%`
 }
 
 /** ميلادي: "2026/07/26" */

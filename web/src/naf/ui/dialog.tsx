@@ -1,5 +1,5 @@
-/* من سجلّ ناف: fahadaali/naf-ui — العنصر «dialog»، من الوسم v1.58.0.
-   منقول كما هو عدا مسار استيراد cn. لا تعدّل هذا الملف —
+/* من سجلّ ناف: fahadaali/naf-ui#v2.10.0 — العنصر «dialog».
+   منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
 "use client"
@@ -21,13 +21,17 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("fixed inset-0 z-50 bg-foreground/40", className)}
+    // ‎--overlay‎ لا ‎foreground/40‎: الثانية تصير فاتحة في الوضع الداكن.
+    className={cn("fixed inset-0 z-50 bg-overlay", className)}
     {...props}
   />
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
-// التوسيط بـ inset-0 و m-auto — لا خصائص اتجاهية فيزيائية.
+// التوسيط بحاويةٍ ثابتة inset-4 تتوسّطها النافذة — لا خصائص اتجاهية فيزيائية.
+// والنافذة max-h-full من الحاوية لا من الشاشة، فالطويلة منها تقف عند هامش
+// ‎--space-4‎ من الحافتين وتُمرَّر داخلها. والحاوية لا تلتقط النقر، فالنقر
+// خارج النافذة يصل الغطاء ويغلقها.
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
@@ -36,29 +40,33 @@ const DialogContent = React.forwardRef<
 >(({ className, children, closeLabel = "إغلاق", ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed inset-4 z-50 m-auto h-fit max-h-full max-w-lg overflow-y-auto",
-        "flex flex-col gap-4 rounded-lg border border-border bg-popover p-6",
-        "text-start text-popover-foreground shadow-lg",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close
+    <div className="pointer-events-none fixed inset-4 z-50 flex items-center justify-center">
+      <DialogPrimitive.Content
+        ref={ref}
         className={cn(
-          "absolute top-4 end-4 inline-flex size-8 items-center justify-center rounded-md",
-          "text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          "focus-visible:ring-offset-2 focus-visible:ring-offset-popover"
+          "pointer-events-auto relative max-h-full w-full max-w-lg overflow-y-auto",
+          // الحوار ثالث الأسطح الزجاجية الثلاثة (CLAUDE.md §٦). و‎--glass‎ يصير
+          // معتماً وحده لمن طلب تقليل الشفافية ولمتصفّحٍ بلا تمويه.
+          "glass-text flex flex-col gap-4 rounded-lg border border-glass-border bg-glass-dialog p-6 backdrop-blur-glass",
+          "text-start text-foreground shadow-glass",
+          className
         )}
+        {...props}
       >
-        <X className="size-5" aria-hidden="true" />
-        <span className="sr-only">{closeLabel}</span>
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
+        {children}
+        <DialogPrimitive.Close
+          className={cn(
+            "absolute top-4 end-4 inline-flex size-8 items-center justify-center rounded-sm",
+            "text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          )}
+        >
+          <X className="size-5" aria-hidden="true" />
+          <span className="sr-only">{closeLabel}</span>
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </div>
   </DialogPortal>
 ))
 DialogContent.displayName = DialogPrimitive.Content.displayName

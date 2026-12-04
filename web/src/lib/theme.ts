@@ -41,7 +41,7 @@ export function applyThemeChoice(choice: ThemeChoice): void {
   // معاً:** كان الوسم ساكناً على قيمة الوضع الداكن وحدها، فيرى صاحبُ الوضع
   // الفاتح شريطَ متصفّحٍ داكناً حتى يُركَّب React.
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#1c2433' : '#e8ebed');
+  if (meta) meta.setAttribute('content', dark ? '#0e1114' : '#e4e6e9');
 }
 
 export function useTheme(): [ThemeChoice, (choice: ThemeChoice) => void] {
