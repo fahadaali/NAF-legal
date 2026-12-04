@@ -32,5 +32,5 @@
      استثناء <meta name="theme-color"> في CLAUDE.md §1: الوسم لا يحلّ var().
      أي تغيير في الثيم يستوجب تحديثهما هنا وفي `theme.ts`. */
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#1c2433' : '#e8ebed');
+  if (meta) meta.setAttribute('content', dark ? '#0e1114' : '#e4e6e9');
 })();

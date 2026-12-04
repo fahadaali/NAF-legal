@@ -1,17 +1,22 @@
-/* من سجلّ ناف: fahadaali/naf-ui — العنصر «naf-app-shell».
-   منقول كما هو عدا مسار استيراد cn. لا تعدّل هذا الملف —
+/* من سجلّ ناف: fahadaali/naf-ui#v2.10.0 — العنصر «naf-app-shell».
+   منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
    أنماطه في ../naf-app-shell.css، وهي مستوردة من main.tsx. */
 
 "use client"
 
 import * as React from "react"
-import { ChevronDown, ChevronLeft, House, LogOut, Menu } from "lucide-react"
+import { ChevronDown, ChevronLeft, House, LogOut, Menu, PanelRight } from "lucide-react"
 
 import { cn } from "../lib/utils"
+import { PlatformIcon } from "./platform-icon"
+import { ThemeToggle, type ThemeChoice } from "./theme-toggle"
 
-// هيكل ناف الموحّد: شريط جانبي في جهة البداية، وترويسة تحمل فتات المسار
-// وقائمة الحساب، وحاضن محتوى بعرض مسجَّل.
+// هيكل ناف الموحّد بطبقاته الثلاث (naf-terms.md §٢):
+//   Rail     — شريط المنصات: «في أيّ منصة أنا؟» — سطحٌ عميق في جهة البداية.
+//   Sidebar  — لوحة الأقسام: «في أيّ قسم؟» — زجاج، تُطوى على الحاسب.
+//   AppMain  — مساحة العمل: «ماذا أفعل هنا؟» — زجاج، فيها الترويسة والمحتوى.
+// وعلى الجوال ينزل الشريط أسفل الشاشة، وتُفتح اللوحة ورقةً من «القائمة».
 //
 // المكوّن لا يحمل أنماطه: كلها في naf-app-shell.css. والسبب أن المنصات
 // الخمس ليست على تقنية واحدة — ثلاثٌ منها تكتب CSS خاماً أو HTML ثابتاً
@@ -30,8 +35,14 @@ const TERMS = {
   account: "الحساب",
   signOut: "تسجيل الخروج",
   appearance: "المظهر",
-  /** زرّ الترويسة إلى شبكة المنصات في المركز — naf-terms.md §٢. */
+  /** أوّل شريط المنصات، إلى شبكة المركز — naf-terms.md §٢. */
   allPlatforms: "كل المنصات",
+  /** تسمية شريط المنصات لقارئ الشاشة — لا «المنصات» (§٢). */
+  rail: "منصات ناف",
+  /** تسمية لوحة الأقسام لقارئ الشاشة. */
+  panel: "أقسام المنصة",
+  collapsePanel: "طيّ اللوحة",
+  expandPanel: "إظهار اللوحة",
   /** حسابٌ بلا اسم مسجَّل. لا البريد مكانه — naf-terms.md §١٠. */
   noName: "مستخدم",
 }
@@ -39,9 +50,28 @@ const TERMS = {
 /* ── حالة الدرج ── */
 
 interface ShellContextValue {
+  /** الورقة على الجوال. */
   open: boolean
   setOpen: (value: boolean) => void
+  /** طيّ اللوحة على الحاسب. */
+  collapsed: boolean
+  setCollapsed: (value: boolean) => void
 }
+
+// الطيّ اختيار القارئ لا حالُ صفحة: يبقى بين الصفحات وبين الزيارات، وإلا
+// عادت اللوحة مع كل نقرة في منصةٍ تُحمَّل صفحاتها من الخادم.
+const COLLAPSED_KEY = "naf-panel-collapsed"
+
+/**
+ * ملف التعريف الذي يحمل طيّ اللوحة إلى الخادم. منصةٌ ترسم صفحاتها على
+ * الخادم تقرؤه وتمرّر `defaultCollapsed` فتخرج الصفحة مطويّةً من أوّل رسم.
+ *
+ * @example
+ *   // Next.js، في layout على الخادم
+ *   const collapsed = (await cookies()).get(PANEL_COLLAPSED_COOKIE)?.value === "1"
+ *   <AppShell defaultCollapsed={collapsed}>
+ */
+export const PANEL_COLLAPSED_COOKIE = COLLAPSED_KEY
 
 const ShellContext = React.createContext<ShellContextValue | null>(null)
 
@@ -57,11 +87,48 @@ export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
    * بنفسها (`AppContent flush`). تركُها يجعل الصفحة تمتدّ بطول محتواها.
    */
   fixed?: boolean
+  /**
+   * طيّ اللوحة كما يعرفه الخادم من `PANEL_COLLAPSED_COOKIE`. يُمرَّر فلا
+   * تُرسم اللوحة مفتوحةً ثم تنطوي. تركُه يعني القراءة من المتصفّح بعد التركيب.
+   */
+  defaultCollapsed?: boolean
 }
 
+// على الخادم لا رسم يُسبق، وuseLayoutEffect فيه يُنذر بلا فائدة.
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
 export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
-  ({ fixed = false, className, children, ...props }, ref) => {
+  ({ fixed = false, defaultCollapsed, className, children, ...props }, ref) => {
     const [open, setOpen] = React.useState(false)
+    const [collapsed, setCollapsedState] = React.useState(defaultCollapsed ?? false)
+
+    // يُقرأ بعد التركيب لا قبله: الخادم لا يعرف التخزين المحلي، والقراءة
+    // في الحالة الأولى تُخالف بين ما رسمه الخادم وما يرسمه المتصفّح.
+    // وقبل الرسم لا بعده (layout effect): شاشةٌ يركّبها المتصفّح لا تُرسم
+    // اللوحة فيها مفتوحةً ثم تنطوي. وما رسمه الخادم يبقى ظاهراً لحظةً حتى
+    // يكتمل الربط — ولذلك ملف التعريف و`defaultCollapsed`: ما عرفه الخادم
+    // لا يُعاد قراءته هنا.
+    useIsomorphicLayoutEffect(() => {
+      if (defaultCollapsed !== undefined) return
+      try {
+        setCollapsedState(window.localStorage.getItem(COLLAPSED_KEY) === "1")
+      } catch {
+        // تخزينٌ محجوب (تصفّح خاص) — تبقى اللوحة ظاهرة، ولا خطأ يُعرض.
+      }
+      // يُقرأ مرّة عند التركيب، ولا يتبع تغيّر `defaultCollapsed` بعده.
+    }, [])
+
+    const setCollapsed = React.useCallback((value: boolean) => {
+      setCollapsedState(value)
+      try {
+        window.localStorage.setItem(COLLAPSED_KEY, value ? "1" : "0")
+      } catch {
+        // كما أعلاه
+      }
+      // سنة، وللموقع كلّه: الطيّ اختيارٌ للقارئ لا لصفحة.
+      document.cookie = `${PANEL_COLLAPSED_COOKIE}=${value ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`
+    }, [])
 
     // Esc يغلق الدرج. الحجاب يُغلقه بالنقر، ولوحة المفاتيح تحتاج مخرجاً
     // مثله — ودرجٌ لا يُغلق إلا بالفأرة يحبس من لا يستعملها.
@@ -72,6 +139,41 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
       }
       document.addEventListener("keydown", onKey)
       return () => document.removeEventListener("keydown", onKey)
+    }, [open])
+
+    // التركيز يتبع الورقة: يدخلها عند فتحها، ويعود إلى زرّ القائمة عند
+    // إغلاقها. بدونه يفتح قارئ لوحة المفاتيح الورقة ويبقى تركيزه في الصفحة
+    // خلف الحجاب، ويُغلقها فيضيع تركيزه إلى أوّل الصفحة.
+    // والورقة مفتوحةً لا يُبلَغ ما خلفها: الشريط والمساحة خامدان (inert)
+    // فلا يخرج إليهما Tab ولا يقرؤهما قارئ الشاشة، والحجاب وحده يبقى
+    // ليُغلقها النقرُ عليه. ويُرفع الخمود قبل أن يعود التركيز إلى الزرّ.
+    React.useEffect(() => {
+      if (!open) return
+      const sheet = document.getElementById("naf-sidebar")
+      const shell = sheet?.parentElement
+      if (!shell?.classList.contains("naf-shell")) return
+      const others = Array.from(shell.children).filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && el !== sheet && !el.classList.contains("naf-backdrop")
+      )
+      others.forEach((el) => (el.inert = true))
+      return () => others.forEach((el) => (el.inert = false))
+    }, [open])
+
+    const wasOpen = React.useRef(false)
+    React.useEffect(() => {
+      if (open) {
+        wasOpen.current = true
+        const sheet = document.getElementById("naf-sidebar")
+        sheet?.querySelector<HTMLElement>("a[href], button:not([disabled])")?.focus()
+        return
+      }
+      if (!wasOpen.current) return
+      wasOpen.current = false
+      const active = document.activeElement
+      if (!active || active === document.body || active.closest("#naf-sidebar")) {
+        document.querySelector<HTMLElement>(".naf-menu-btn")?.focus()
+      }
     }, [open])
 
     // تمرير الخلفية يُوقف والدرج مفتوح: بدونه يمرّر الإصبعُ الصفحةَ تحت
@@ -86,10 +188,15 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
     }, [open])
 
     return (
-      <ShellContext.Provider value={{ open, setOpen }}>
+      <ShellContext.Provider value={{ open, setOpen, collapsed, setCollapsed }}>
         <div
           ref={ref}
-          className={cn("naf-shell", fixed && "naf-shell--fixed", className)}
+          className={cn(
+            "naf-shell",
+            fixed && "naf-shell--fixed",
+            collapsed && "is-panel-collapsed",
+            className
+          )}
           {...props}
         >
           {children}
@@ -100,16 +207,137 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
 )
 AppShell.displayName = "AppShell"
 
-/* ── الشريط الجانبي ── */
+/* ── شريط المنصات ── */
+
+/** منصةٌ في الشريط — كما يعيدها المركز في `GET /api/rail` (العقد في docs/naf-rail.md). */
+export interface RailPlatform {
+  id: string
+  /** الاسم كما سجّله مسؤول النظام. */
+  name: string
+  href: string
+  /** مفتاح الأيقونة من المجموعة المغلقة — فارغاً تظهر حروف الاسم. */
+  icon?: string | null
+}
+
+export interface RailItemProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+  /** الاسم: تسمية الرابط وتلميحه، وعلى الجوال نصٌّ تحت الأيقونة. */
+  label: string
+  /** الأيقونة من الخريطة المسجّلة. */
+  icon: React.ReactNode
+  current?: boolean
+}
+
+/** يضع ارتفاع التلميح من موضع الخانة — التلميح fixed، انظر الأنماط. */
+function placeTip(e: React.SyntheticEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty("--naf-tip-y", `${rect.top + rect.height / 2}px`)
+}
+
+/**
+ * خانةٌ في الشريط: رابطٌ بأيقونة، واسمُه تسميته وتلميحه.
+ * لبنود نهاية الشريط (المظهر، الإعدادات، الإشعارات) ولما يبنيه `Rail`.
+ */
+export const RailItem = React.forwardRef<HTMLAnchorElement, RailItemProps>(
+  ({ label, icon, current = false, className, onPointerEnter, onFocus, ...props }, ref) => (
+    <a
+      ref={ref}
+      className={cn("naf-rail-item", className)}
+      aria-label={label}
+      aria-current={current ? "page" : undefined}
+      onPointerEnter={(e) => {
+        placeTip(e)
+        onPointerEnter?.(e)
+      }}
+      onFocus={(e) => {
+        placeTip(e)
+        onFocus?.(e)
+      }}
+      {...props}
+    >
+      {icon}
+      <span className="naf-rail-tip" aria-hidden="true">
+        {label}
+      </span>
+    </a>
+  )
+)
+RailItem.displayName = "RailItem"
+
+export interface RailProps extends React.HTMLAttributes<HTMLElement> {
+  /**
+   * عنوان شبكة المنصات في المركز (`AUTH_ISSUER`). فارغٌ — منصةٌ تعمل بلا
+   * مركز — يعني أن «كل المنصات» لا تُعرض بدل أن تشير إلى لا مكان.
+   */
+  homeHref?: string | null
+  /** المنصات المتاحة للقارئ، بترتيب لوحة الإدارة. لا يُعاد ترتيبها هنا. */
+  platforms: RailPlatform[]
+  /** معرّف المنصة التي يعمل فيها القارئ الآن. */
+  currentId?: string
+  /**
+   * علامة ناف في رأس الشريط — تُخفى على الجوال. الشريط عميقٌ في الوضعين،
+   * فالعلامة نسختها البيضاء دائماً: `<NafLogo variant="mark" onSurface="deep" />`.
+   */
+  mark?: React.ReactNode
+  /** نهاية الشريط: المظهر والإعدادات، والإشعارات على الجوال. */
+  children?: React.ReactNode
+}
+
+/**
+ * شريط المنصات. يُبنى من البيانات لا من الشيفرة: منصةٌ يضيفها مسؤول
+ * النظام تظهر فيه بأيقونتها المختارة — أو بحروفها — بلا إصدار جديد.
+ *
+ * أعلاه ثابت وأسفله ثابت، والمنصات بينهما تتمرّر. وعلى الجوال يصير
+ * شريطاً سفلياً بأربع خانات: كل المنصات، والمنصة الحالية، وما في نهايته.
+ */
+export const Rail = React.forwardRef<HTMLElement, RailProps>(
+  ({ homeHref, platforms, currentId, mark, children, className, ...props }, ref) => (
+    <nav ref={ref} className={cn("naf-rail", className)} aria-label={TERMS.rail} {...props}>
+      <div className="naf-rail-start">
+        {mark ? <div className="naf-rail-mark">{mark}</div> : null}
+        {homeHref ? (
+          <RailItem
+            href={homeHref}
+            label={TERMS.allPlatforms}
+            icon={<House size={22} aria-hidden="true" />}
+          />
+        ) : null}
+      </div>
+      <div className="naf-rail-list">
+        {platforms.map((platform) => (
+          <RailItem
+            key={platform.id}
+            href={platform.href}
+            label={platform.name}
+            current={platform.id === currentId}
+            icon={<PlatformIcon icon={platform.icon} name={platform.name} />}
+          />
+        ))}
+      </div>
+      {children ? <div className="naf-rail-end">{children}</div> : null}
+    </nav>
+  )
+)
+Rail.displayName = "Rail"
+
+/* ── لوحة الأقسام ── */
 
 export const Sidebar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
-  ({ className, children, ...props }, ref) => {
-    const { open } = useShell()
+  ({ className, children, onClick, ...props }, ref) => {
+    const { open, setOpen } = useShell()
     return (
       <aside
         ref={ref}
         id="naf-sidebar"
+        aria-label={TERMS.panel}
+        // ورقةً على الجوال حوارٌ يحبس ما خلفه؛ لوحةً على الحاسب منطقةٌ عادية.
+        role={open ? "dialog" : undefined}
+        aria-modal={open ? true : undefined}
         className={cn("naf-sidebar", open && "is-open", className)}
+        // اختيار قسمٍ من الورقة يغلقها — على الحاسب `open` لا تكون صادقة أصلاً.
+        onClick={(e) => {
+          if ((e.target as Element).closest("a")) setOpen(false)
+          onClick?.(e)
+        }}
         {...props}
       >
         {children}
@@ -139,6 +367,26 @@ export const SidebarFooter = React.forwardRef<HTMLDivElement, React.HTMLAttribut
   )
 )
 SidebarFooter.displayName = "SidebarFooter"
+
+/** عنوان مجموعةٍ في اللوحة — «الأقسام»، «السجلّ». النصّ من naf-terms.md. */
+export const SidebarGroupLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  ({ className, ...props }, ref) => (
+    <div ref={ref} className={cn("naf-nav-section", className)} {...props} />
+  )
+)
+SidebarGroupLabel.displayName = "SidebarGroupLabel"
+
+/**
+ * عدّادٌ في نهاية صفّ القسم. يأخذ الرقم مُنسَّقاً من naf-format، ويعزل
+ * اتجاهه هنا (§٨) فلا تنساه منصة.
+ */
+export function NavCount({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={cn("naf-nav-count", className)}>
+      <bdi>{children}</bdi>
+    </span>
+  )
+}
 
 /** صنف رابط التنقّل. المنصة تبنيه بموجّهها وتمرّر حالة النشاط. */
 export function navLinkClassName(isActive?: boolean, className?: string): string {
@@ -182,6 +430,29 @@ export function MenuButton({ className, ...props }: React.ButtonHTMLAttributes<H
       {...props}
     >
       <Menu size={20} aria-hidden="true" />
+    </button>
+  )
+}
+
+/**
+ * «طيّ اللوحة» / «إظهار اللوحة» — زرٌّ واحد بحالين يقول ما سيحدث
+ * (naf-terms.md §٢). على الحاسب وحده؛ على الجوال زرّ القائمة مكانه.
+ */
+export function PanelToggle({ className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const { collapsed, setCollapsed } = useShell()
+  const label = collapsed ? TERMS.expandPanel : TERMS.collapsePanel
+  return (
+    <button
+      type="button"
+      className={cn("naf-icon-btn naf-panel-toggle", className)}
+      aria-label={label}
+      title={label}
+      aria-expanded={!collapsed}
+      aria-controls="naf-sidebar"
+      onClick={() => setCollapsed(!collapsed)}
+      {...props}
+    >
+      <PanelRight size={20} aria-hidden="true" />
     </button>
   )
 }
@@ -245,6 +516,9 @@ export interface PlatformsLinkProps
 }
 
 /**
+ * @deprecated منذ 2.0 — أوّل `Rail` هو هذا الزرّ نفسه. يبقى لمنصةٍ لم
+ * تركّب الشريط بعد، ويُخفى تلقائياً حين يُركَّب.
+ *
  * زرّ ظاهر إلى شبكة المنصات في المركز، يوضع في `HeaderEnd` قبل قائمة
  * الحساب مباشرةً. خلفيته اللون الأساسي لأنه الطريق الوحيد من منصة إلى
  * أختها — وكان مدفوناً: الخروج وحده كان يعيد القارئ إلى الشبكة.
@@ -295,7 +569,17 @@ export interface AccountMenuProps {
   role?: string
   /** بنود تخصّ المنصة، بأيقوناتها المسجّلة. تُعرض فوق الخروج. */
   items?: AccountMenuItem[]
-  /** مُبدِّل المظهر المسجَّل. يُمرَّر لا يُبنى هنا. */
+  /**
+   * الوضع كما في حساب القارئ. مُبدِّل المظهر حاضرٌ في القائمة دائماً — موضعه
+   * ثابت في كل منصة وفي المركز — والاختيار واحدٌ في الحساب يسري في الكل.
+   */
+  theme?: ThemeChoice
+  /** يصله الوضع الجديد لتحفظه المنصة في الحساب. */
+  onThemeChange?: (theme: ThemeChoice) => void
+  /**
+   * @deprecated منذ 2.0 المُبدِّل مبنيٌّ في القائمة — مرّر `theme` و
+   * `onThemeChange`. يبقى لمنصةٍ لم تنتقل بعد، ويحلّ محلّ المبنيّ إن مُرِّر.
+   */
   appearance?: React.ReactNode
   onLogout: () => void
   className?: string
@@ -318,6 +602,8 @@ export function AccountMenu({
   email,
   role,
   items = [],
+  theme,
+  onThemeChange,
   appearance,
   onLogout,
   className,
@@ -387,15 +673,11 @@ export function AccountMenu({
             ) : null}
           </div>
 
-          {appearance ? (
-            <>
-              <hr className="naf-account-menu-sep" />
-              <div className="naf-account-menu-appearance">
-                <div className="naf-account-menu-email">{TERMS.appearance}</div>
-                {appearance}
-              </div>
-            </>
-          ) : null}
+          <hr className="naf-account-menu-sep" />
+          <div className="naf-account-menu-appearance">
+            <div className="naf-account-menu-email">{TERMS.appearance}</div>
+            {appearance ?? <ThemeToggle value={theme} onValueChange={onThemeChange} />}
+          </div>
 
           {items.length > 0 ? <hr className="naf-account-menu-sep" /> : null}
           {items.map((item) =>

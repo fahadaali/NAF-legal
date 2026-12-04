@@ -1,7 +1,10 @@
 /* ============================================================
-   ثيم ناف — النسخة المصحّحة
-   كل التعديلات موسومة بـ  [مُصحَّح]  مع سبب التغيير
-   جميع أزواج النص/الخلفية تتجاوز 4.5:1 — معيار WCAG AA
+   ثيم ناف — الإصدار 2.0
+   رماديٌّ محايد للسطوح، وحبرٌ كحليّ للأساسي، ولمسةٌ نعناعية من الشعار
+   للتمييز وحده (‎--emphasis‎). وسطوحٌ زجاجية للطبقات الكبرى بشرط.
+   التعديلات موسومة بـ [مُصحَّح] و[جديد] و[2.0] مع سبب كلٍّ منها.
+   جميع أزواج النص/الخلفية تتجاوز 4.5:1 — معيار WCAG AA — مقيسةً على
+   السطح الذي يقع عليه النص فعلاً، والزجاج على مركَّبه فوق الخلفية.
    ============================================================ */
 
 @import "tailwindcss";
@@ -9,26 +12,30 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.9383 0.0042 236.4993);
-  --foreground: oklch(0.3211 0 0);
-  --card: oklch(1.0000 0 0);
-  --card-foreground: oklch(0.3211 0 0);
-  --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0.3211 0 0);
+  --background: oklch(0.9250 0.0040 250.0000);
+  --foreground: oklch(0.2350 0.0120 260.0000);
+  --card: oklch(0.9950 0.0010 250.0000);
+  --card-foreground: oklch(0.2350 0.0120 260.0000);
+  --popover: oklch(0.9950 0.0010 250.0000);
+  --popover-foreground: oklch(0.2350 0.0120 260.0000);
 
-  /* [مُصحَّح] 0.6325 -> 0.5700 — كان الأبيض عليه 3.49، صار 4.51 */
-  --primary: oklch(0.5700 0.0904 80.9413);
+  /* [2.0] الأساسي حبرٌ كحليّ لا ذهبي. الأبيض عليه 13.6:1 في الفاتح، والحبر
+     الداكن على نظيره الفاتح 13.5:1 في الداكن. خرج الذهبي من الواجهة وبقي
+     في درجة الرسوم chart-1 وما يُشتقّ منها من تدرّجات البطاقات. */
+  --primary: oklch(0.3000 0.0350 255.0000);
   --primary-foreground: oklch(1.0000 0 0);
 
-  --secondary: oklch(0.9670 0.0029 264.5419);
-  --secondary-foreground: oklch(0.2972 0.0398 246.6002);
-  --muted: oklch(0.9846 0.0017 247.8389);
+  --secondary: oklch(0.9550 0.0030 250.0000);
+  --secondary-foreground: oklch(0.2350 0.0120 260.0000);
+  --muted: oklch(0.9550 0.0030 250.0000);
 
-  /* [مُصحَّح] 0.5510 -> 0.5250 — كان 4.04 على الخلفية، صار 4.51 */
-  --muted-foreground: oklch(0.5250 0.0234 264.3637);
+  /* [2.0] 4.8:1 على الخلفية، و5.3 على muted، و5.5 على مركَّب الزجاج. */
+  --muted-foreground: oklch(0.5000 0.0120 260.0000);
 
-  --accent: oklch(0.9119 0.0222 243.8174);
-  --accent-foreground: oklch(0.3791 0.1378 265.5222);
+  /* [2.0] accent خلفيةُ المرور والتحديد في القوائم — محايدة. والتمييز
+     اللوني اسمه ‎--emphasis‎ أدناه، فلا يحمل accent معنيين. */
+  --accent: oklch(0.9350 0.0040 250.0000);
+  --accent-foreground: oklch(0.2350 0.0120 260.0000);
 
   /* [مُصحَّح] 0.6368 -> 0.5930 — زر الحذف كان 3.76، صار 4.50 */
   --destructive: oklch(0.5930 0.2078 25.3313);
@@ -44,11 +51,11 @@
   --info: oklch(0.5640 0.1200 240.0000);
   --info-foreground: oklch(1.0000 0 0);
 
-  --border: oklch(0.8853 0 0);
-  --input: oklch(0.9700 0.0029 264.5420);
+  --border: oklch(0.8700 0.0040 250.0000);
+  --input: oklch(0.8700 0.0040 250.0000);
 
-  /* [مُصحَّح] تبع الأساسي الجديد ليبقى حلقة التركيز مطابقة للزر */
-  --ring: oklch(0.5700 0.0904 80.9413);
+  /* حلقة التركيز تتبع الأساسي لتبقى مطابقة للزر */
+  --ring: oklch(0.3000 0.0350 255.0000);
 
   /* [مُصحَّح] لوحة الرسوم الخمس — أُعيدت بقياس لا بالعين.
      كان chart-5 عند إضاءة 0.221 (أسود عملياً)، وكان chart-4 و chart-5
@@ -59,52 +66,65 @@
      بنفسجي 300، أحمر 20 — بإضاءة داخل النطاق وتشبّع فوق الأرضية.
      تجتاز الخمسة كلها فحوص التشبّع وعمى الألوان والتباين في الوضعين.
 
-     ملحوظة: chart-1 ليس لون الهوية. --primary لم يُمسّ. */
+     ملحوظة: chart-1 ليس لون الهوية — وهو منذ 2.0 الموضع الوحيد للذهبي. */
   --chart-1: oklch(0.5500 0.1100 80.0000);
   --chart-2: oklch(0.5400 0.1400 240.0000);
   --chart-3: oklch(0.5500 0.1500 155.0000);
   --chart-4: oklch(0.5200 0.1700 300.0000);
   --chart-5: oklch(0.5500 0.1600 20.0000);
 
-  --sidebar: oklch(0.9030 0.0046 258.3257);
-  --sidebar-foreground: oklch(0.2210 0.0253 246.6492);
+  --sidebar: oklch(0.9750 0.0020 250.0000);
+  --sidebar-foreground: oklch(0.2350 0.0120 260.0000);
 
-  /* [مُصحَّح] كان برتقالياً #E05D38 عند الزاوية 36 — عائلة لونية ثالثة
-     دخيلة من قالب جاهز. وُحّد على الذهبي الأساسي. */
-  --sidebar-primary: oklch(0.5700 0.0904 80.9413);
+  /* [2.0] رموز sidebar تصف لوحة الأقسام: سطحٌ معتم يُستعمل حين لا زجاج،
+     والعنصر الحاليّ فيها بطاقةٌ بيضاء مرفوعة (sidebar-accent). */
+  --sidebar-primary: oklch(0.3000 0.0350 255.0000);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
 
-  --sidebar-accent: oklch(0.9119 0.0222 243.8174);
+  --sidebar-accent: oklch(0.9950 0.0010 250.0000);
 
-  /* [مُصحَّح] كان ذهبياً فاتحاً على أزرق فاتح = 2.70، أسوأ نسبة في الملف */
-  --sidebar-accent-foreground: oklch(0.2972 0.0398 246.6002);
+  --sidebar-accent-foreground: oklch(0.2350 0.0120 260.0000);
 
-  --sidebar-border: oklch(0.8853 0 0);
-  --sidebar-ring: oklch(0.5700 0.0904 80.9413);
+  --sidebar-border: oklch(0.8700 0.0040 250.0000);
+  --sidebar-ring: oklch(0.3000 0.0350 255.0000);
 
   --font-sans: IBM Plex Sans Arabic, ui-sans-serif, sans-serif, system-ui;
   --font-serif: IBM Plex Serif, ui-serif, serif;
   --font-mono: IBM Plex Mono, ui-monospace, monospace;
 
-  /* [مُصحَّح] 1.175rem = 18.8px — شبه بيضاوي على الأزرار، لغة استهلاكية.
-     0.5rem = 8px يناسب سياق الاستشارات القانونية.
-     هذا قرار جمالي — غيّره لو خالفتني الرأي. */
-  --radius: 0.5rem;
+  /* [2.0] سلّم الزوايا — خمس درجات، لكلٍّ موضعها، لا رقمٌ يُختار.
+     كان 8 بكسل واحدة لكل شيء؛ والهيكل الجديد طبقاتٌ متداخلة، والزاوية
+     تكبر مع السطح حتى لا يبدو الداخلُ أعرض انحناءً من حاويه.
+       control 10 — الزرّ والحقل والشارة المستطيلة
+       row     14 — صفّ القائمة وعنصر لوحة الأقسام
+       card    20 — البطاقة والنافذة المنبثقة
+       panel   26 — لوحة الأقسام وشريط المنصات
+       frame   30 — مساحة العمل
+     ‎--radius‎ يبقى للتوافق مع ما يقرؤه، ويساوي درجة التحكّم. */
+  --radius-control: 0.625rem;
+  --radius-row: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.625rem;
+  --radius-frame: 1.875rem;
+  --radius: var(--radius-control);
 
   --shadow-x: 0px;
   --shadow-y: 1px;
   --shadow-blur: 3px;
   --shadow-spread: 0px;
   --shadow-opacity: 0.1;
-  --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --shadow-color: hsl(220 30% 8%);
+  /* [2.0] الظلال طبقتان: حافّةٌ قريبة تحدّد السطح، وظلٌّ بعيد منتشر بإزاحةٍ
+     سالبة يرفعه دون أن يتّسخ ما حوله. كانت كلّها حافّةً واحدة بثلاث
+     بكسلات فلا يفترق المرفوع عن المسطّح. */
+  --shadow-2xs: 0px 1px 1px 0px hsl(220 30% 8% / 0.04);
+  --shadow-xs: 0px 1px 2px 0px hsl(220 30% 8% / 0.05);
+  --shadow-sm: 0px 1px 2px 0px hsl(220 30% 8% / 0.05), 0px 4px 12px -6px hsl(220 30% 8% / 0.10);
+  --shadow: 0px 1px 2px 0px hsl(220 30% 8% / 0.05), 0px 4px 12px -6px hsl(220 30% 8% / 0.10);
+  --shadow-md: 0px 1px 2px 0px hsl(220 30% 8% / 0.05), 0px 10px 24px -10px hsl(220 30% 8% / 0.18);
+  --shadow-lg: 0px 1px 2px 0px hsl(220 30% 8% / 0.05), 0px 18px 36px -14px hsl(220 30% 8% / 0.20);
+  --shadow-xl: 0px 1px 2px 0px hsl(220 30% 8% / 0.06), 0px 24px 48px -16px hsl(220 30% 8% / 0.24);
+  --shadow-2xl: 0px 32px 64px -20px hsl(220 30% 8% / 0.32);
 
   /* [جديد] خلفيات ناعمة للحالات — لم تكن موجودة، فكانت كل منصة
      تخترع لنفسها قيماً ثابتة تتعارض مع الأساسي عند تغييره.
@@ -127,7 +147,7 @@
   --warning-strong: oklch(0.5220 0.1400 75.0000);
   --destructive-strong: oklch(0.5430 0.2078 25.3313);
   --info-strong: oklch(0.5140 0.1200 240.0000);
-  --primary-strong: oklch(0.5200 0.0904 80.9413);
+  --primary-strong: oklch(0.3000 0.0350 255.0000);
 
   /* [جديد] التحديد والتظليل — حالان على النصّ لا لونان متشابهان.
 
@@ -158,18 +178,23 @@
   --highlight-foreground: oklch(0.2100 0.0250 262.0000);
   --selection: oklch(0.8300 0.0700 250.0000);
   --selection-foreground: oklch(0.2100 0.0250 262.0000);
+  /* التحديد فوق طبقة: الاستثناء الوحيد من «التحديد معتم». محرّرٌ نصُّه
+     شفّاف فوق طبقةٍ تلوّن ما يُكتب (تمييز الصياغة، التظليل) — التحديد المعتم
+     يحجب الطبقة وهي ما يُقرأ، فيُرى صندوقٌ بلا نصّ. هذا مشتقّ من ‎--selection‎
+     نفسه فيتبع الوضعين ولا يبتعد عن لونه، ولا يُستعمل في غير ذلك المحرّر. */
+  --selection-overlay: color-mix(in oklab, var(--selection) 45%, transparent);
 
   /* [جديد] السطح العميق — سطح دلاليّ داكن يحمل نصاً فاتحاً: خلفيات الصفحات
      خارج البطاقة، وأغلفة الشرائح وفواصلها وختامها.
      ليس ‎--mark-navy‎: ذاك لرسم العلامة وحدها ولا يُستعمل سطحاً، وهذا رمز
      دلاليّ للسطح لا لون هوية. والتمييز بينهما هو ما يمنع «الهوية لوحة ألوان». */
-  --surface-deep: oklch(0.3451 0.0833 260.8804);
-  --surface-deep-foreground: oklch(1.0000 0 0);
-  --surface-deep-muted: oklch(0.9119 0.0222 243.8174);
+  --surface-deep: oklch(0.2350 0.0140 260.0000);
+  --surface-deep-foreground: oklch(0.9700 0 0);
+  --surface-deep-muted: oklch(0.7400 0.0100 260.0000);
 
   /* [جديد] ظلّ البطاقة المرتفعة — البطاقة العائمة على سطح عميق تحتاج عمقاً
      أكبر من سلّم الظلال العادي، وكانت المنصات تكتبه rgba خاماً. */
-  --shadow-elevated: 0px 18px 50px 0px hsl(0 0% 0% / 0.28);
+  --shadow-elevated: 0px 1px 2px 0px hsl(220 30% 8% / 0.06), 0px 24px 48px -16px hsl(220 30% 8% / 0.30);
 
   /* [جديد] حلقة التركيز — سمكُها وبُعدها عن العنصر، ولونها ‎--ring‎.
 
@@ -348,35 +373,180 @@
      للنصّ الطويل»). فالدرجة تُختار بصنف مسجَّل لا برقم يُكتب في الشاشة. */
   --shell-sidebar: 17.5rem;  /* 280 */
   --shell-header: 3.75rem;   /* 60  */
+  /* [2.0] شريط المنصات: عرضه على الحاسب، وارتفاعه شريطاً سفلياً على
+     الجوال (دون حشو المنطقة الآمنة). أيقونة 22 في خانة 48 وحاشيتان. */
+  --shell-rail: 5rem;        /* 80 */
+  --shell-bar: 4.5rem;       /* 72 */
   --page-narrow: 36rem;      /* 576  — شاشة مهمّة واحدة: نموذج، تسجيل دخول */
   --page-default: 75rem;     /* 1200 — الافتراضي: أغلب الشاشات */
   --page-wide: 87.5rem;      /* 1400 — الجداول العريضة ولوحات التحليلات */
+  /* [2.2] عمودٌ جانبي بجوار المحتوى داخل الصفحة — تفاصيل أو نموذج بجانب
+     قائمة. كتبته منصةٌ بيدها (‎1fr 20rem‎) فصار رمزاً قبل أن تكتبه أخرى
+     برقمٍ آخر. ‎grid-cols-page-aside‎ للشبكة، و‎w-page-aside‎ للعرض وحده. */
+  --page-aside: 20rem;       /* 320 */
+
+  /* [2.0] التمييز — نعناعيٌّ من الشعار، لكنه رمزٌ دلاليّ لا ‎--mark-mint‎:
+     ذاك يرسم العلامة وحدها. للتمييز وحده — مؤشّر ارتفاعٍ، علامةُ جديد —
+     وعنصرٌ واحد منه في الشاشة؛ اثنان يعني أن أحدهما خطأ.
+     النصّ على soft بـstrong: 6.1:1 فاتح و8.5:1 داكن. */
+  --emphasis: oklch(0.5200 0.0900 165.0000);
+  --emphasis-foreground: oklch(1.0000 0 0);
+  --emphasis-strong: oklch(0.4400 0.0800 165.0000);
+  --emphasis-soft: color-mix(in oklab, var(--emphasis) 18%, var(--card));
+
+  /* [2.0] حدٌّ أقوى — للحدود المتقطّعة (إضافة، رابط ثانوي) وزرّ معطّل
+     لا تكفيه ‎--border‎ وهي زخرفية. */
+  --border-strong: oklch(0.7900 0.0060 250.0000);
+
+  /* [2.1] ألوان الخلفية — ما يُرى من خلال الزجاج. زجاجٌ فوق خلفية مسطّحة
+     لا يُرى زجاجاً: يبدو سطحاً معتماً عادياً. فخلفه ثلاث بقع لون تتحرّك
+     بهدوء (‎body::before‎ في ‎@layer base‎ أدناه).
+
+     ألوان البقع من رموز مسجّلة لا قيم جديدة: لوحة «نعناع» الافتراضية من
+     التمييز والرسم الثاني، و«غروب» و«بنفسج» و«محايد» تُختار بـ
+     ‎data-backdrop‎ على الجذر (naf-terms.md §٩ «الزجاج وألوان الخلفية»).
+     وقوّتها تُضبط بالوضع: الداكن أخفت لأن اللون على الأسود أشدّ وقعاً. */
+  --backdrop-a: var(--emphasis);
+  --backdrop-b: var(--chart-2);
+  --backdrop-c: var(--emphasis);
+  --backdrop-strength-a: 70%;
+  --backdrop-strength-b: 40%;
+  --backdrop-strength-c: 35%;
+  /* نصف دورة: البقع تذهب ثم تعود، فالدورة كاملةً دقيقة. */
+  --backdrop-duration: 30s;
+  --background-glow:
+    radial-gradient(34rem 28rem at 90% 0%, color-mix(in oklab, var(--backdrop-a) var(--backdrop-strength-a), transparent), transparent 70%),
+    radial-gradient(38rem 32rem at 40% 45%, color-mix(in oklab, var(--backdrop-b) var(--backdrop-strength-b), transparent), transparent 70%),
+    radial-gradient(40rem 34rem at 0% 100%, color-mix(in oklab, var(--backdrop-c) var(--backdrop-strength-c), transparent), transparent 70%);
+
+  /* [2.0] الزجاج — للسطوح الثلاثة الكبرى وحدها: لوحة الأقسام، ومساحة
+     العمل، والنافذة المنبثقة. لا زجاج على زرّ ولا شارة ولا بطاقة داخلية.
+
+     ‎--glass‎ مشتقٌّ من ‎--glass-solid‎ بشفافية ‎--glass-opacity‎، فإذا طلب
+     القارئ تقليل الشفافية، أو لم يدعم المتصفّح الضبابية، رُفعت النسبة إلى
+     100% في موضعٍ واحد أدناه فصار السطح معتماً بالقيمة نفسها.
+
+     [2.1] ثلاثة مستويات يختارها القارئ بـ‎data-glass‎ على الجذر: «واضح»
+     الافتراضي هنا، و«متوسط» و«خفيف» أدناه. والمستوى يغيّر الشفافية
+     والضبابية والتشبّع معاً، لا الشفافية وحدها.
+
+     والتباين يُقاس على المركَّب فوق أقوى بقعة لون في كل لوحة لا فوق
+     ‎--background‎ وحده — انظر ما تحت ‎.dark‎ أدناه. */
+  --glass-solid: oklch(0.9800 0.0020 250.0000);
+  --glass-opacity: 38%;
+  --glass: color-mix(in oklab, var(--glass-solid) var(--glass-opacity), transparent);
+  --glass-border: color-mix(in oklab, oklch(1.0000 0 0) 75%, transparent);
+  --glass-blur: 28px;
+  --glass-saturate: 180%;
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  /* [2.1] النصّ الثانوي على الزجاج. بقع الألوان خلف «واضح» تُقرّب الزجاج من
+     لون النصّ الثانوي فينزل تحت 4.5:1 (قيس 4.0 فاتحاً)، وكذلك المحتوى على
+     الجوال حيث يقع على الخلفية مباشرةً (3.2). فتأخذ السطوح الزجاجية — ومساحة
+     العمل على الجوال — نظيراً أدكن قليلاً في الفاتح وأفتح قليلاً في الداكن،
+     يبلغ 4.6:1 على أقوى بقعة في اللوحات الأربع والمستويات الثلاثة. ولا يتغيّر
+     ‎--muted-foreground‎ خارجها. يُطبَّق بإعادة تعريفه داخل السطح الزجاجي. */
+  --glass-muted-foreground: oklch(0.4100 0.0120 260.0000);
+  /* [2.1] زجاج الحوار. يقع فوق الحجاب المعتم لا فوق بقع الألوان، فزجاجٌ
+     بشفافية «واضح» يصير رمادياً متوسطاً ويسقط تباينه. فله حدٌّ أدنى من
+     العتامة، ويتبع المستوى فوقه، ويصير معتماً مع تقليل الشفافية. */
+  --glass-dialog: color-mix(in oklab, var(--glass-solid) max(var(--glass-opacity), 88%), transparent);
+  /* لمعةٌ في أعلى الزجاج — ضوءٌ يسقط على حافته كما يسقط على زجاجٍ حقيقي. */
+  --glass-sheen: linear-gradient(to bottom, color-mix(in oklab, oklch(1.0000 0 0) 35%, transparent), transparent 40%);
+  --shadow-glass: inset 0px 1px 0px 0px color-mix(in oklab, oklch(1.0000 0 0) 70%, transparent), 0px 1px 2px 0px hsl(220 30% 8% / 0.04), 0px 24px 48px -16px hsl(220 30% 8% / 0.14);
+
+  /* [2.0] السطح الداخلي — ما يقع داخل الزجاج: بطاقة المؤشر غير المميَّزة،
+     الحقل، حاوية الشجرة. شفّافٌ قليلاً فيأخذ لون الزجاج تحته. */
+  --surface-inset: color-mix(in oklab, var(--card) 50%, transparent);
+
+  /* [2.0] شريط المنصات — هو ‎--surface-deep‎ نفسه، لا لونٌ جديد. أسماءٌ
+     للموضع فقط، حتى يقرأ من يكتب الهيكل ما يفعله. */
+  --rail: var(--surface-deep);
+  --rail-foreground: var(--surface-deep-foreground);
+  --rail-muted: var(--surface-deep-muted);
+  --rail-active: color-mix(in oklab, var(--surface-deep-foreground) 12%, transparent);
+  --rail-line: color-mix(in oklab, var(--surface-deep-foreground) 14%, transparent);
+  --rail-border: transparent;
+  --shadow-rail: 0px 24px 48px -16px hsl(220 30% 8% / 0.35);
+  /* العنصر الحاليّ في لوحة الأقسام — بطاقةٌ مرفوعة فوق الزجاج. */
+  --shadow-active: 0px 1px 2px 0px hsl(220 30% 8% / 0.06), 0px 8px 20px -8px hsl(220 30% 8% / 0.22);
 }
 
-.dark {
-  --background: oklch(0.2598 0.0306 262.6666);
-  --foreground: oklch(0.9219 0 0);
-  --card: oklch(0.3106 0.0301 268.6365);
-  --card-foreground: oklch(0.9219 0 0);
-  --popover: oklch(0.2900 0.0249 268.3986);
-  --popover-foreground: oklch(0.9219 0 0);
+/* [2.1] مستويات الزجاج. «واضح» في ‎:root‎ أعلاه، وهو الافتراضي. */
+:root[data-glass="medium"] {
+  --glass-opacity: 50%;
+  --glass-blur: 28px;
+  --glass-saturate: 150%;
+}
+:root[data-glass="light"] {
+  --glass-opacity: 64%;
+  --glass-blur: 24px;
+  --glass-saturate: 120%;
+}
 
-  /* [مُصحَّح] رُفعت الإضاءة في الداكن — الذهبي الغامق يذوب في خلفية داكنة.
+/* [2.1] لوحات الخلفية. «نعناع» في ‎:root‎ أعلاه، وهو الافتراضي. */
+:root[data-backdrop="sunset"] {
+  --backdrop-a: var(--chart-1);
+  --backdrop-b: var(--chart-5);
+  --backdrop-c: var(--chart-1);
+}
+:root[data-backdrop="violet"] {
+  --backdrop-a: var(--chart-4);
+  --backdrop-b: var(--chart-2);
+  --backdrop-c: var(--chart-4);
+}
+/* «محايد» بلا لون: درجاتٌ من النصّ الثانوي، أخفّ من بقع الألوان. */
+:root[data-backdrop="neutral"] {
+  --backdrop-a: var(--muted-foreground);
+  --backdrop-b: var(--muted-foreground);
+  --backdrop-c: var(--muted-foreground);
+  --backdrop-strength-a: 30%;
+  --backdrop-strength-b: 18%;
+  --backdrop-strength-c: 22%;
+}
+
+/* [2.0] الزجاج معتمٌ لمن طلب تقليل الشفافية، ولمتصفّحٍ لا يرسم الضبابية،
+   مهما كان المستوى المختار: إعداد الجهاز يغلب اختيار الحساب.
+   ‎:root[data-glass]‎ لتغلب قواعد المستويات أعلاه بخصوصيتها. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, :root[data-glass] {
+    --glass-opacity: 100%;
+    --glass-blur: 0px;
+    --glass-saturate: 100%;
+    --glass-sheen: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, :root[data-glass] {
+    --glass-opacity: 100%;
+    --glass-blur: 0px;
+    --glass-saturate: 100%;
+    --glass-sheen: none;
+  }
+}
+.dark {
+  --background: oklch(0.1750 0.0080 260.0000);
+  --foreground: oklch(0.9400 0.0040 250.0000);
+  --card: oklch(0.2450 0.0100 260.0000);
+  --card-foreground: oklch(0.9400 0.0040 250.0000);
+  --popover: oklch(0.2450 0.0100 260.0000);
+  --popover-foreground: oklch(0.9400 0.0040 250.0000);
+
+  /* [2.0] الأساسي في الداكن ينقلب: سطحٌ فاتح بحبرٍ داكن، 13.5:1.
      هذا هو الأصل في الوضع الداكن: الألوان تفتح لا تغمق. */
-  --primary: oklch(0.7300 0.0904 80.9413);
-  --primary-foreground: oklch(0.2100 0.0250 262.0000);
+  --primary: oklch(0.9000 0.0120 250.0000);
+  --primary-foreground: oklch(0.2000 0.0120 260.0000);
 
   /* [مُصحَّح] كان #D9D9D9 رمادياً فاتحاً — مستطيل ساطع وسط شاشة داكنة.
      صار سطحاً داكناً كما يجب. */
-  --secondary: oklch(0.3550 0.0280 265.0000);
-  --secondary-foreground: oklch(0.9219 0 0);
+  --secondary: oklch(0.2850 0.0120 260.0000);
+  --secondary-foreground: oklch(0.9400 0.0040 250.0000);
 
-  --muted: oklch(0.3095 0.0266 266.7132);
-  --muted-foreground: oklch(0.7155 0 0);
-  --accent: oklch(0.3380 0.0589 267.5867);
+  --muted: oklch(0.2250 0.0100 260.0000);
+  --muted-foreground: oklch(0.7200 0.0100 255.0000);
+  --accent: oklch(0.2850 0.0120 260.0000);
 
-  /* [مُصحَّح] 0.6325 -> 0.7050 — كان 3.41، صار 4.52 */
-  --accent-foreground: oklch(0.7050 0.0904 80.9413);
+  /* [2.0] accent سطح المرور، والنصّ عليه هو النصّ الأساسي — 12.0:1 */
+  --accent-foreground: oklch(0.9400 0.0040 250.0000);
 
   /* [مُصحَّح] رُفعت الإضاءة ليظهر الأحمر على خلفية داكنة */
   --destructive: oklch(0.7000 0.1900 25.3313);
@@ -395,7 +565,7 @@
   --warning-strong: oklch(0.7800 0.1300 75.0000);
   --destructive-strong: oklch(0.8050 0.1900 25.3313);
   --info-strong: oklch(0.7400 0.1100 240.0000);
-  --primary-strong: oklch(0.7450 0.0904 80.9413);
+  --primary-strong: oklch(0.9000 0.0120 250.0000);
 
   /* [جديد] التحديد والتظليل في الداكن.
      التظليل يبقى أصفر — قلمُ التظليل أصفرُ في الوضعين، وخفضُ إضاءته درجةً
@@ -407,9 +577,9 @@
   --selection: oklch(0.4800 0.0800 255.0000);
   --selection-foreground: oklch(0.9700 0 0);
 
-  --border: oklch(0.3843 0.0301 269.7337);
-  --input: oklch(0.3843 0.0301 269.7337);
-  --ring: oklch(0.7300 0.0904 80.9413);
+  --border: oklch(0.3000 0.0100 260.0000);
+  --input: oklch(0.3000 0.0100 260.0000);
+  --ring: oklch(0.9000 0.0120 250.0000);
 
   /* [مُصحَّح] chart-4 و chart-5 كانا منسوخين من الوضع الفاتح بلا تفتيح،
      فيبقيان داكنَين على سطح داكن: تباين 2.2 و 1.57 مقابل السطح.
@@ -422,22 +592,20 @@
   --chart-4: oklch(0.6200 0.1600 300.0000);
   --chart-5: oklch(0.6300 0.1500 20.0000);
 
-  --sidebar: oklch(0.3100 0.0283 267.7408);
-  --sidebar-foreground: oklch(0.9219 0 0);
+  --sidebar: oklch(0.2050 0.0090 260.0000);
+  --sidebar-foreground: oklch(0.9400 0.0040 250.0000);
 
-  /* [مُصحَّح] وُحّد على الذهبي — كان برتقالياً هنا أيضاً */
-  --sidebar-primary: oklch(0.7300 0.0904 80.9413);
-  --sidebar-primary-foreground: oklch(0.2100 0.0250 262.0000);
+  --sidebar-primary: oklch(0.9000 0.0120 250.0000);
+  --sidebar-primary-foreground: oklch(0.2000 0.0120 260.0000);
 
-  --sidebar-accent: oklch(0.3380 0.0589 267.5867);
-  --sidebar-accent-foreground: oklch(0.9219 0 0);
-  --sidebar-border: oklch(0.3843 0.0301 269.7337);
-  --sidebar-ring: oklch(0.7300 0.0904 80.9413);
+  --sidebar-accent: oklch(0.2850 0.0120 260.0000);
+  --sidebar-accent-foreground: oklch(0.9400 0.0040 250.0000);
+  --sidebar-border: oklch(0.3000 0.0100 260.0000);
+  --sidebar-ring: oklch(0.9000 0.0120 250.0000);
 
   --font-sans: IBM Plex Sans Arabic, ui-sans-serif, sans-serif, system-ui;
   --font-serif: IBM Plex Serif, ui-serif, serif;
   --font-mono: IBM Plex Mono, ui-monospace, monospace;
-  --radius: 0.5rem;
 
   --shadow-x: 0px;
   --shadow-y: 1px;
@@ -445,14 +613,37 @@
   --shadow-spread: 0px;
   --shadow-opacity: 0.1;
   --shadow-color: hsl(0 0% 0%);
-  --shadow-2xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.10), 0px 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --shadow-2xs: 0px 1px 1px 0px hsl(0 0% 0% / 0.20);
+  --shadow-xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.25);
+  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.25), 0px 4px 12px -6px hsl(0 0% 0% / 0.40);
+  --shadow: 0px 1px 2px 0px hsl(0 0% 0% / 0.25), 0px 4px 12px -6px hsl(0 0% 0% / 0.40);
+  --shadow-md: 0px 1px 2px 0px hsl(0 0% 0% / 0.25), 0px 10px 24px -10px hsl(0 0% 0% / 0.55);
+  --shadow-lg: 0px 1px 2px 0px hsl(0 0% 0% / 0.25), 0px 18px 36px -14px hsl(0 0% 0% / 0.60);
+  --shadow-xl: 0px 1px 2px 0px hsl(0 0% 0% / 0.30), 0px 24px 48px -16px hsl(0 0% 0% / 0.65);
+  --shadow-2xl: 0px 32px 64px -20px hsl(0 0% 0% / 0.70);
+
+  /* [2.0] نظائر رموز 2.0 في الداكن */
+  --emphasis: oklch(0.7800 0.1000 165.0000);
+  --emphasis-foreground: oklch(0.2000 0.0120 260.0000);
+  --emphasis-strong: oklch(0.8400 0.0900 165.0000);
+  --border-strong: oklch(0.3700 0.0120 260.0000);
+  --backdrop-strength-a: 35%;
+  --backdrop-strength-b: 28%;
+  --backdrop-strength-c: 18%;
+  --glass-solid: oklch(0.2150 0.0100 260.0000);
+  --glass-border: color-mix(in oklab, oklch(1.0000 0 0) 7%, transparent);
+  --glass-sheen: linear-gradient(to bottom, color-mix(in oklab, oklch(1.0000 0 0) 6%, transparent), transparent 40%);
+  --glass-muted-foreground: oklch(0.7700 0.0100 255.0000);
+  --shadow-glass: inset 0px 1px 0px 0px color-mix(in oklab, oklch(1.0000 0 0) 10%, transparent), 0px 24px 48px -16px hsl(0 0% 0% / 0.60);
+  --surface-inset: color-mix(in oklab, oklch(1.0000 0 0) 3%, transparent);
+  /* السطح العميق في الداكن أعمق من الخلفية — الشريط يبقى أدكن ما في
+     الشاشة في الوضعين، وإلا ضاع حدّه. */
+  --surface-deep: oklch(0.1250 0.0080 260.0000);
+  --surface-deep-muted: oklch(0.7000 0.0100 260.0000);
+  --rail-border: color-mix(in oklab, oklch(1.0000 0 0) 6%, transparent);
+  --shadow-rail: 0px 24px 48px -16px hsl(0 0% 0% / 0.70);
+  --shadow-active: 0px 8px 20px -8px hsl(0 0% 0% / 0.60);
+  --shadow-elevated: 0px 24px 48px -16px hsl(0 0% 0% / 0.65);
 }
 
 @theme inline {
@@ -500,8 +691,8 @@
   --color-highlight-foreground: var(--highlight-foreground);
   --color-selection: var(--selection);
   --color-selection-foreground: var(--selection-foreground);
+  --color-selection-overlay: var(--selection-overlay);
   --shadow-elevated: var(--shadow-elevated);
-  --radius-2xl: var(--radius-2xl);
   --color-overlay: var(--overlay);
   /* المنحنى وحده يُصرَّح هنا: Tailwind يولّد منه `ease-soft`. والمُدَد
      تُستهلك من CSS مباشرةً — `duration-*` يقبل قيمةً حرفية لا رمزاً. */
@@ -539,9 +730,33 @@
   /* [جديد] مقاسات الهيكل */
   --spacing-shell-sidebar: var(--shell-sidebar);
   --spacing-shell-header: var(--shell-header);
+  --spacing-shell-rail: var(--shell-rail);
+  --spacing-shell-bar: var(--shell-bar);
   --container-page-narrow: var(--page-narrow);
   --container-page-default: var(--page-default);
   --container-page-wide: var(--page-wide);
+  --spacing-page-aside: var(--page-aside);
+
+  /* [2.0] */
+  --color-emphasis: var(--emphasis);
+  --color-emphasis-foreground: var(--emphasis-foreground);
+  --color-emphasis-strong: var(--emphasis-strong);
+  --color-emphasis-soft: var(--emphasis-soft);
+  --color-border-strong: var(--border-strong);
+  --color-glass: var(--glass);
+  --color-glass-solid: var(--glass-solid);
+  --color-glass-border: var(--glass-border);
+  --color-glass-dialog: var(--glass-dialog);
+  --color-glass-muted-foreground: var(--glass-muted-foreground);
+  --color-surface-inset: var(--surface-inset);
+  --color-rail: var(--rail);
+  --color-rail-foreground: var(--rail-foreground);
+  --color-rail-muted: var(--rail-muted);
+  --color-rail-active: var(--rail-active);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-rail: var(--shadow-rail);
+  --shadow-active: var(--shadow-active);
+  --blur-glass: var(--glass-blur);
 
   --color-border: var(--border);
   --color-input: var(--input);
@@ -564,11 +779,13 @@
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 10px);
+  /* [2.0] سلّم الزوايا بأسماء Tailwind — sm للتحكّم، md للصفّ، lg للبطاقة،
+     xl للوحة، 2xl لمساحة العمل. */
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-row);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: var(--radius-frame);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -589,5 +806,59 @@
     /* [جديد] ارتفاع سطر أطول — العربية تحتاج مساحة رأسية
        للصعود والنزول والتشكيل أكثر من اللاتينية */
     line-height: 1.8;
+  }
+
+  /* [2.1] بقع الألوان خلف الزجاج — طبقةٌ ثابتة خلف كل شيء، أوسع من الشاشة
+     حتى لا تظهر حافّتها وهي تتحرّك. الحركة تحويلٌ (transform) لا إعادة
+     رسم، وبطيئة: نصف دورة ‎--backdrop-duration‎ ثم تعود.
+
+     تتوقّف لمن أطفأ «حركة الخلفية» (‎data-backdrop-motion="off"‎)، ولمن طلب
+     من جهازه تقليل الحركة مهما كان اختياره. ولا تُطبع: المطبوع فاتحٌ
+     سادة (CLAUDE.md §١). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -15%;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--background-glow);
+    animation: naf-backdrop-drift var(--backdrop-duration) ease-in-out infinite alternate;
+  }
+  :root[data-backdrop-motion="off"] body::before {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body::before {
+      animation: none;
+    }
+  }
+  @media print {
+    body::before {
+      display: none;
+    }
+  }
+}
+
+/* [2.1] النصّ الثانوي داخل سطحٍ زجاجي يُكتب بـTailwind (الحوار). الهيكل
+   يفعل الشيء نفسه في naf-app-shell.css بإعادة تعريف المتغيّر. */
+/* [2.2] المحتوى ثم عمودٌ جانبي بعرض ‎--page-aside‎. ‎minmax(0, 1fr)‎ لا ‎1fr‎:
+   جدولٌ عريض في العمود الأول لا يدفع العمود الجانبي خارج الشاشة. */
+@utility grid-cols-page-aside {
+  grid-template-columns: minmax(0, 1fr) var(--page-aside);
+}
+
+@utility glass-text {
+  --muted-foreground: var(--glass-muted-foreground);
+}
+
+@keyframes naf-backdrop-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-6%, 4%, 0) rotate(8deg) scale(1.08);
+  }
+  100% {
+    transform: translate3d(5%, -3%, 0) rotate(-6deg) scale(1.04);
   }
 }
