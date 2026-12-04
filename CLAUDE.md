@@ -134,7 +134,7 @@ Never upgrade in one repository alone. Six repositories on two different icon vo
 - Weights 400, 500, 600, 700 only.
 - Sizes from the scale. Never `text-[15px]`. The scale is registered as `--text-xs` through `--text-5xl` in `naf-theme.css`, so a platform writing plain CSS consumes the same steps as a platform writing Tailwind. Setting a size by hand is how seventeen sizes appear in one stylesheet.
 - **Do not reduce line heights.** The scale is deliberately taller than a Latin-only scale because Arabic needs vertical room for ascenders, descenders and diacritics.
-- Long-form body copy gets a capped measure.
+- Long-form body copy gets a capped measure and `leading-prose` (`--leading-prose` in plain CSS) — one step taller than the body's 1.8, for running text read for minutes: a statute article, an article, a chat reply. Never on a heading, a row or a control.
 
 ---
 

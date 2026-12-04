@@ -52,7 +52,7 @@ export default function Deadlines() {
   return (
     <div className="admin-wrap">
       <div className="admin-inner">
-        <h1 style={{ fontSize: '1.5rem', marginTop: 0 }}>المواعيد النظامية</h1>
+        <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>المواعيد النظامية</h1>
         <p className="source-note">
           تُحفظ المواعيد بالتقويمين الميلادي والهجري (أم القرى)، ويُنبّهك النظام تلقائيًا قبل ٧ و٣ ويوم واحد من الاستحقاق، وعند فوات الميعاد.
         </p>
@@ -65,14 +65,14 @@ export default function Deadlines() {
           </select>
           <input placeholder="تاريخ التبليغ (هجري/ميلادي)" value={form.base_date} onChange={(e) => setForm({ ...form, base_date: e.target.value })} />
           <input placeholder="عدد الأيام" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} style={{ minWidth: 110 }} />
-          <span style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>أو</span>
+          <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>أو</span>
           <input placeholder="تاريخ الاستحقاق مباشرة" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
           <button type="button" className="btn-sm primary" onClick={add} disabled={busy}>
             {busy ? '…' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
           </button>
         </div>
 
-        <div className="admin-tabs" style={{ marginTop: 16 }}>
+        <div className="admin-tabs" style={{ marginTop: 'var(--space-4)' }}>
           {[['open', 'المفتوحة'], ['done', 'المنجزة'], ['all', 'الكل']].map(([v, l]) => (
             <button key={v} className={`admin-tab ${status === v ? 'active' : ''}`} onClick={() => setStatus(v)}>{l}</button>
           ))}

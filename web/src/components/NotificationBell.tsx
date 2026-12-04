@@ -76,7 +76,7 @@ export default function NotificationBell() {
         <div className="naf-header-panel">
           <div className="notif-head">الإشعارات</div>
           {items.length === 0 ? (
-            <div className="empty-state" style={{ padding: 24, fontSize: '0.875rem' }}>لا إشعارات جديدة.</div>
+            <div className="empty-state" style={{ padding: 'var(--space-6)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا إشعارات جديدة.</div>
           ) : (
             items.map((n) => (
               <div key={n.id} className={`notif-item ${n.read_at ? '' : 'unread'}`}>

@@ -37,7 +37,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
   return (
     <div className="admin-wrap">
       <div className="admin-inner">
-        <h1 style={{ fontSize: '1.5rem', marginTop: 0 }}>ملف القضية</h1>
+        <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>ملف القضية</h1>
 
         {folders.length === 0 ? (
           <div className="empty-state">لا قضايا بعد. أنشئ قضية من «قضية جديدة» في الشريط الجانبي، واربط بها محادثاتك.</div>
@@ -60,7 +60,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
               <div className="empty-state">تعذّر تحميل القضية. أعد المحاولة بعد قليل.</div>
             ) : (
               <>
-                <div className="stat-row" style={{ marginTop: 16 }}>
+                <div className="stat-row" style={{ marginTop: 'var(--space-4)' }}>
                   <div className="stat-card"><div className="stat-val"><bdi>{data.conversations.length}</bdi></div><div className="stat-lbl">محادثة</div></div>
                   <div className="stat-card"><div className="stat-val"><bdi>{data.drafts.length}</bdi></div><div className="stat-lbl">مسودّة</div></div>
                   <div className="stat-card"><div className="stat-val"><bdi>{data.attachments.length}</bdi></div><div className="stat-lbl">مرفق</div></div>
@@ -68,7 +68,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
 
                 <div className="section-title">المواعيد النظامية</div>
                 {data.deadlines.length === 0 ? (
-                  <div className="empty-state" style={{ padding: 20 }}>لا مواعيد مرتبطة بهذه القضية. أضف أول موعد.</div>
+                  <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا مواعيد مرتبطة بهذه القضية. أضف أول موعد.</div>
                 ) : (
                   <div className="table-scroll">
                     <table className="data-table">
@@ -88,7 +88,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
 
                 <div className="section-title">المحادثات</div>
                 {data.conversations.length === 0 ? (
-                  <div className="empty-state" style={{ padding: 20 }}>لا محادثات مرتبطة بهذه القضية. اربط أول محادثة من الشريط الجانبي.</div>
+                  <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا محادثات مرتبطة بهذه القضية. اربط أول محادثة من الشريط الجانبي.</div>
                 ) : (
                   <div className="table-scroll">
                     <table className="data-table">
@@ -108,7 +108,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
 
                 <div className="section-title">المسوّدات</div>
                 {data.drafts.length === 0 ? (
-                  <div className="empty-state" style={{ padding: 20 }}>لا مسوّدات في هذه القضية بعد. ابدأ بإنشاء أول مسودّة.</div>
+                  <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا مسوّدات في هذه القضية بعد. ابدأ بإنشاء أول مسودّة.</div>
                 ) : (
                   <div className="table-scroll">
                     <table className="data-table">
@@ -116,7 +116,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                         {data.drafts.map((d: any) => (
                           <tr key={d.id}>
                             <td>{labelFor(d.consultation_type)}</td>
-                            <td style={{ fontSize: '0.875rem', color: 'var(--muted-foreground)' }}>{d.excerpt}…</td>
+                            <td style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{d.excerpt}…</td>
                             <td>{d.approved_at ? <span className="pill ready">معتمَدة</span> : <span className="pill pending">مسودّة</span>}</td>
                             <td><a href={api.exportUrl(d.id, 'docx')} download><button className="btn-sm">Word</button></a></td>
                           </tr>
@@ -128,7 +128,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
 
                 <div className="section-title">المرفقات</div>
                 {data.attachments.length === 0 ? (
-                  <div className="empty-state" style={{ padding: 20 }}>لا مرفقات في هذا الملف. أضف أول مرفق.</div>
+                  <div className="empty-state" style={{ padding: 'var(--space-5)' }}>لا مرفقات في هذا الملف. أضف أول مرفق.</div>
                 ) : (
                   <div className="table-scroll">
                     <table className="data-table">

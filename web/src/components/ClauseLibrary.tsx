@@ -68,8 +68,8 @@ export default function ClauseLibrary({
             <input placeholder="عنوان البند" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ minWidth: 240 }} />
             <input placeholder="التصنيف (تحكيم، سرّية…)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
           </div>
-          <textarea className="cfg-prompt" style={{ minHeight: 120, marginTop: 8 }} placeholder="نصّ البند…" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
-          <div className="admin-actions" style={{ marginTop: 8 }}>
+          <textarea className="cfg-prompt" style={{ minHeight: 120, marginTop: 'var(--space-2)' }} placeholder="نصّ البند…" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          <div className="admin-actions" style={{ marginTop: 'var(--space-2)' }}>
             <button type="button" className="btn-sm primary" onClick={save} disabled={busy}>
               {busy ? '…' : editing ? 'حفظ التعديل' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
             </button>
@@ -86,10 +86,10 @@ export default function ClauseLibrary({
           <div key={cl.id} className="version-row">
             <div>
               <strong>{cl.title}</strong>
-              {cl.category && <span className="pill pending" style={{ marginInlineStart: 8 }}>{cl.category}</span>}
+              {cl.category && <span className="pill pending" style={{ marginInlineStart: 'var(--space-2)' }}>{cl.category}</span>}
             </div>
-            <div style={{ fontSize: '0.875rem', color: 'var(--muted-foreground)', whiteSpace: 'pre-wrap' }}>{cl.body.slice(0, 260)}{cl.body.length > 260 ? '…' : ''}</div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)', whiteSpace: 'pre-wrap' }}>{cl.body.slice(0, 260)}{cl.body.length > 260 ? '…' : ''}</div>
+            <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
               {mode === 'pick' ? (
                 <button className="btn-sm primary" onClick={() => onPick?.(cl)}>إدراج في الصياغة</button>
               ) : (
@@ -114,7 +114,7 @@ export default function ClauseLibrary({
           <span className="modal-title"><Icon.clauseBank size={ICON_MD} aria-hidden /> بنك البنود</span>
           <button className="modal-close" onClick={onClose}><Icon.close size={ICON_MD} aria-hidden /></button>
         </div>
-        <div className="modal-body" style={{ padding: 16 }}>{body}</div>
+        <div className="modal-body" style={{ padding: 'var(--space-4)' }}>{body}</div>
       </div>
     </div>
   );

@@ -89,7 +89,7 @@ export default function ReviewPage({ token }: { token: string }) {
 
         {/* خطأٌ وقع بعد أن عُرضت المسوّدة — تعليقٌ لم يُحفظ أو قرارٌ لم يصل.
             يُعرض فوق الصفحة ولا يمحوها: ما بلغه المراجع من قراءةٍ يبقى. */}
-        {error && <div className="error-box" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
+        {error && <div className="error-box" role="alert" style={{ marginBottom: 'var(--space-4)' }}>{error}</div>}
 
         <div className="msg-content review-doc" dangerouslySetInnerHTML={{ __html: renderMarkdown(data.content) }} />
 
@@ -102,7 +102,7 @@ export default function ReviewPage({ token }: { token: string }) {
             </div>
           ))}
 
-          <div className="field" style={{ marginTop: 16 }}>
+          <div className="field" style={{ marginTop: 'var(--space-4)' }}>
             <input placeholder="اسمك (اختياري)" value={author} onChange={(e) => setAuthor(e.target.value)} />
           </div>
           <div className="composer-box" style={{ background: 'var(--card)' }}>
@@ -111,7 +111,7 @@ export default function ReviewPage({ token }: { token: string }) {
               onChange={(e) => setBody(e.target.value)}
               placeholder="اكتب ملاحظتك على المسودّة…"
               rows={2}
-              style={{ flex: 1, border: 'none', background: 'none', resize: 'none', color: 'var(--foreground)', fontFamily: 'inherit', fontSize: '0.875rem', outline: 'none' }}
+              style={{ flex: 1, border: 'none', background: 'none', resize: 'none', color: 'var(--foreground)', fontFamily: 'inherit', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', outline: 'none' }}
             />
             <button className="send-btn" onClick={addComment} disabled={busy || !body.trim()} aria-label="إرسال">
               <Icon.send size={ICON_MD} aria-hidden />

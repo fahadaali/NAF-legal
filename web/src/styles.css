@@ -215,13 +215,13 @@ a { color: var(--primary); }
 /* .main كانت هنا — صارت .naf-main في السجلّ. */
 
 /* ── شاشة اختيار النوع ── */
-.picker { flex: 1; overflow-y: auto; padding: 48px var(--space-6); position: relative; }
+.picker { flex: 1; overflow-y: auto; padding: var(--space-12) var(--space-6); position: relative; }
 .picker-inner { max-width: 900px; margin: 0 auto; }
 .picker h1 {
   font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); margin: 0 0 var(--space-2); font-weight: 700; letter-spacing: -0.5px;
   color: var(--foreground);
 }
-.picker .lead { color: var(--muted-foreground); margin: 0 0 32px; font-size: var(--text-base); line-height: var(--text-base--line-height); }
+.picker .lead { color: var(--muted-foreground); margin: 0 0 var(--space-8); font-size: var(--text-base); line-height: var(--text-base--line-height); }
 .picker-group-title { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--primary); margin: var(--space-6) 0 var(--space-3); font-weight: 700; letter-spacing: 0.3px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--space-4); }
 .card {
@@ -337,7 +337,7 @@ a { color: var(--primary); }
 
 .source-excerpt {
   margin: 0; white-space: pre-wrap;
-  line-height: var(--leading-relaxed, 1.9); color: var(--foreground);
+  line-height: var(--leading-prose); color: var(--foreground);
 }
 
 /* ══ إشارةُ مادةٍ داخل نصّ الردّ ══
@@ -543,7 +543,7 @@ a { color: var(--primary); }
 .auth-card {
   width: 100%; max-width: 410px; position: relative; z-index: 1;
   background: var(--card);
-  border: 1px solid var(--border); border-radius: var(--radius-card); padding: 40px 32px; box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-10) var(--space-8); box-shadow: var(--shadow-lg);
 }
 .auth-brand { text-align: center; margin-bottom: var(--space-6); }
 .auth-brand .brand-logo, .auth-brand .brand-logo-img { margin: 0 auto var(--space-4); width: 64px; height: 64px; border-radius: var(--radius-control); }
@@ -580,7 +580,7 @@ a { color: var(--primary); }
 }
 
 /* ── لوحة الإدارة والأدوات ── */
-.admin-wrap { flex: 1; overflow-y: auto; padding: 32px; }
+.admin-wrap { flex: 1; overflow-y: auto; padding: var(--space-8); }
 .admin-inner { max-width: 1020px; margin: 0 auto; }
 /* عنوان اللوحة من السلّم لا بقيمةٍ في السطر: كان `1.5rem` مكتوباً في
    `style` فلا يتبع السلّم ولا يظهر في بحث الانحراف. */
@@ -634,7 +634,7 @@ a { color: var(--primary); }
 /* جدول أعرض من الشاشة: يُمرَّر داخل حاويته، لا داخل الصفحة */
 .table-scroll { overflow-x: auto; }
 .section-title { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: 700; margin: var(--space-6) 0 var(--space-2); color: var(--foreground); }
-.empty-state { text-align: center; color: var(--muted-foreground); padding: 44px; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+.empty-state { text-align: center; color: var(--muted-foreground); padding: var(--space-11); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-bottom: var(--space-2); }
 .stat-card {
   background: var(--card);
@@ -645,7 +645,7 @@ a { color: var(--primary); }
 }
 .stat-lbl { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-1); }
 .dropzone {
-  border: 2px dashed var(--border); border-radius: var(--radius-card); padding: 32px; text-align: center;
+  border: 2px dashed var(--border); border-radius: var(--radius-card); padding: var(--space-8); text-align: center;
   color: var(--muted-foreground); cursor: pointer; transition: 0.2s ease-out; margin-bottom: var(--space-4); background: var(--card);
 }
 .dropzone:hover { border-color: var(--primary); color: var(--primary); background: var(--muted); }
@@ -661,7 +661,7 @@ a { color: var(--primary); }
 .tool-textarea:focus { border-color: var(--ring); }
 
 /* ── صفحة المراجعة العامة ── */
-.review-wrap { min-height: 100vh; padding: 32px var(--space-4); position: relative; }
+.review-wrap { min-height: 100vh; padding: var(--space-8) var(--space-4); position: relative; }
 .review-card {
   max-width: 840px; margin: 0 auto; position: relative; z-index: 1;
   background: var(--card);
@@ -900,8 +900,6 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
   font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--muted-foreground);
   margin-block: var(--space-4) 0; margin-inline: auto; max-width: 34ch;
 }
-/* المقاس المقروء لا يُضغط: العربية تحتاج ارتفاعاً للصواعد والنوازل. */
-.denied-reason { line-height: 1.8; }
 .denied-action { margin-block-start: var(--space-6); text-decoration: none; }
 /* «معطّل» مسجَّل بـ muted-foreground لا destructive: عضويةٌ موقوفة
    ليست عطلاً في النظام، واللون يقول ذلك قبل النصّ. */
@@ -917,7 +915,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 /* الشارات تلتفّ ولا تخرج: مادةٌ منسوخة بانتظار المراجعة برقمٍ مكرّر تحمل
    ثلاث شارات، وسطرٌ لا يلتفّ يدفعها خارج الشاشة عند 375px. */
 .legal-article h4 { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.legal-article p { margin: 0; line-height: var(--leading-relaxed, 1.9); white-space: pre-wrap; }
+.legal-article p { margin: 0; line-height: var(--leading-prose); white-space: pre-wrap; }
 /* أجزاء المادة الواحدة فقراتٌ متتابعة تحت عنوانٍ واحد، يفصل بينها فراغٌ
    ولا يفصل بينها عنوان. */
 .legal-article p + p { margin-top: var(--space-3); }
@@ -954,7 +952,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 /* الأيقونة تنزل عن حافة السطر بخطوةٍ واحدة: سطرُ الأمر أطول من الأيقونة
    بفارق ارتفاع السطر، ورأسُها مع رأسه يجعلها تبدو معلّقة فوق النصّ. */
 .legal-notice svg { flex: none; margin-top: var(--space-1); }
-.legal-notice p { margin: 0; line-height: var(--leading-relaxed, 1.9); }
+.legal-notice p { margin: 0; }
 .legal-notice button { margin-top: var(--space-2); }
 .legal-notice-meta { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .legal-notice .legal-notice-meta { color: inherit; opacity: 0.85; }
@@ -1089,7 +1087,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 /* ── مقارنة إعادة الرفع: القديم والجديد جنباً إلى جنب ── */
 .compare-row { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
 .compare-row h4 { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.compare-row p { margin: 0; line-height: var(--leading-relaxed, 1.9); white-space: pre-wrap; }
+.compare-row p { margin: 0; line-height: var(--leading-prose); white-space: pre-wrap; }
 /* عمودان على الشاشة الواسعة، وواحدٌ تحت الآخر على الضيّقة: نصّان طويلان
    في عمودين ضيّقين لا يُقرآن. */
 .compare-pair { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
@@ -1112,7 +1110,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 .review-text { min-height: 220px; }
 .review-note { min-height: 80px; }
 .review-raw {
-  margin: 0; white-space: pre-wrap; line-height: var(--leading-relaxed, 1.9);
+  margin: 0; white-space: pre-wrap; line-height: var(--leading-prose);
   background: var(--muted); border-radius: var(--radius-row); padding: var(--space-3);
   max-height: 320px; overflow-y: auto;
 }
@@ -1142,7 +1140,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 /* نافذة التأكيد: نصٌّ قصير وزرّان. و`.modal-card` مبنيّةٌ لعارض المستندات
    بارتفاعٍ ثابت `86vh` — فسؤالٌ من سطرين فيها بطاقةٌ فارغة تملأ الشاشة. */
 .confirm-card { width: min(32rem, 100%); height: auto; max-height: 86vh; }
-.confirm-body { padding: var(--space-4); line-height: var(--leading-relaxed, 1.9); }
+.confirm-body { padding: var(--space-4); }
 .confirm-body p { margin: 0; }
 /* جملةٌ ثانية في السؤال تُفصل عن أولاها: «منها كذا لم تظهر على الشاشة» خبرٌ
    قائم بنفسه، وإلصاقُه بما قبله يجعله ذيلاً يمرّ عليه الطرف. */
@@ -1167,7 +1165,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 }
 .search-hit:hover { border-color: var(--primary); }
 .search-hit-title { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; }
-.search-hit-snippet { color: var(--muted-foreground); line-height: var(--leading-relaxed, 1.9); }
+.search-hit-snippet { color: var(--muted-foreground); line-height: var(--leading-prose); }
 
 /* ── نافذة سجلّ التعديلات ── */
 /* والتاريخ لا يُخفى بل يُطوى خلف زرّ: البطاقة تعرض النافذ وحده، وهذه تقول
@@ -1206,7 +1204,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 
 /* أسطر الفقرات تبقى كما وردت: التعداد جزءٌ من المعنى النظامي، ودمجُه في
    فقرةٍ واحدة يُفسده. */
-.legal-text { white-space: pre-line; line-height: var(--leading-relaxed, 1.9); }
+.legal-text { white-space: pre-line; line-height: var(--leading-prose); }
 
 /* الطباعة تُخرج النصّ النافذ وسجلّ التعديلات معاً، ولا تُخرج ما لا يُقرأ
    على ورق: أزرارَ التبويب وزرَّ الإغلاق. */
@@ -1257,7 +1255,7 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 .review-event-reason {
   margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3);
   background: var(--warning-soft); color: var(--warning-strong);
-  border-radius: var(--radius-row); line-height: var(--leading-relaxed, 1.9);
+  border-radius: var(--radius-row);
 }
 
 /* ============================================================

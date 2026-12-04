@@ -11,7 +11,7 @@ export default function Tools() {
   return (
     <div className="admin-wrap">
       <div className="admin-inner">
-        <h1 style={{ fontSize: '1.5rem', marginTop: 0 }}>أدوات قانونية</h1>
+        <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>أدوات قانونية</h1>
         <div className="admin-tabs">
           <button className={`admin-tab ${tab === 'compare' ? 'active' : ''}`} onClick={() => setTab('compare')}>
             مقارنة نسختين
@@ -148,8 +148,8 @@ function Compare() {
 
   return (
     <div>
-      <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>الصق نصّ النسختين، أو ارفع ملفّ نصّ أو Markdown أو PDF، لإبراز الفروق وأثرها القانوني.</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+      <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>الصق نصّ النسختين، أو ارفع ملفّ نصّ أو Markdown أو PDF، لإبراز الفروق وأثرها القانوني.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
         <div>
           <div className="field"><label>النسخة (أ)</label>
             <textarea className="tool-textarea" value={ta} onChange={(e) => setTa(e.target.value)} placeholder="النسخة الأولى…" />
@@ -165,10 +165,10 @@ function Compare() {
           <button className="btn-sm" onClick={() => fb.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</button>
         </div>
       </div>
-      <button className="btn-primary" style={{ marginTop: 16, width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
+      <button className="btn-primary" style={{ marginTop: 'var(--space-4)', width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
         {busy ? 'جارٍ المقارنة…' : 'قارن النسختين'}
       </button>
-      {result && <div className="msg-content" style={{ marginTop: 16 }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
+      {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
     </div>
   );
 }
@@ -194,7 +194,7 @@ function Deadlines() {
 
   return (
     <div style={{ maxWidth: 620 }}>
-      <p style={{ color: 'var(--muted-foreground)', fontSize: '0.875rem' }}>احسب مواعيد الاعتراض/الاستئناف النظامية بناءً على تاريخ التبليغ.</p>
+      <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>احسب مواعيد الاعتراض/الاستئناف النظامية بناءً على تاريخ التبليغ.</p>
       <div className="field"><label>نوع الحكم/القرار</label>
         <input value={form.judgment_type} onChange={(e) => setForm({ ...form, judgment_type: e.target.value })} placeholder="مثال: حكم ابتدائي في دعوى عمّالية" />
       </div>
@@ -210,7 +210,7 @@ function Deadlines() {
       <button className="btn-primary" style={{ width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
         {busy ? 'جارٍ الحساب…' : 'احسب المواعيد'}
       </button>
-      {result && <div className="msg-content" style={{ marginTop: 16 }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
+      {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
     </div>
   );
 }
