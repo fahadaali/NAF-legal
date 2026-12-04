@@ -1,9 +1,10 @@
-// مظهر القارئ من حسابه في مركز الهوية (naf-id)
+// منصات الشريط ومظهر القارئ من مركز الهوية (naf-id)
 import { Hono } from 'hono';
 import { requireAuth } from '../lib/auth';
 import type { Env, Variables } from '../types';
 
-/* ═══ عقد المظهر — fahadaali/naf-ui#v2.10.0، registry/naf/ui/naf-appearance.md ═══
+/* ═══ عقدا الشريط والمظهر — fahadaali/naf-ui، registry/naf/ui/naf-rail.md
+   وregistry/naf/ui/naf-appearance.md ═══
 
    من خادمٍ لخادم: متصفّح المنصة يطلب خادمها هنا، وخادمها يطلب المركز.
    المنصات على أصولٍ مختلفة وسفاري يحجب الكوكيز بين المواقع، فطلبٌ مباشر من
@@ -45,6 +46,22 @@ async function hubFetch(env: Env, path: string, init: RequestInit = {}): Promise
     return null;
   }
 }
+
+/**
+ * منصات الشريط كما يعيدها المركز، بترتيبه — عقد الشريط في السجلّ
+ * (registry/naf/ui/naf-rail.md). والفشل لا يُعوَّض بقائمةٍ من عندنا ولا بنسخةٍ
+ * محفوظة: يُرسم الشريط بأوّله وآخره وحدهما.
+ */
+app.get('/rail', async (c) => {
+  const sub = c.get('user')?.memberId;
+  const res = sub ? await hubFetch(c.env, `/api/rail?sub=${encodeURIComponent(sub)}`) : null;
+  if (!res?.ok) {
+    if (res) console.error(`naf-hub: rail ${res.status}`);
+    return c.json({ platforms: [] });
+  }
+  const body = (await res.json().catch(() => null)) as { platforms?: unknown } | null;
+  return c.json({ platforms: Array.isArray(body?.platforms) ? body.platforms : [] });
+});
 
 /** سجلّ المظهر من الحساب — يمرّ عبر parseAppearance في المتصفّح. */
 app.get('/appearance', async (c) => {

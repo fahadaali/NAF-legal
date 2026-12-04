@@ -2,6 +2,7 @@
 import type { ReplyLength } from './replyLength';
 import type { LocalExtract } from './extractText';
 import { loginWithReturn, rememberLoginUrl, sessionLost } from './session';
+import type { RailPlatform } from '../naf/ui/app-shell';
 
 /** أدوار هذه المنصة، وألفاظها في naf-terms.md §١٠. لا رابع لها. */
 export type PlatformRole = 'admin' | 'editor' | 'viewer';
@@ -1103,7 +1104,9 @@ export const api = {
   // مساريهما — التفصيل في `src/routes/auth.ts`.
   // و`center` عنوانُ مركز الهوية — منه زرّ «كل المنصات» في الترويسة.
   // و`appearance` سجلّ المظهر من رمز المركز، أو null (عقد المظهر في السجل).
-  me: () => req<{ user: User; center?: string | null; appearance?: unknown }>('/auth/me'),
+  me: () => req<{ user: User; center?: string | null; platform?: string | null; appearance?: unknown }>('/auth/me'),
+  // منصات الشريط من المركز عبر خادم المنصة — نداءٌ في الخلفية: فشله شريطٌ بأوّله وآخره.
+  railPlatforms: () => req<{ platforms: RailPlatform[] }>('/hub/rail', {}, true),
   // المظهر من حساب القارئ في المركز، عبر خادم المنصة — `lib/appearance.ts`.
   // نداءان في الخلفية: فشلهما لا يُعرض، والمطبَّق يبقى.
   accountAppearance: () => req<{ appearance: unknown }>('/hub/appearance', {}, true),

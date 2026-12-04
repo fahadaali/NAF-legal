@@ -14,10 +14,13 @@ import {
   HeaderEnd,
   HeaderStart,
   MenuButton,
-  PlatformsLink,
+  PanelToggle,
+  Rail,
   ShellBackdrop,
   useShell,
+  type RailPlatform,
 } from './naf/ui/app-shell';
+import { NafLogo } from './naf/ui/naf-logo';
 import { useAccountAppearance } from './lib/appearance';
 import type { ThemeChoice } from './naf/ui/theme-toggle';
 import { subscribeChatActivity } from './lib/chatStream';
@@ -122,6 +125,8 @@ export default function App() {
   const { theme, setTheme, applyFromSession } = useAccountAppearance(user !== null);
   // عنوان مركز الهوية من الخادم (`AUTH_ISSUER`) — لا يُكتب في الواجهة.
   const [center, setCenter] = useState<string | null>(null);
+  // معرّف هذه المنصة في المركز — به يعلّم الشريط المنصة الحالية.
+  const [platform, setPlatform] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   /* ══ الموضع في العنوان لا في الحالة وحدها ══
    *
@@ -149,6 +154,7 @@ export default function App() {
       .then((r) => {
         setUser(r.user);
         setCenter(r.center ?? null);
+        setPlatform(r.platform ?? null);
         // قبل أن يُرسم الهيكل (يُرسم بعد انتهاء التحميل).
         if (r.user) applyFromSession(r.appearance);
         if (r.user) preloadScreens(r.user.role);
@@ -220,6 +226,7 @@ export default function App() {
       <AppBody
         user={user}
         center={center}
+        platform={platform}
         theme={theme}
         setTheme={setTheme}
         view={view}
@@ -240,8 +247,10 @@ export default function App() {
 
 interface BodyProps {
   user: User;
-  /** عنوان مركز الهوية — `null` يُخفي زرّ «كل المنصات». */
+  /** عنوان مركز الهوية — `null` يُخفي «كل المنصات» من الشريط. */
   center: string | null;
+  /** معرّف هذه المنصة في المركز. */
+  platform: string | null;
   theme: ThemeChoice;
   setTheme: (c: ThemeChoice) => void;
   view: View;
@@ -257,13 +266,36 @@ interface BodyProps {
   onLogout: () => void;
 }
 
+/**
+ * منصات الشريط كما يعيدها المركز عبر خادمنا (عقد الشريط في السجلّ). تُطلب
+ * مرّة عند بناء الهيكل لا مع كل شاشة. وعند الفشل قائمةٌ فارغة: يُرسم الشريط
+ * بأوّله وآخره وحدهما، ولا نخترع قائمةً ولا نحفظ نسخةً تعوّض.
+ */
+function useRailPlatforms(): RailPlatform[] {
+  const [platforms, setPlatforms] = useState<RailPlatform[]>([]);
+  useEffect(() => {
+    let alive = true;
+    api
+      .railPlatforms()
+      .then((r) => {
+        if (alive && Array.isArray(r?.platforms)) setPlatforms(r.platforms);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return platforms;
+}
+
 /** جسمُ الهيكل — داخل `AppShell` ليقرأ حالة الدرج منه. */
 function AppBody({
-  user, center, theme, setTheme, view, setView, activeConv, setActiveConv,
+  user, center, platform, theme, setTheme, view, setView, activeConv, setActiveConv,
   searchQuery, setSearchQuery, pendingInitial, setPendingInitial,
   refreshKey, refreshConversations, onLogout,
 }: BodyProps) {
   const { setOpen } = useShell();
+  const platforms = useRailPlatforms();
 
   // فتح شاشة مع إغلاق الدرج — على الشاشات الصغيرة يغطّي الدرجُ المحتوى
   const openView = (v: View) => {
@@ -274,6 +306,17 @@ function AppBody({
   return (
     <>
       <ShellBackdrop />
+
+      {/* شريط المنصات — الطبقة الأولى من الهيكل ثلاثي الطبقات (naf-ui 2.0).
+          أوّله «كل المنصات» إلى شبكة المركز، ثم المنصات التي يدخلها القارئ كما
+          يعيدها المركز، والحالية معلَّمة. والعلامة نسختها البيضاء: الشريط عميق
+          في الوضعين. */}
+      <Rail
+        homeHref={center ? `${center.replace(/\/+$/, '')}/` : null}
+        platforms={platforms}
+        currentId={platform ?? undefined}
+        mark={<NafLogo variant="mark" onSurface="deep" alt="ناف" className="h-full" />}
+      />
 
       {/* الشريط أوّلَ الهيكل: جهة البداية هي اليمين في RTL. كان آخره فوقع
           يساراً وحده بين المنصات الخمس. */}
@@ -313,12 +356,10 @@ function AppBody({
         <AppHeader>
           <HeaderStart>
             <MenuButton />
+            <PanelToggle />
           </HeaderStart>
           <HeaderEnd>
             <NotificationBell />
-            {/* إلى شبكة المنصات في المركز — قبل قائمة الحساب مباشرةً،
-                وفي اللسان نفسه. لا مركز، لا زرّ. */}
-            <PlatformsLink href={center ? `${center}/` : null} />
             <AccountMenu
               user={user}
               theme={theme}
