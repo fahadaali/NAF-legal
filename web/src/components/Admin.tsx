@@ -23,6 +23,11 @@ import { StatCard } from '../naf/ui/stat-card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
 import { SegmentedControl } from '../naf/ui/segmented-control';
+import { Checkbox } from '../naf/ui/checkbox';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
+import { Select } from '../naf/ui/select';
+import { Textarea } from '../naf/ui/textarea';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -667,19 +672,19 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
         </div>
       ) : (
         <div className="kb-paste">
-          <div className="field">
-            <label htmlFor="kb-paste-title">عنوان الوثيقة</label>
-            <input
+          <Field>
+            <Label htmlFor="kb-paste-title">عنوان الوثيقة</Label>
+            <Input
               id="kb-paste-title"
               placeholder="نظام العمل"
               value={pasteTitle}
               disabled={busy}
               onChange={(e) => setPasteTitle(e.target.value)}
             />
-          </div>
-          <textarea
+          </Field>
+          <Textarea
             aria-label="نصّ النظام أو اللائحة"
-            className="tool-textarea"
+            className="min-h-48 resize-y"
             placeholder="الصق نصّ النظام أو اللائحة"
             value={pasteText}
             disabled={busy}
@@ -1375,24 +1380,24 @@ function FormsTab() {
 
   return (
     <div>
-      <div className="field" style={{ maxWidth: 360 }}>
-        <label>نوع الاستشارة</label>
-        <select value={key} onChange={(e) => select(e.target.value)} style={{ width: '100%', padding: 'var(--space-2)', borderRadius: 'var(--radius-control)', border: '1px solid var(--border)', background: 'var(--card)', color: 'var(--foreground)' }}>
+      <Field className="mb-4 max-w-sm">
+        <Label htmlFor="cfg-type">نوع الاستشارة</Label>
+        <Select id="cfg-type" value={key} onChange={(e) => select(e.target.value)}>
           {configs.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-        </select>
-      </div>
+        </Select>
+      </Field>
 
       <div className="section-title">توجيه النوع</div>
-      <textarea className="cfg-prompt" value={draft.system_prompt ?? ''} onChange={(e) => setDraft({ ...draft, system_prompt: e.target.value })} />
+      <Textarea aria-label="توجيه النوع" className="min-h-48 resize-y" value={draft.system_prompt ?? ''} onChange={(e) => setDraft({ ...draft, system_prompt: e.target.value })} />
 
       <div className="section-title">طلب الملف</div>
       <div className="cfg-field-row">
-        <label><input type="checkbox" checked={draft.file.enabled} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, enabled: e.target.checked } })} /> تفعيل طلب ملف</label>
+        <label className="cfg-check"><Checkbox checked={draft.file.enabled} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, enabled: e.target.checked } })} /> تفعيل طلب ملف</label>
         {draft.file.enabled && (
           <>
-            <input placeholder="اسم المطالبة (مثال: صك الحكم)" value={draft.file.label} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, label: e.target.value } })} style={{ minWidth: 240 }} />
-            <label><input type="checkbox" checked={draft.file.required} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, required: e.target.checked } })} /> إلزامي</label>
-            <label><input type="checkbox" checked={draft.file.allow_text} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, allow_text: e.target.checked } })} /> السماح بلصق النص بدلاً من الملف</label>
+            <Input size="sm" className="w-auto min-w-60" aria-label="اسم المطالبة (مثال: صك الحكم)" placeholder="اسم المطالبة (مثال: صك الحكم)" value={draft.file.label} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, label: e.target.value } })} />
+            <label className="cfg-check"><Checkbox checked={draft.file.required} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, required: e.target.checked } })} /> إلزامي</label>
+            <label className="cfg-check"><Checkbox checked={draft.file.allow_text} onChange={(e) => setDraft({ ...draft, file: { ...draft.file, allow_text: e.target.checked } })} /> السماح بلصق النص بدلاً من الملف</label>
           </>
         )}
       </div>
@@ -1400,13 +1405,13 @@ function FormsTab() {
       <div className="section-title">الحقول المطلوب تعبئتها</div>
       {draft.fields.map((f, i) => (
         <div className="cfg-field-row" key={f.key}>
-          <input placeholder="اسم الحقل" value={f.label} onChange={(e) => setField(i, { label: e.target.value })} style={{ minWidth: 240 }} />
-          <select value={f.type} onChange={(e) => setField(i, { type: e.target.value as FieldType })}>
+          <Input size="sm" className="w-auto min-w-60" aria-label="اسم الحقل" placeholder="اسم الحقل" value={f.label} onChange={(e) => setField(i, { label: e.target.value })} />
+          <Select size="sm" wrapperClassName="w-auto" aria-label="النوع" value={f.type} onChange={(e) => setField(i, { type: e.target.value as FieldType })}>
             <option value="text">نص قصير</option>
             <option value="number">رقم</option>
             <option value="textarea">فقرة طويلة</option>
-          </select>
-          <label><input type="checkbox" checked={!!f.required} onChange={(e) => setField(i, { required: e.target.checked })} /> إلزامي</label>
+          </Select>
+          <label className="cfg-check"><Checkbox checked={!!f.required} onChange={(e) => setField(i, { required: e.target.checked })} /> إلزامي</label>
           <Button variant="outline" size="sm" onClick={() => move(i, -1)} title="أعلى"><Icon.moveUp size={ICON_SM} aria-hidden /></Button>
           <Button variant="outline" size="sm" onClick={() => move(i, 1)} title="أسفل"><Icon.moveDown size={ICON_SM} aria-hidden /></Button>
           <Button variant="outline" size="sm" onClick={() => removeField(i)}>حذف</Button>
@@ -1485,7 +1490,7 @@ function OutputStyleSection() {
       <p className="muted-line">
         <span><bdi>{token}</bdi> يُستبدل باسم الشركة من الإعدادات</span>
       </p>
-      <textarea className="cfg-prompt" value={text} onChange={(e) => setText(e.target.value)} />
+      <Textarea aria-label="يُلحق بتوجيه كل الأنواع" className="min-h-48 resize-y" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="admin-actions" style={{ marginTop: 'var(--space-6)' }}>
         <Button size="sm" onClick={save} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'حفظ'}</Button>
         <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>إعادة الافتراضي</Button>
@@ -1653,9 +1658,7 @@ function SettingsTab() {
   return (
     <div style={{ maxWidth: 560 }}>
       <div className="section-title">اسم الشركة</div>
-      <div className="field">
-        <input value={firmName} onChange={(e) => setFirmName(e.target.value)} placeholder="شركة ناف القانونية" />
-      </div>
+      <Input className="mb-4" aria-label="اسم الشركة" value={firmName} onChange={(e) => setFirmName(e.target.value)} placeholder="شركة ناف القانونية" />
       <Button size="sm" onClick={saveFirm}>حفظ</Button>
 
       <div className="section-title">رأسية الشركة لقوالب Word و PDF (صورة A4)</div>
@@ -1686,9 +1689,8 @@ function SettingsTab() {
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
         عند التفعيل، لا يمكن تصدير أي مسودّة (Word/PDF/نص) قبل اعتمادها من محامٍ عبر «تعديل واعتماد».
       </p>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginBottom: 'var(--space-2)' }}>
-        <input
-          type="checkbox"
+      <label className="cfg-check mb-2">
+        <Checkbox
           checked={settings.require_approval_before_export === 'true'}
           onChange={async (e) => {
             const val = e.target.checked ? 'true' : 'false';
@@ -1802,44 +1804,45 @@ function DocTemplateFields() {
         تسري على مستندات Word وصفحات الطباعة معًا. ونطاق الكتابة هو ما يُترك للرأسية أعلى الورقة وللذيل أسفلها.
       </p>
 
-      <div className="field">
-        <label>نوع الخط</label>
-        <input
+      <Field className="mb-4">
+        <Label htmlFor="tpl-font">نوع الخط</Label>
+        <Input
+          id="tpl-font"
           value={t.fontFamily}
           onChange={(e) => set({ fontFamily: e.target.value })}
           placeholder="IBM Plex Sans Arabic"
         />
-      </div>
+      </Field>
 
-      <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        <div className="field" style={{ flex: '1 1 140px' }}>
-          <label>حجم العناوين (نقطة)</label>
-          <input type="number" min={8} max={48} step={1} value={t.headingPt}
+      <div className="flex flex-wrap gap-3">
+        <Field className="mb-4 grow basis-36">
+          <Label htmlFor="tpl-headingPt">حجم العناوين (نقطة)</Label>
+          <Input id="tpl-headingPt" type="number" className="tabular-nums" min={8} max={48} step={1} value={t.headingPt}
             onChange={(e) => set({ headingPt: nnum(e.target.value, t.headingPt) })} />
-        </div>
-        <div className="field" style={{ flex: '1 1 140px' }}>
-          <label>حجم المتن (نقطة)</label>
-          <input type="number" min={8} max={24} step={1} value={t.bodyPt}
+        </Field>
+        <Field className="mb-4 grow basis-36">
+          <Label htmlFor="tpl-bodyPt">حجم المتن (نقطة)</Label>
+          <Input id="tpl-bodyPt" type="number" className="tabular-nums" min={8} max={24} step={1} value={t.bodyPt}
             onChange={(e) => set({ bodyPt: nnum(e.target.value, t.bodyPt) })} />
-        </div>
+        </Field>
       </div>
 
-      <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        <div className="field" style={{ flex: '1 1 120px' }}>
-          <label>هامش أعلى (ملّيمتر)</label>
-          <input type="number" min={0} max={120} step={1} value={t.marginTopMm}
+      <div className="flex flex-wrap gap-3">
+        <Field className="mb-4 grow basis-30">
+          <Label htmlFor="tpl-marginTopMm">هامش أعلى (ملّيمتر)</Label>
+          <Input id="tpl-marginTopMm" type="number" className="tabular-nums" min={0} max={120} step={1} value={t.marginTopMm}
             onChange={(e) => set({ marginTopMm: nnum(e.target.value, t.marginTopMm) })} />
-        </div>
-        <div className="field" style={{ flex: '1 1 120px' }}>
-          <label>هامش أسفل (ملّيمتر)</label>
-          <input type="number" min={0} max={120} step={1} value={t.marginBottomMm}
+        </Field>
+        <Field className="mb-4 grow basis-30">
+          <Label htmlFor="tpl-marginBottomMm">هامش أسفل (ملّيمتر)</Label>
+          <Input id="tpl-marginBottomMm" type="number" className="tabular-nums" min={0} max={120} step={1} value={t.marginBottomMm}
             onChange={(e) => set({ marginBottomMm: nnum(e.target.value, t.marginBottomMm) })} />
-        </div>
-        <div className="field" style={{ flex: '1 1 120px' }}>
-          <label>هامش الجانبين (ملّيمتر)</label>
-          <input type="number" min={0} max={80} step={1} value={t.marginSideMm}
+        </Field>
+        <Field className="mb-4 grow basis-30">
+          <Label htmlFor="tpl-marginSideMm">هامش الجانبين (ملّيمتر)</Label>
+          <Input id="tpl-marginSideMm" type="number" className="tabular-nums" min={0} max={80} step={1} value={t.marginSideMm}
             onChange={(e) => set({ marginSideMm: nnum(e.target.value, t.marginSideMm) })} />
-        </div>
+        </Field>
       </div>
 
       <Button size="sm" onClick={save} disabled={saving}>
@@ -2107,49 +2110,49 @@ function SourcesTab() {
           {r.lastError && <p className="legal-notice-meta"><bdi>{r.lastError}</bdi></p>}
           {probe[r.id] && <ProbeReport found={probe[r.id]} />}
 
-          <div className="field">
-            <label htmlFor={`ep-${r.id}`}>عنوان الخادم</label>
-            <input id={`ep-${r.id}`} value={r.endpoint ?? ''} placeholder="https://…/mcp"
+          <Field className="mb-4">
+            <Label htmlFor={`ep-${r.id}`}>عنوان الخادم</Label>
+            <Input id={`ep-${r.id}`} value={r.endpoint ?? ''} placeholder="https://…/mcp"
               onChange={(e) => patch(r.id, { endpoint: e.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor={`tool-${r.id}`}>أداة البحث</label>
-            <input id={`tool-${r.id}`} value={r.searchTool} onChange={(e) => patch(r.id, { searchTool: e.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor={`qf-${r.id}`}>حقل الاستعلام</label>
-            <input id={`qf-${r.id}`} value={r.queryField} onChange={(e) => patch(r.id, { queryField: e.target.value })} />
-          </div>
-          <div className="field">
-            <label htmlFor={`lf-${r.id}`}>حقل السقف</label>
-            <input id={`lf-${r.id}`} value={r.limitField ?? ''} placeholder="اتركه فارغاً إن لم تقبل الأداة سقفاً"
+          </Field>
+          <Field className="mb-4">
+            <Label htmlFor={`tool-${r.id}`}>أداة البحث</Label>
+            <Input id={`tool-${r.id}`} value={r.searchTool} onChange={(e) => patch(r.id, { searchTool: e.target.value })} />
+          </Field>
+          <Field className="mb-4">
+            <Label htmlFor={`qf-${r.id}`}>حقل الاستعلام</Label>
+            <Input id={`qf-${r.id}`} value={r.queryField} onChange={(e) => patch(r.id, { queryField: e.target.value })} />
+          </Field>
+          <Field className="mb-4">
+            <Label htmlFor={`lf-${r.id}`}>حقل السقف</Label>
+            <Input id={`lf-${r.id}`} value={r.limitField ?? ''} placeholder="اتركه فارغاً إن لم تقبل الأداة سقفاً"
               onChange={(e) => patch(r.id, { limitField: e.target.value || null })} />
-          </div>
+          </Field>
           {/* و«مفتاح الاعتماد» يُخفى في التفويض: لا قيمةَ في سرٍّ يُسمّى مفتاحُها —
               الرمزُ يُسَكّ ويُختم. وحقلٌ لا يفعل شيئاً أسوأ من حقلٍ غائب. */}
-          {r.authScheme !== 'oauth' && <div className="field">
-            <label htmlFor={`tk-${r.id}`}>مفتاح الاعتماد</label>
-            <input id={`tk-${r.id}`} value={r.tokenKey ?? ''} placeholder="اتركه فارغاً لخادمٍ عامّ لا يطلب اعتماداً"
+          {r.authScheme !== 'oauth' && <Field className="mb-4">
+            <Label htmlFor={`tk-${r.id}`}>مفتاح الاعتماد</Label>
+            <Input id={`tk-${r.id}`} value={r.tokenKey ?? ''} placeholder="اتركه فارغاً لخادمٍ عامّ لا يطلب اعتماداً"
               onChange={(e) => patch(r.id, { tokenKey: e.target.value || null })} />
-          </div>}
-          <div className="field">
-            <label htmlFor={`as-${r.id}`}>نوع المصادقة</label>
-            <select id={`as-${r.id}`} value={r.authScheme}
+          </Field>}
+          <Field className="mb-4">
+            <Label htmlFor={`as-${r.id}`}>نوع المصادقة</Label>
+            <Select id={`as-${r.id}`} value={r.authScheme}
               onChange={(e) => patch(r.id, { authScheme: e.target.value as AdminSource['authScheme'] })}>
               <option value="bearer">رمز حامل</option>
               <option value="basic">مصادقة أساسية</option>
               <option value="oauth">تفويض</option>
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor={`role-${r.id}`}>الدور</label>
-            <select id={`role-${r.id}`} value={r.role} onChange={(e) => patch(r.id, { role: e.target.value as 'fiqh' | 'legal' })}>
+            </Select>
+          </Field>
+          <Field className="mb-4">
+            <Label htmlFor={`role-${r.id}`}>الدور</Label>
+            <Select id={`role-${r.id}`} value={r.role} onChange={(e) => patch(r.id, { role: e.target.value as 'fiqh' | 'legal' })}>
               <option value="fiqh">التأصيل الفقهي</option>
               <option value="legal">سياق نظامي</option>
-            </select>
-          </div>
+            </Select>
+          </Field>
           <label className="search-semantic">
-            <input type="checkbox" checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} />
+            <Checkbox checked={r.enabled} onChange={(e) => patch(r.id, { enabled: e.target.checked })} />
             مفعّل
           </label>
           <div className="modal-foot">

@@ -28,6 +28,7 @@ import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Checkbox } from '../naf/ui/checkbox';
 
 /**
  * أسطر الدفعة الواحدة.
@@ -681,15 +682,15 @@ export function LegalImport() {
       />
 
       <label className="import-option">
-        <input type="checkbox" checked={buildEmbed} disabled={busy} onChange={(e) => setBuildEmbed(e.target.checked)} />
+        <Checkbox checked={buildEmbed} disabled={busy} onChange={(e) => setBuildEmbed(e.target.checked)} />
         بناء نصّ التضمين عند غيابه — من اسم النظام ورقم المادة ونصّها
       </label>
       <label className="import-option">
-        <input type="checkbox" checked={partial} disabled={busy} onChange={(e) => setPartial(e.target.checked)} />
+        <Checkbox checked={partial} disabled={busy} onChange={(e) => setPartial(e.target.checked)} />
         استيراد ما صحّ وتخطّي ما رُفض — ويُذكر المتخطّى بأسبابه
       </label>
       <label className="import-option">
-        <input type="checkbox" checked={correction} disabled={busy} onChange={(e) => setCorrection(e.target.checked)} />
+        <Checkbox checked={correction} disabled={busy} onChange={(e) => setCorrection(e.target.checked)} />
         تصحيح بيانات — الفرق عن الاستيراد السابق خطأُ سحبٍ لا تعديلٌ نظاميّ
       </label>
 

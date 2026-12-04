@@ -19,6 +19,9 @@ import { Spinner } from '../naf/ui/spinner';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { buttonVariants } from '../naf/ui/button';
 import { SegmentedControl } from '../naf/ui/segmented-control';
+import { Checkbox } from '../naf/ui/checkbox';
+import { Input } from '../naf/ui/input';
+import { Select } from '../naf/ui/select';
 
 const INTERNAL_SCOPES: [string, string][] = [
   ['all', 'الكل'],
@@ -121,8 +124,9 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
         <h1 className="page-title">بحث</h1>
 
         <div className="search-page-box">
-          <input
+          <Input
             autoFocus
+            aria-label="ابحث في محادثاتك ومخرجاتك وقاعدة المعرفة"
             placeholder="ابحث في محادثاتك ومخرجاتك وقاعدة المعرفة"
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -145,7 +149,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
             <div className="review-filters">
               <label className="import-option">
                 النظام
-                <select
+                <Select size="sm" wrapperClassName="w-auto"
                   value={legal.lawId ?? ''}
                   onChange={(e) => setLegal({ ...legal, lawId: e.target.value || null, book: null })}
                 >
@@ -155,31 +159,31 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
                       {lawOption(l)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label className="import-option">
                 النوع
-                <select value={legal.docType ?? ''} onChange={(e) => setLegal({ ...legal, docType: e.target.value || null })}>
+                <Select size="sm" wrapperClassName="w-auto" value={legal.docType ?? ''} onChange={(e) => setLegal({ ...legal, docType: e.target.value || null })}>
                   <option value="">كل الأنواع</option>
                   {docTypes.map((t) => (
                     <option key={t} value={t}>
                       {docTypeLabel(t)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               {/* الباب داخل نظامٍ بعينه: أبوابُ الأنظمة كلِّها معاً قائمةٌ لا تُقرأ. */}
               {legal.lawId && books.length ? (
                 <label className="import-option">
                   الباب
-                  <select value={legal.book ?? ''} onChange={(e) => setLegal({ ...legal, book: e.target.value || null })}>
+                  <Select size="sm" wrapperClassName="w-auto" value={legal.book ?? ''} onChange={(e) => setLegal({ ...legal, book: e.target.value || null })}>
                     <option value="">كل الأبواب</option>
                     {books.map((b) => (
                       <option key={b} value={b}>
                         {b}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               ) : null}
             </div>
@@ -199,7 +203,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
         {/* الدلاليُّ يُطلب ولا يُفرض: يمرّ بنموذج تضمين فيأخذ زمناً، ولا يفيد
             من يبحث عن رقم مادةٍ يعرفه. والاسم «دلالي» لا «ذكي» — §6. */}
         <label className="search-semantic">
-          <input type="checkbox" checked={semantic} onChange={(e) => setSemantic(e.target.checked)} />
+          <Checkbox checked={semantic} onChange={(e) => setSemantic(e.target.checked)} />
           بحث دلالي
         </label>
 

@@ -9,6 +9,9 @@ import { useConfirm } from './ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Field, Label } from '../naf/ui/field';
+import { Input } from '../naf/ui/input';
+import { Textarea } from '../naf/ui/textarea';
 
 // أدوات قانونية مستقلّة: مقارنة نسختين + حاسبة المواعيد
 export default function Tools() {
@@ -148,21 +151,23 @@ function Compare() {
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>الصق نصّ النسختين، أو ارفع ملفّ نصّ أو Markdown أو PDF، لإبراز الفروق وأثرها القانوني.</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
         <div>
-          <div className="field"><label>النسخة (أ)</label>
-            <textarea className="tool-textarea" value={ta} onChange={(e) => setTa(e.target.value)} placeholder="النسخة الأولى…" />
-          </div>
+          <Field className="mb-4">
+            <Label htmlFor="cmp-ta">النسخة (أ)</Label>
+            <Textarea id="cmp-ta" className="min-h-48 resize-y" value={ta} onChange={(e) => setTa(e.target.value)} placeholder="النسخة الأولى…" />
+          </Field>
           <input ref={fa} type="file" hidden accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0], setTa)} />
           <Button variant="outline" size="sm" onClick={() => fa.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</Button>
         </div>
         <div>
-          <div className="field"><label>النسخة (ب)</label>
-            <textarea className="tool-textarea" value={tb} onChange={(e) => setTb(e.target.value)} placeholder="النسخة الثانية…" />
-          </div>
+          <Field className="mb-4">
+            <Label htmlFor="cmp-tb">النسخة (ب)</Label>
+            <Textarea id="cmp-tb" className="min-h-48 resize-y" value={tb} onChange={(e) => setTb(e.target.value)} placeholder="النسخة الثانية…" />
+          </Field>
           <input ref={fb} type="file" hidden accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0], setTb)} />
           <Button variant="outline" size="sm" onClick={() => fb.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</Button>
         </div>
       </div>
-      <Button size="lg" style={{ marginTop: 'var(--space-4)', padding: '10px 24px' }} onClick={run} disabled={busy}>
+      <Button size="lg" className="mt-4" onClick={run} disabled={busy}>
         {busy ? 'جارٍ المقارنة' : 'مقارنة النسختين'}
       </Button>
       {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
@@ -192,19 +197,23 @@ function Deadlines() {
   return (
     <div style={{ maxWidth: 620 }}>
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>احسب مواعيد الاعتراض/الاستئناف النظامية بناءً على تاريخ التبليغ.</p>
-      <div className="field"><label>نوع الحكم/القرار</label>
-        <input value={form.judgment_type} onChange={(e) => setForm({ ...form, judgment_type: e.target.value })} placeholder="مثال: حكم ابتدائي في دعوى عمّالية" />
-      </div>
-      <div className="field"><label>الجهة/المحكمة</label>
-        <input value={form.court} onChange={(e) => setForm({ ...form, court: e.target.value })} placeholder="مثال: المحكمة العمّالية" />
-      </div>
-      <div className="field"><label>تاريخ التبليغ</label>
-        <input value={form.notification_date} onChange={(e) => setForm({ ...form, notification_date: e.target.value })} placeholder="مثال: 1447/01/15هـ أو 2025-07-10" />
-      </div>
-      <div className="field"><label>ملاحظات (اختياري)</label>
-        <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-      </div>
-      <Button size="lg" style={{ padding: '10px 24px' }} onClick={run} disabled={busy}>
+      <Field className="mb-4">
+        <Label htmlFor="dl-judgment_type">نوع الحكم/القرار</Label>
+        <Input id="dl-judgment_type" value={form.judgment_type} onChange={(e) => setForm({ ...form, judgment_type: e.target.value })} placeholder="مثال: حكم ابتدائي في دعوى عمّالية" />
+      </Field>
+      <Field className="mb-4">
+        <Label htmlFor="dl-court">الجهة/المحكمة</Label>
+        <Input id="dl-court" value={form.court} onChange={(e) => setForm({ ...form, court: e.target.value })} placeholder="مثال: المحكمة العمّالية" />
+      </Field>
+      <Field className="mb-4">
+        <Label htmlFor="dl-notification_date">تاريخ التبليغ</Label>
+        <Input id="dl-notification_date" value={form.notification_date} onChange={(e) => setForm({ ...form, notification_date: e.target.value })} placeholder="مثال: 1447/01/15هـ أو 2025-07-10" />
+      </Field>
+      <Field className="mb-4">
+        <Label htmlFor="dl-notes">ملاحظات (اختياري)</Label>
+        <Input id="dl-notes" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+      </Field>
+      <Button size="lg" onClick={run} disabled={busy}>
         {busy ? 'جارٍ الحساب' : 'حساب المواعيد'}
       </Button>
       {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}

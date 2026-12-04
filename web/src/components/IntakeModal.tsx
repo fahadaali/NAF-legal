@@ -153,6 +153,7 @@ export default function IntakeModal({
                 <SegmentedControl
                   aria-label={config.file.label}
                   size="sm"
+                  className="self-start"
                   options={[
                     { value: 'file', label: 'رفع ملف' },
                     { value: 'text', label: 'لصق النص' },

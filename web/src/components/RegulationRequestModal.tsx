@@ -93,6 +93,7 @@ export default function RegulationRequestModal({
             <SegmentedControl
               aria-label="هل يوجد له لائحة تنفيذية"
               size="sm"
+              className="self-start"
               options={[
                 { value: 'yes', label: 'نعم' },
                 { value: 'no', label: 'لا' },

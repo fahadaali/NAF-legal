@@ -15,6 +15,7 @@ import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
+import { Select } from '../naf/ui/select';
 
 /**
  * حالُ المبدأ — لفظاً وأيقونةً ولوناً، والأيقونتان بمعناهما المسجَّل للمادة
@@ -245,7 +246,7 @@ function CollectionDetail({ c, onBack }: { c: PrincipleCollection; onBack: () =>
       <div className="review-filters">
         <label className="import-option">
           الباب
-          <select value={book} onChange={(e) => setBook(e.target.value)}>
+          <Select size="sm" wrapperClassName="w-auto" value={book} onChange={(e) => setBook(e.target.value)}>
             <option value="">كل الأبواب</option>
             {books
               .filter((b) => b.book)
@@ -254,18 +255,18 @@ function CollectionDetail({ c, onBack }: { c: PrincipleCollection; onBack: () =>
                   {b.book}
                 </option>
               ))}
-          </select>
+          </Select>
         </label>
         <label className="import-option">
           الحال
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <Select size="sm" wrapperClassName="w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">كل الحالات</option>
             {PRINCIPLE_STATUS_FILTERS.map(([v, label]) => (
               <option key={v} value={v}>
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       </div>
 

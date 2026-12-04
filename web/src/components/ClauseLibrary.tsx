@@ -5,6 +5,8 @@ import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
+import { Input } from '../naf/ui/input';
+import { Textarea } from '../naf/ui/textarea';
 
 interface Clause {
   id: string;
@@ -60,18 +62,16 @@ export default function ClauseLibrary({
 
   const body = (
     <>
-      <div className="search-box" style={{ margin: '0 0 12px' }}>
-        <input placeholder="بحث في البنود…" value={q} onChange={(e) => setQ(e.target.value)} />
-      </div>
+      <Input className="mb-3" aria-label="بحث في البنود…" placeholder="بحث في البنود…" value={q} onChange={(e) => setQ(e.target.value)} />
 
       {mode === 'admin' && (
         <>
           <div className="section-title">{editing ? `تعديل: ${editing.title}` : 'إضافة بند'}</div>
           <div className="user-add-row">
-            <input placeholder="عنوان البند" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ minWidth: 240 }} />
-            <input placeholder="التصنيف (تحكيم، سرّية…)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
+            <Input size="sm" className="w-auto min-w-60" aria-label="عنوان البند" placeholder="عنوان البند" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <Input size="sm" className="w-auto" aria-label="التصنيف (تحكيم، سرّية…)" placeholder="التصنيف (تحكيم، سرّية…)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
           </div>
-          <textarea className="cfg-prompt" style={{ minHeight: 120, marginTop: 'var(--space-2)' }} placeholder="نصّ البند…" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          <Textarea className="mt-2 min-h-32 resize-y" aria-label="نصّ البند…" placeholder="نصّ البند…" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
           <div className="admin-actions" style={{ marginTop: 'var(--space-2)' }}>
             <Button size="sm" type="button" onClick={save} disabled={busy}>
               {busy ? '…' : editing ? 'حفظ التعديل' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
