@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.10.0 — العنصر «naf-app-shell».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.15.2 — العنصر «naf-app-shell».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
    أنماطه في ../naf-app-shell.css، وهي مستوردة من main.tsx. */
@@ -132,10 +132,14 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
 
     // Esc يغلق الدرج. الحجاب يُغلقه بالنقر، ولوحة المفاتيح تحتاج مخرجاً
     // مثله — ودرجٌ لا يُغلق إلا بالفأرة يحبس من لا يستعملها.
+    // وEsc واحدٌ يغلق طبقةً واحدة: قائمةٌ مفتوحة داخل الدرج (قائمة «المزيد»
+    // في صفّ سجلّ) تأخذه أوّلاً وتمنع افتراضيّه، فلا يُغلق الدرج معها.
     React.useEffect(() => {
       if (!open) return
       const onKey = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setOpen(false)
+        if (e.key !== "Escape" || e.defaultPrevented) return
+        if ((e.target as Element | null)?.closest?.('[role="menu"]')) return
+        setOpen(false)
       }
       document.addEventListener("keydown", onKey)
       return () => document.removeEventListener("keydown", onKey)
