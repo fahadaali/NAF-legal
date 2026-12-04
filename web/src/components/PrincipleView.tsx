@@ -14,6 +14,7 @@ import { useScrollReset } from '../lib/scrollBox';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 /**
  * حالُ المبدأ — لفظاً وأيقونةً ولوناً، والأيقونتان بمعناهما المسجَّل للمادة
@@ -190,7 +191,7 @@ export function PrincipleCollections({ refreshKey }: { refreshKey?: unknown }) {
               <TableCell>{cell(c.by_status['أساسه معدَّل'])}</TableCell>
               <TableCell>{cell(c.by_status['أساسه ملغى'])}</TableCell>
               <TableCell>
-                <button className="btn-sm primary" onClick={() => setOpen(c)}>عرض</button>
+                <Button size="sm" onClick={() => setOpen(c)}>عرض</Button>
               </TableCell>
             </TableRow>
           ))}
@@ -233,7 +234,7 @@ function CollectionDetail({ c, onBack }: { c: PrincipleCollection; onBack: () =>
 
   return (
     <div>
-      <button className="btn-sm" onClick={onBack}>رجوع</button>
+      <Button variant="outline" size="sm" onClick={onBack}>رجوع</Button>
       <div className="law-head">
         <h3><bdi>{c.collection_title}</bdi></h3>
         <p>
@@ -290,15 +291,15 @@ function CollectionDetail({ c, onBack }: { c: PrincipleCollection; onBack: () =>
 
       {total > PAGE && (
         <div className="law-pager">
-          <button className="btn-sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
+          <Button variant="outline" size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
             السابق
-          </button>
+          </Button>
           <span>
             <bdi>{formatNumber(Math.min(offset + PAGE, total))}</bdi> / <bdi>{formatNumber(total)}</bdi>
           </span>
-          <button className="btn-sm" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
+          <Button variant="outline" size="sm" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
             التالي
-          </button>
+          </Button>
         </div>
       )}
     </div>

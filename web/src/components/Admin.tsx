@@ -21,6 +21,8 @@ import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { StatCard } from '../naf/ui/stat-card';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
+import { SegmentedControl } from '../naf/ui/segmented-control';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -371,13 +373,13 @@ function KbStatusStrip({
           <span>
             الفهرس المتجهي مهيّأ — ينتظر التضمين <bdi>{formatNumber(waiting)}</bdi>
           </span>
-          <button className="btn-sm" disabled={draining} onClick={drain}>
+          <Button variant="outline" size="sm" disabled={draining} onClick={drain}>
             {draining ? (
               <><Spinner /> جارٍ التضمين</>
             ) : (
               'تضمين الآن'
             )}
-          </button>
+          </Button>
         </p>
       ) : null}
 
@@ -495,17 +497,17 @@ function KbContent({
                     <TableCell>{embedPill(d.ingest_status, docs.vectorize)}</TableCell>
                     <TableCell><bdi>{formatNumber(d.chunk_count ?? 0)}</bdi></TableCell>
                     <TableCell className="kb-doc-actions">
-                      <button className="btn-sm primary" onClick={() => viewDoc(d)}>عرض</button>{' '}
+                      <Button size="sm" onClick={() => viewDoc(d)}>عرض</Button>{' '}
                       <VersionUpload docId={d.id} version={d.version} onDone={onChange} />{' '}
-                      <button className="btn-sm" onClick={() => setVersionsFor(versionsFor === d.id ? null : d.id)}>
+                      <Button variant="outline" size="sm" onClick={() => setVersionsFor(versionsFor === d.id ? null : d.id)}>
                         السجل{d.version > 1 ? <> (<bdi>{formatNumber(d.version)}</bdi>)</> : null}
-                      </button>{' '}
-                      <button className="btn-sm" onClick={() => api.reingestKbDocument(d.id).then(onChange)}>
+                      </Button>{' '}
+                      <Button variant="outline" size="sm" onClick={() => api.reingestKbDocument(d.id).then(onChange)}>
                         إعادة تضمين
-                      </button>{' '}
-                      <button className="btn-sm" onClick={() => del(d.id)}>
+                      </Button>{' '}
+                      <Button variant="outline" size="sm" onClick={() => del(d.id)}>
                         حذف
-                      </button>
+                      </Button>
                     </TableCell>
                   </TableRow>
                   {versionsFor === d.id && (
@@ -683,9 +685,9 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
             disabled={busy}
             onChange={(e) => setPasteText(e.target.value)}
           />
-          <button className="btn-sm primary" onClick={uploadText} disabled={busy}>
+          <Button size="sm" className="justify-self-start" onClick={uploadText} disabled={busy}>
             {busy ? <><Spinner /> جارٍ الحفظ</> : 'حفظ'}
-          </button>
+          </Button>
         </div>
       )}
     </div>
@@ -757,13 +759,14 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
         بعد الاعتماد ارفع النظام من تبويب «قاعدة المعرفة».
       </p>
 
-      <div className="intake-toggle" style={{ marginBottom: 'var(--space-4)' }}>
-        {REQUEST_FILTERS.map(([key, label]) => (
-          <button key={key} className={`seg ${filter === key ? 'on' : ''}`} onClick={() => setFilter(key)}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        aria-label="طلبات الأنظمة"
+        size="sm"
+        className="mb-4"
+        options={REQUEST_FILTERS.map(([value, label]) => ({ value, label }))}
+        value={filter}
+        onValueChange={setFilter}
+      />
 
       {requests.length === 0 ? (
         <div className="empty-state">لا طلبات في هذه الحالة. جرّب حالة أخرى.</div>
@@ -821,12 +824,12 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
                 <TableCell style={{ whiteSpace: 'nowrap' }}>
                   {r.status === 'pending' && (
                     <>
-                      <button className="btn-sm primary" disabled={busy === r.id} onClick={() => decide(r, 'approved')}>
+                      <Button size="sm" disabled={busy === r.id} onClick={() => decide(r, 'approved')}>
                         اعتماد
-                      </button>{' '}
-                      <button className="btn-sm" disabled={busy === r.id} onClick={() => decide(r, 'rejected')}>
+                      </Button>{' '}
+                      <Button variant="outline" size="sm" disabled={busy === r.id} onClick={() => decide(r, 'rejected')}>
                         رفض
-                      </button>
+                      </Button>
                     </>
                   )}
                 </TableCell>
@@ -868,9 +871,9 @@ function TrackingTab() {
 
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> {TRACKING_SOURCES_NOTE} يفحص النظام دوريًا (يوميًا) كل نظام في قاعدة المعرفة مقابل هذه المصادر لرصد التعديلات، ويضع علامة «يحتاج مراجعة».</p>
       <div className="admin-actions">
-        <button className="btn-sm primary" onClick={scan} disabled={scanning}>
+        <Button size="sm" onClick={scan} disabled={scanning}>
           {scanning ? <><Spinner /> جارٍ الفحص</> : <><Icon.refresh size={ICON_SM} aria-hidden /> تشغيل فحص التتبّع الآن</>}
-        </button>
+        </Button>
       </div>
 
       <div className="section-title">أنظمة تحتاج تحديثاً</div>
@@ -894,9 +897,9 @@ function TrackingTab() {
                   <TableCell>{t.change_summary}</TableCell>
                   <TableCell>{t.last_checked ? <bdi>{formatDate(t.last_checked)}</bdi> : '—'}</TableCell>
                   <TableCell>
-                    <button className="btn-sm" onClick={() => api.resolveTracking(t.id).then(load)}>
+                    <Button variant="outline" size="sm" onClick={() => api.resolveTracking(t.id).then(load)}>
                       اعتمدت المراجعة
-                    </button>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -1013,9 +1016,9 @@ function UpdateChecksSection() {
           hidden
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
-        <button className="btn-sm primary" onClick={() => fileInput.current?.click()} disabled={busy}>
+        <Button size="sm" onClick={() => fileInput.current?.click()} disabled={busy}>
           {busy ? <><Spinner /> جارٍ الرفع</> : <><Icon.upload size={ICON_SM} aria-hidden /> رفع تقرير الفحص</>}
-        </button>
+        </Button>
         {last ? (
           <span className="muted-line">
             آخر تقرير: <bdi>{last.run}</bdi> · {last.mode === 'full' ? 'فحص كامل' : 'فحص سريع'}
@@ -1066,9 +1069,9 @@ function UpdateChecksSection() {
                     <TableCell><bdi>{f.first_run}</bdi></TableCell>
                     <TableCell>{f.notices ? <bdi>{formatNumber(f.notices)}</bdi> : '—'}</TableCell>
                     <TableCell>
-                      <button className="btn-sm" onClick={() => dismiss(f)}>
+                      <Button variant="outline" size="sm" onClick={() => dismiss(f)}>
                         استبعاد
-                      </button>
+                      </Button>
                     </TableCell>
                   </TableRow>
                 );
@@ -1081,9 +1084,9 @@ function UpdateChecksSection() {
       {data && data.closed.length ? (
         <>
           <div className="admin-actions">
-            <button className="btn-sm" onClick={() => setShowClosed((v) => !v)} aria-expanded={showClosed}>
+            <Button variant="outline" size="sm" onClick={() => setShowClosed((v) => !v)} aria-expanded={showClosed}>
               {showClosed ? 'إخفاء ما أُغلق' : `ما أُغلق مؤخراً (${isolate(data.closed.length)})`}
-            </button>
+            </Button>
           </div>
           {showClosed ? (
             <div className="table-scroll">
@@ -1110,9 +1113,9 @@ function UpdateChecksSection() {
                       </TableCell>
                       <TableCell>
                         {f.state === 'dismissed' ? (
-                          <button className="btn-sm" onClick={() => reopen(f)}>
+                          <Button variant="outline" size="sm" onClick={() => reopen(f)}>
                             إلغاء الاستبعاد
-                          </button>
+                          </Button>
                         ) : null}
                       </TableCell>
                     </TableRow>
@@ -1176,7 +1179,7 @@ function UsersTab() {
                 <TableCell dir="ltr" style={{ textAlign: 'end' }}>{u.email}</TableCell>
                 <TableCell><bdi>{formatDate(u.created_at)}</bdi></TableCell>
                 <TableCell style={{ whiteSpace: 'nowrap' }}>
-                  <button className="btn-sm" onClick={() => del(u.id)}>حذف</button>
+                  <Button variant="outline" size="sm" onClick={() => del(u.id)}>حذف</Button>
                 </TableCell>
               </TableRow>
             ))}
@@ -1210,9 +1213,9 @@ function VersionUpload({ docId, version, onDone }: { docId: string; version: num
   return (
     <>
       <input ref={ref} type="file" hidden accept=".pdf,.docx,.txt,.md" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
-      <button className="btn-sm" onClick={() => ref.current?.click()} disabled={busy} title="رفع نسخة أحدث وأرشفة الحالية">
+      <Button variant="outline" size="sm" onClick={() => ref.current?.click()} disabled={busy} title="رفع نسخة أحدث وأرشفة الحالية">
         {busy ? '…' : <><Icon.upload size={ICON_SM} aria-hidden /> نسخة جديدة</>}
-      </button>
+      </Button>
     </>
   );
 }
@@ -1243,7 +1246,7 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
             {v.effective_to ? ` · حتى ${v.effective_to}` : ' · (سارية)'}
             {v.note ? ` — ${v.note}` : ''}
             {'  '}
-            <button className="btn-sm" style={{ padding: '3px 10px' }} onClick={() => view(v)}>عرض</button>
+            <Button variant="outline" size="sm" style={{ padding: '3px 10px' }} onClick={() => view(v)}>عرض</Button>
           </li>
         ))}
       </ul>
@@ -1265,9 +1268,9 @@ function NewsTab() {
     <div>
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> يُرصد الجديد والمحدَّث من: جريدة أم القرى (خلاصة RSS رسمية) · هيئة الخبراء بمجلس الوزراء · المركز الوطني للوثائق والمحفوظات.</p>
       <div className="admin-actions">
-        <button className="btn-sm primary" onClick={scan} disabled={scanning}>
+        <Button size="sm" onClick={scan} disabled={scanning}>
           {scanning ? <><Spinner /> جارٍ الرصد</> : <><Icon.refresh size={ICON_SM} aria-hidden /> رصد الأنظمة الجديدة والمحدَّثة</>}
-        </button>
+        </Button>
       </div>
       {news.length === 0 ? (
         <div className="empty-state">لا عناصر خلاصة بعد. شغّل الرصد لجلب أحدث الأنظمة والتعديلات.</div>
@@ -1281,7 +1284,7 @@ function NewsTab() {
                   <TableCell style={{ fontWeight: 600 }}>{n.url ? <a href={n.url} target="_blank" rel="noopener">{n.title}</a> : n.title}</TableCell>
                   <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{n.summary}</TableCell>
                   <TableCell>{n.kind === 'new_regulation' ? 'نظام جديد' : n.kind === 'amendment' ? 'تعديل' : 'أخرى'}</TableCell>
-                  <TableCell><button className="btn-sm" onClick={() => api.ingestNews(n.id).then(() => alert('تمت الإضافة إلى قاعدة المعرفة كمقترَح.'))}>استيعاب</button></TableCell>
+                  <TableCell><Button variant="outline" size="sm" onClick={() => api.ingestNews(n.id).then(() => alert('تمت الإضافة إلى قاعدة المعرفة كمقترَح.'))}>استيعاب</Button></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -1404,18 +1407,18 @@ function FormsTab() {
             <option value="textarea">فقرة طويلة</option>
           </select>
           <label><input type="checkbox" checked={!!f.required} onChange={(e) => setField(i, { required: e.target.checked })} /> إلزامي</label>
-          <button className="btn-sm" onClick={() => move(i, -1)} title="أعلى"><Icon.moveUp size={ICON_SM} aria-hidden /></button>
-          <button className="btn-sm" onClick={() => move(i, 1)} title="أسفل"><Icon.moveDown size={ICON_SM} aria-hidden /></button>
-          <button className="btn-sm" onClick={() => removeField(i)}>حذف</button>
+          <Button variant="outline" size="sm" onClick={() => move(i, -1)} title="أعلى"><Icon.moveUp size={ICON_SM} aria-hidden /></Button>
+          <Button variant="outline" size="sm" onClick={() => move(i, 1)} title="أسفل"><Icon.moveDown size={ICON_SM} aria-hidden /></Button>
+          <Button variant="outline" size="sm" onClick={() => removeField(i)}>حذف</Button>
         </div>
       ))}
-      <button type="button" className="btn-sm" onClick={addField}>
+      <Button variant="outline" size="sm" type="button" onClick={addField}>
         <Icon.add size={ICON_SM} aria-hidden /> إضافة حقل
-      </button>
+      </Button>
 
       <div className="admin-actions" style={{ marginTop: 'var(--space-6)' }}>
-        <button className="btn-sm primary" onClick={save} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'حفظ'}</button>
-        <button className="btn-sm" onClick={() => setConfirmReset(true)}>إعادة الافتراضي</button>
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'حفظ'}</Button>
+        <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>إعادة الافتراضي</Button>
         <span className="muted-line" role="status">{status}</span>
       </div>
       <ResetDefaultDialog
@@ -1484,8 +1487,8 @@ function OutputStyleSection() {
       </p>
       <textarea className="cfg-prompt" value={text} onChange={(e) => setText(e.target.value)} />
       <div className="admin-actions" style={{ marginTop: 'var(--space-6)' }}>
-        <button className="btn-sm primary" onClick={save} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'حفظ'}</button>
-        <button className="btn-sm" onClick={() => setConfirmReset(true)}>إعادة الافتراضي</button>
+        <Button size="sm" onClick={save} disabled={saving}>{saving ? 'جارٍ الحفظ…' : 'حفظ'}</Button>
+        <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>إعادة الافتراضي</Button>
         <span className="muted-line" role="status">{status}</span>
       </div>
       <ResetDefaultDialog
@@ -1525,8 +1528,8 @@ function ResetDefaultDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <button className="btn-sm" onClick={onCancel}>إلغاء</button>
-          <button className="btn-sm primary" onClick={onConfirm}>إعادة الافتراضي</button>
+          <Button variant="outline" size="sm" onClick={onCancel}>إلغاء</Button>
+          <Button size="sm" onClick={onConfirm}>إعادة الافتراضي</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1653,7 +1656,7 @@ function SettingsTab() {
       <div className="field">
         <input value={firmName} onChange={(e) => setFirmName(e.target.value)} placeholder="شركة ناف القانونية" />
       </div>
-      <button className="btn-sm primary" onClick={saveFirm}>حفظ</button>
+      <Button size="sm" onClick={saveFirm}>حفظ</Button>
 
       <div className="section-title">رأسية الشركة لقوالب Word و PDF (صورة A4)</div>
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
@@ -1665,9 +1668,9 @@ function SettingsTab() {
           : ' لا توجد رأسية بعد.'}
       </p>
       <input ref={lhInput} type="file" hidden accept="image/svg+xml,image/png,image/jpeg" onChange={(e) => { uploadLetterhead(e.target.files?.[0]); e.target.value = ''; }} />
-      <button className="btn-sm primary" onClick={() => lhInput.current?.click()} disabled={uploading}>
+      <Button size="sm" onClick={() => lhInput.current?.click()} disabled={uploading}>
         {uploading ? <><Spinner /> جارٍ الرفع</> : <><Icon.upload size={ICON_SM} aria-hidden /> رفع صورة الرأسية</>}
-      </button>
+      </Button>
 
       <DocTemplateFields />
 
@@ -1675,9 +1678,9 @@ function SettingsTab() {
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
         يفتح صفحة طباعة بنصّ نموذجي بالقالب الحالي ورأسيته — تُراجَع فيها الهوامش قبل تصدير مسودّة حقيقية.
       </p>
-      <button className="btn-sm" onClick={previewTemplate}>
+      <Button variant="outline" size="sm" onClick={previewTemplate}>
         <Icon.download size={ICON_SM} aria-hidden /> معاينة
-      </button>
+      </Button>
 
       <div className="section-title">بوّابة الاعتماد قبل التصدير</div>
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
@@ -1839,9 +1842,9 @@ function DocTemplateFields() {
         </div>
       </div>
 
-      <button className="btn-sm primary" onClick={save} disabled={saving}>
+      <Button size="sm" onClick={save} disabled={saving}>
         {saving ? <><Spinner /> جارٍ الحفظ</> : 'حفظ'}
-      </button>
+      </Button>
     </>
   );
 }
@@ -1863,9 +1866,9 @@ function AiCheck() {
   };
   return (
     <div>
-      <button className="btn-sm primary" onClick={run} disabled={busy}>
+      <Button size="sm" onClick={run} disabled={busy}>
         {busy ? <><Spinner /> جارٍ الفحص</> : 'فحص Workers AI'}
-      </button>
+      </Button>
       {result && <p style={{ marginTop: 'var(--space-2)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>{result}</p>}
     </div>
   );
@@ -1896,9 +1899,9 @@ function ClaudeCheck() {
   };
   return (
     <div>
-      <button className="btn-sm primary" onClick={run} disabled={busy}>
+      <Button size="sm" onClick={run} disabled={busy}>
         {busy ? <><Spinner /> جارٍ الفحص</> : 'فحص Claude'}
-      </button>
+      </Button>
       {checks?.map((r) => (
         <p key={r.model} className="source-note">
           {r.ok ? (
@@ -2150,14 +2153,14 @@ function SourcesTab() {
             مفعّل
           </label>
           <div className="modal-foot">
-            <button className="btn-sm" onClick={() => test(r)} disabled={busy === r.id}>فحص</button>
+            <Button variant="outline" size="sm" onClick={() => test(r)} disabled={busy === r.id}>فحص</Button>
             {r.authScheme === 'oauth' && (
               <>
-                <button className="btn-sm" onClick={() => authorize(r)} disabled={busy === r.id}>بدء التفويض</button>
-                <button className="btn-sm" onClick={() => revoke(r)} disabled={busy === r.id}>سحب التفويض</button>
+                <Button variant="outline" size="sm" onClick={() => authorize(r)} disabled={busy === r.id}>بدء التفويض</Button>
+                <Button variant="outline" size="sm" onClick={() => revoke(r)} disabled={busy === r.id}>سحب التفويض</Button>
               </>
             )}
-            <button className="btn-sm primary" onClick={() => save(r)} disabled={busy === r.id}>حفظ</button>
+            <Button size="sm" onClick={() => save(r)} disabled={busy === r.id}>حفظ</Button>
           </div>
         </div>
       ))}

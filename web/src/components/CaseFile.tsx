@@ -9,6 +9,7 @@ import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { StatCard } from '../naf/ui/stat-card';
 import { Table, TableBody, TableRow, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
 export default function CaseFile({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
@@ -55,7 +56,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
               </select>
               {active && (
                 <a href={api.caseExportUrl(active)} download>
-                  <button className="btn-sm primary"><Icon.export size={ICON_SM} aria-hidden /> تصدير حزمة القضية (ZIP)</button>
+                  <Button size="sm"><Icon.export size={ICON_SM} aria-hidden /> تصدير حزمة القضية (ZIP)</Button>
                 </a>
               )}
             </div>
@@ -104,7 +105,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                             <TableCell style={{ fontWeight: 600 }}>{cv.title}</TableCell>
                             <TableCell>{labelFor(cv.consultation_type)}</TableCell>
                             <TableCell><bdi>{formatDate(cv.updated_at)}</bdi></TableCell>
-                            <TableCell><button className="btn-sm" onClick={() => onOpenConversation(cv.id)}>فتح</button></TableCell>
+                            <TableCell><Button variant="outline" size="sm" onClick={() => onOpenConversation(cv.id)}>فتح</Button></TableCell>
                           </TableRow>
                         ))}
                       </TableBody>
@@ -124,7 +125,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                             <TableCell>{labelFor(d.consultation_type)}</TableCell>
                             <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{d.excerpt}…</TableCell>
                             <TableCell>{d.approved_at ? <Badge variant="success"><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge> : <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>}</TableCell>
-                            <TableCell><a href={api.exportUrl(d.id, 'docx')} download><button className="btn-sm">Word</button></a></TableCell>
+                            <TableCell><a href={api.exportUrl(d.id, 'docx')} download><Button variant="outline" size="sm">Word</Button></a></TableCell>
                           </TableRow>
                         ))}
                       </TableBody>

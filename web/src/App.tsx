@@ -26,6 +26,8 @@ import type { ThemeChoice } from './naf/ui/theme-toggle';
 import { subscribeChatActivity } from './lib/chatStream';
 import { Icon, ICON_LG } from './lib/icons';
 import { Spinner } from './naf/ui/spinner';
+import { buttonVariants } from './naf/ui/button';
+import { cn } from './naf/lib/utils';
 
 /* ══ الشاشات خارج حزمة البدء ══
  *
@@ -200,7 +202,7 @@ export default function App() {
           <p className="denied-reason" role="status">
             حدث خطأ في النظام. أعد المحاولة بعد قليل
           </p>
-          <a className="btn-primary denied-action" href="/">
+          <a className={cn(buttonVariants({ variant: 'default', size: 'lg' }), 'w-full denied-action')} href="/">
             إعادة المحاولة
           </a>
         </div>

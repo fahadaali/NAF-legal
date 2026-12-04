@@ -6,6 +6,8 @@ import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { useReplyLength, REPLY_LENGTHS } from '../lib/replyLength';
 import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Button } from '../naf/ui/button';
+import { SegmentedControl } from '../naf/ui/segmented-control';
 
 // نافذة إدخال البيانات الأولية ورفع الملف قبل الدخول إلى المحادثة
 export default function IntakeModal({
@@ -137,10 +139,17 @@ export default function IntakeModal({
               </label>
 
               {config.file.allow_text && (
-                <div className="intake-toggle">
-                  <button className={`seg ${!useText ? 'on' : ''}`} onClick={() => setUseText(false)}>رفع ملف</button>
-                  <button className={`seg ${useText ? 'on' : ''}`} onClick={() => setUseText(true)}>لصق النص</button>
-                </div>
+                <SegmentedControl
+                  aria-label={config.file.label}
+                  size="sm"
+                  className="mb-2"
+                  options={[
+                    { value: 'file', label: 'رفع ملف' },
+                    { value: 'text', label: 'لصق النص' },
+                  ]}
+                  value={useText ? 'text' : 'file'}
+                  onValueChange={(v) => setUseText(v === 'text')}
+                />
               )}
 
               {!useText ? (
@@ -203,10 +212,10 @@ export default function IntakeModal({
         </div>
 
         <div className="modal-foot">
-          <button className="btn-sm" onClick={onClose}>إلغاء</button>
-          <button className="btn-primary" style={{ width: 'auto', padding: '11px 26px' }} onClick={submit} disabled={busy}>
+          <Button variant="outline" size="sm" onClick={onClose}>إلغاء</Button>
+          <Button size="lg" style={{ padding: '11px 26px' }} onClick={submit} disabled={busy}>
             {busy ? 'جارٍ بدء الاستشارة' : <>بدء الاستشارة <Icon.next size={ICON_SM} aria-hidden /></>}
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

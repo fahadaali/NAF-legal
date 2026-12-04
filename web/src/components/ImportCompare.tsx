@@ -13,6 +13,7 @@ import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 /** ألفاظ الحالة كما تظهر في بقيّة اللوحة — لا لفظان لمعنى واحد. */
 const STATUS_LABELS: Record<string, string> = { active: 'ساري', amended: 'معدَّل', repealed: 'ملغى' };
@@ -83,7 +84,7 @@ export function ImportCompare({
           ) : null}
 
           {diff.changed > 0 && !detailed ? (
-            <button className="btn-sm" onClick={() => setDetailed(true)}>مقارنة</button>
+            <Button variant="outline" size="sm" onClick={() => setDetailed(true)}>مقارنة</Button>
           ) : null}
 
           {detailed &&
@@ -144,8 +145,8 @@ export function ImportCompare({
         </div>
 
         <div className="modal-foot">
-          <button className="btn-sm primary" onClick={onApply}>اعتماد</button>
-          <button className="btn-sm" onClick={onCancel}>إلغاء</button>
+          <Button size="sm" onClick={onApply}>اعتماد</Button>
+          <Button variant="outline" size="sm" onClick={onCancel}>إلغاء</Button>
         </div>
       </DialogContent>
     </Dialog>

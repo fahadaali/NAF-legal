@@ -9,6 +9,7 @@
 // فلا تظليل يُحفَظ له ولا صندوق يُقتَبس إليه — ويبقى له النسخ.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, ICON_SM } from '../lib/icons';
+import { Button } from '../naf/ui/button';
 
 /**
  * فُرجةٌ بين الشريط وحافّة النافذة، وبينه وبين ما حُدِّد.
@@ -81,31 +82,30 @@ export default function SelectionToolbar({
       role="toolbar"
       onMouseDown={hold}
     >
-      <button
-        className="btn-sm"
+      <Button variant="ghost" size="sm"
         onClick={() => {
           onCopy();
           setCopied(true);
         }}
       >
         <Icon.copy size={ICON_SM} aria-hidden /> {copied ? 'تم النسخ' : 'نسخ'}
-      </button>
+      </Button>
       {onHighlight ? (
-        <button className="btn-sm" onClick={onHighlight}>
+        <Button variant="ghost" size="sm" onClick={onHighlight}>
           <Icon.highlightText size={ICON_SM} aria-hidden /> تظليل
-        </button>
+        </Button>
       ) : null}
       {/* بلا أيقونة: لا صفَّ لـ«مسح التظليل» في naf-icons.md، و`Eraser`
           مأخوذةٌ لمعنىً آخر. وزرٌّ بنصٍّ وحده أصدق من أيقونةٍ تعني غيره. */}
       {onRemoveHighlight ? (
-        <button className="btn-sm" onClick={onRemoveHighlight}>
+        <Button variant="ghost" size="sm" onClick={onRemoveHighlight}>
           مسح التظليل
-        </button>
+        </Button>
       ) : null}
       {onQuote ? (
-        <button className="btn-sm" onClick={onQuote}>
+        <Button variant="ghost" size="sm" onClick={onQuote}>
           <Icon.quote size={ICON_SM} aria-hidden /> اقتباس
-        </button>
+        </Button>
       ) : null}
     </div>
   );

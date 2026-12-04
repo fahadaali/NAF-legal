@@ -22,6 +22,8 @@ import { Icon, ICON_SM, ICON_LG } from '../lib/icons';
 import { NafLogo } from '../naf/ui/naf-logo';
 import ErrorBox from './ErrorBox';
 import { Spinner } from '../naf/ui/spinner';
+import { Button, buttonVariants } from '../naf/ui/button';
+import { cn } from '../naf/lib/utils';
 
 const T = {
   memberCan:
@@ -230,15 +232,15 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
       {path === 'choose' ? (
         <div className="connect-doors">
           {/* تنقّلٌ كامل لا نداء: الوسيط يحوّله إلى المركز ثم يعيده إلى الإذن. */}
-          <a className="btn-primary connect-door" href={`/connect-member/${encodeURIComponent(requestId)}`}>
+          <a className={cn(buttonVariants({ variant: 'default', size: 'lg' }), 'w-full connect-door')} href={`/connect-member/${encodeURIComponent(requestId)}`}>
             عضو في ناف — تسجيل الدخول
           </a>
-          <button className="btn-sm connect-door" onClick={() => setPath('guest')}>
+          <Button variant="outline" size="sm" className="connect-door" onClick={() => setPath('guest')}>
             <Icon.guest size={ICON_SM} aria-hidden /> ضيف — الدخول برمز التحقق
-          </button>
-          <button className="btn-sm connect-cancel" onClick={() => deny(requestId)}>
+          </Button>
+          <Button variant="outline" size="sm" className="connect-cancel" onClick={() => deny(requestId)}>
             إلغاء
-          </button>
+          </Button>
         </div>
       ) : (
         <>
@@ -259,15 +261,15 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
                 />
               </div>
               <div className="connect-actions">
-                <button className="btn-sm" type="button" onClick={back}>
+                <Button variant="outline" size="sm" type="button" onClick={back}>
                   رجوع
-                </button>
-                <button className="btn-sm" type="button" onClick={() => deny(requestId)}>
+                </Button>
+                <Button variant="outline" size="sm" type="button" onClick={() => deny(requestId)}>
                   إلغاء
-                </button>
-                <button className="btn-sm primary" type="submit" disabled={busy || !email.trim()}>
+                </Button>
+                <Button size="sm" type="submit" disabled={busy || !email.trim()}>
                   إرسال الرمز
-                </button>
+                </Button>
               </div>
             </form>
           ) : (
@@ -291,18 +293,18 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
                 />
               </div>
               <div className="connect-actions">
-                <button className="btn-sm" type="button" onClick={back}>
+                <Button variant="outline" size="sm" type="button" onClick={back}>
                   رجوع
-                </button>
-                <button className="btn-sm" type="button" onClick={() => deny(requestId)}>
+                </Button>
+                <Button variant="outline" size="sm" type="button" onClick={() => deny(requestId)}>
                   إلغاء
-                </button>
-                <button className="btn-sm" type="button" disabled={busy} onClick={(e) => sendCode(e as unknown as React.FormEvent)}>
+                </Button>
+                <Button variant="outline" size="sm" type="button" disabled={busy} onClick={(e) => sendCode(e as unknown as React.FormEvent)}>
                   إرسال الرمز
-                </button>
-                <button className="btn-sm primary" type="submit" disabled={busy || code.length !== 6}>
+                </Button>
+                <Button size="sm" type="submit" disabled={busy || code.length !== 6}>
                   سماح
-                </button>
+                </Button>
               </div>
             </form>
           )}
@@ -387,12 +389,12 @@ export function ConnectConsent({ requestId }: { requestId: string }) {
             host={host}
           />
           <div className="connect-actions">
-            <button className="btn-sm" onClick={() => deny(requestId)}>
+            <Button variant="outline" size="sm" onClick={() => deny(requestId)}>
               إلغاء
-            </button>
-            <button className="btn-sm primary" disabled={busy} onClick={allow}>
+            </Button>
+            <Button size="sm" disabled={busy} onClick={allow}>
               سماح
-            </button>
+            </Button>
           </div>
         </>
       )}

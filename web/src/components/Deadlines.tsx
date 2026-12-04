@@ -7,6 +7,7 @@ import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
@@ -100,9 +101,9 @@ export default function Deadlines() {
           <input placeholder="عدد الأيام" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} style={{ minWidth: 110 }} />
           <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>أو</span>
           <input placeholder="تاريخ الاستحقاق مباشرة" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
-          <button type="button" className="btn-sm primary" onClick={add} disabled={busy}>
+          <Button size="sm" type="button" onClick={add} disabled={busy}>
             {busy ? '…' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
-          </button>
+          </Button>
         </div>
 
         <Tabs value={status} onValueChange={setStatus} className="mt-4">
@@ -136,9 +137,9 @@ export default function Deadlines() {
                       <TableCell>{d.folder_name ?? '—'}</TableCell>
                       <TableCell style={{ whiteSpace: 'nowrap' }}>
                         {d.status === 'open' && (
-                          <button className="btn-sm" onClick={() => api.setDeadlineStatus(d.id, 'done').then(load)}>إنجاز</button>
+                          <Button variant="outline" size="sm" onClick={() => api.setDeadlineStatus(d.id, 'done').then(load)}>إنجاز</Button>
                         )}{' '}
-                        <button className="btn-sm" onClick={async () => { if (await confirmAction({ title: 'حذف الموعد', action: 'حذف' })) api.deleteDeadline(d.id).then(load); }}>حذف</button>
+                        <Button variant="outline" size="sm" onClick={async () => { if (await confirmAction({ title: 'حذف الموعد', action: 'حذف' })) api.deleteDeadline(d.id).then(load); }}>حذف</Button>
                       </TableCell>
                     </TableRow>
                   );

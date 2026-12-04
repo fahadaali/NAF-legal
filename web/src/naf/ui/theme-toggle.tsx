@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.10.0 — العنصر «naf-theme-toggle».
+/* من سجلّ ناف: fahadaali/naf-ui — العنصر «naf-theme-toggle»، من naf-ui#80 (الفرع claude/great-mendel-17mpb2، يصدر v2.12.0).
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -7,7 +7,7 @@
 import * as React from "react"
 import { Monitor, Moon, Sun } from "lucide-react"
 
-import { cn } from "../lib/utils"
+import { SegmentedControl, type SegmentedOption } from "./segmented-control"
 
 // مُبدِّل المظهر: ثلاث حالات لا حالتان — يتبع النظام، فاتح، داكن.
 //
@@ -32,10 +32,10 @@ export function isThemeChoice(v: unknown): v is ThemeChoice {
   return v === "system" || v === "light" || v === "dark"
 }
 
-const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
-  { value: "system", label: "يتبع النظام", Icon: Monitor },
-  { value: "light", label: "الوضع الفاتح", Icon: Sun },
-  { value: "dark", label: "الوضع الداكن", Icon: Moon },
+const OPTIONS: SegmentedOption<ThemeChoice>[] = [
+  { value: "system", label: "يتبع النظام", icon: Monitor, iconOnly: true },
+  { value: "light", label: "الوضع الفاتح", icon: Sun, iconOnly: true },
+  { value: "dark", label: "الوضع الداكن", icon: Moon, iconOnly: true },
 ]
 
 /** يقرأ الاختيار المحفوظ — «يتبع النظام» إن لم يوجد أو تعذّر التخزين. */
@@ -73,9 +73,10 @@ export function applyThemeChoice(choice: ThemeChoice): void {
   }
 }
 
-export interface ThemeToggleProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ThemeToggleProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** مقاس الأيقونة من سلّم الأيقونات: 20 داخل الأزرار — الافتراضي. */
-  iconSize?: number
+  iconSize?: 16 | 20
   /** الاختيار كما في حساب القارئ. يُمرَّر في كل منصة. */
   value?: ThemeChoice
   /** يصله الاختيار الجديد ليُحفظ في الحساب. التطبيق على الصفحة يتمّ هنا. */
@@ -83,7 +84,7 @@ export interface ThemeToggleProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * مجموعة أزرار للمظهر. تُعرض كمجموعة واحدة لأن الحالات الثلاث متكافئة،
+ * مجموعة اختيار مقطّع للمظهر. تُعرض كمجموعة واحدة لأن الحالات الثلاث متكافئة،
  * ولأن إخفاء «يتبع النظام» داخل قائمة يجعلها خياراً منسيّاً.
  */
 export const ThemeToggle = React.forwardRef<HTMLDivElement, ThemeToggleProps>(
@@ -107,41 +108,19 @@ export const ThemeToggle = React.forwardRef<HTMLDivElement, ThemeToggleProps>(
       onValueChange?.(next)
     }
 
+    // الشكل والسلوك من SegmentedControl: محطّةٌ واحدة في التاب، والأسهم
+    // تنقل بين الحالات الثلاث وتختار معها.
     return (
-      <div
+      <SegmentedControl
         ref={ref}
-        role="radiogroup"
         aria-label="المظهر"
-        className={cn(
-          "inline-flex items-center gap-1 rounded-md border border-border bg-card p-1",
-          className
-        )}
+        options={OPTIONS}
+        value={choice}
+        onValueChange={select}
+        iconSize={iconSize}
+        className={className}
         {...props}
-      >
-        {OPTIONS.map(({ value: option, label, Icon }) => {
-          const active = choice === option
-          return (
-            <button
-              key={option}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              aria-label={label}
-              title={label}
-              onClick={() => select(option)}
-              className={cn(
-                "inline-flex size-8 items-center justify-center rounded-sm transition-colors",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-              )}
-            >
-              <Icon size={iconSize} aria-hidden />
-            </button>
-          )
-        })}
-      </div>
+      />
     )
   }
 )

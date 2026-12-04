@@ -19,6 +19,7 @@ import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -75,13 +76,13 @@ function RevokeModal({
         </div>
 
         <div className="modal-foot">
-          <button className="btn-sm" onClick={onCancel}>
+          <Button variant="outline" size="sm" onClick={onCancel}>
             إلغاء
-          </button>
+          </Button>
           {/* زرّ التأكيد يحمل اسم الفعل لا «نعم» */}
-          <button className="btn-sm primary" onClick={submit}>
+          <Button size="sm" onClick={submit}>
             سحب
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -233,8 +234,7 @@ export default function Members() {
                   <TableCell>{m.last_seen_at ? <bdi>{formatDate(m.last_seen_at)}</bdi> : '—'}</TableCell>
                   <TableCell>
                     {!m.is_self && (
-                      <button
-                        className="btn-sm"
+                      <Button variant="outline" size="sm"
                         disabled={busy === m.user_id}
                         onClick={() => (m.is_active ? setPendingRevoke(m) : toggleActive(m))}
                       >
@@ -242,7 +242,7 @@ export default function Members() {
                             تُختار لهما واحدة بالشبه. النصّ وحده — والشارة
                             المجاورة تحمل حالةَ العضو بأيقونتها المسجّلة. */}
                         {m.is_active ? 'سحب' : 'منح'}
-                      </button>
+                      </Button>
                     )}
                   </TableCell>
                 </TableRow>

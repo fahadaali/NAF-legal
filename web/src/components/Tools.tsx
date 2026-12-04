@@ -8,6 +8,7 @@ import PeerReviewStatus from './PeerReviewStatus';
 import { useConfirm } from './ConfirmDialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 // أدوات قانونية مستقلّة: مقارنة نسختين + حاسبة المواعيد
 export default function Tools() {
@@ -70,8 +71,8 @@ function Shares() {
               <TableCell>{s.comment_count}</TableCell>
               <TableCell><bdi>{formatDate(s.updated_at)}</bdi></TableCell>
               <TableCell style={{ whiteSpace: 'nowrap' }}>
-                <button className="btn-sm" onClick={() => copyLink(s.token)}>نسخ الرابط</button>{' '}
-                <button className="btn-sm" onClick={() => del(s.id)}>حذف</button>
+                <Button variant="outline" size="sm" onClick={() => copyLink(s.token)}>نسخ الرابط</Button>{' '}
+                <Button variant="outline" size="sm" onClick={() => del(s.id)}>حذف</Button>
               </TableCell>
             </TableRow>
           ))}
@@ -151,19 +152,19 @@ function Compare() {
             <textarea className="tool-textarea" value={ta} onChange={(e) => setTa(e.target.value)} placeholder="النسخة الأولى…" />
           </div>
           <input ref={fa} type="file" hidden accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0], setTa)} />
-          <button className="btn-sm" onClick={() => fa.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</button>
+          <Button variant="outline" size="sm" onClick={() => fa.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</Button>
         </div>
         <div>
           <div className="field"><label>النسخة (ب)</label>
             <textarea className="tool-textarea" value={tb} onChange={(e) => setTb(e.target.value)} placeholder="النسخة الثانية…" />
           </div>
           <input ref={fb} type="file" hidden accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0], setTb)} />
-          <button className="btn-sm" onClick={() => fb.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</button>
+          <Button variant="outline" size="sm" onClick={() => fb.current?.click()}><Icon.upload size={ICON_SM} aria-hidden /> رفع ملف</Button>
         </div>
       </div>
-      <button className="btn-primary" style={{ marginTop: 'var(--space-4)', width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
+      <Button size="lg" style={{ marginTop: 'var(--space-4)', padding: '10px 24px' }} onClick={run} disabled={busy}>
         {busy ? 'جارٍ المقارنة' : 'مقارنة النسختين'}
-      </button>
+      </Button>
       {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
     </div>
   );
@@ -203,9 +204,9 @@ function Deadlines() {
       <div className="field"><label>ملاحظات (اختياري)</label>
         <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
       </div>
-      <button className="btn-primary" style={{ width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
+      <Button size="lg" style={{ padding: '10px 24px' }} onClick={run} disabled={busy}>
         {busy ? 'جارٍ الحساب' : 'حساب المواعيد'}
-      </button>
+      </Button>
       {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
     </div>
   );

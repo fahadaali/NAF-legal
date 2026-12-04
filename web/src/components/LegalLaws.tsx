@@ -24,6 +24,7 @@ import {
 } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 /** أسماء الحقول التي تُقارَن، بالعربية — كما في نافذة إعادة الرفع. */
 const FIELD_LABELS: Record<string, string> = {
@@ -240,7 +241,7 @@ function LawsTable({ laws, onOpen }: { laws: LegalLaw[]; onOpen: (id: string) =>
               <TableCell><bdi>{formatNumber(l.effective)}</bdi></TableCell>
               <TableCell><bdi>{formatNumber(l.repealed)}</bdi></TableCell>
               <TableCell>
-                <button className="btn-sm primary" onClick={() => onOpen(l.law_id)}>عرض</button>
+                <Button size="sm" onClick={() => onOpen(l.law_id)}>عرض</Button>
               </TableCell>
             </TableRow>
           ))}
@@ -308,7 +309,7 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
 
   return (
     <div>
-      <button className="btn-sm" onClick={onBack}>رجوع</button>
+      <Button variant="outline" size="sm" onClick={onBack}>رجوع</Button>
 
       {law ? (
         <div className="law-head">
@@ -359,7 +360,7 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
               <TableRow>
                 <TableCell><bdi>{parentTitle ?? law.parent_law_id}</bdi></TableCell>
                 <TableCell>
-                  <button className="btn-sm primary" onClick={() => onOpen(law.parent_law_id!)}>عرض</button>
+                  <Button size="sm" onClick={() => onOpen(law.parent_law_id!)}>عرض</Button>
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -384,7 +385,7 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
                 <TableRow key={r.law_id}>
                   <TableCell><bdi>{r.law_title || r.law_id}</bdi></TableCell>
                   <TableCell>
-                    <button className="btn-sm primary" onClick={() => onOpen(r.law_id)}>عرض</button>
+                    <Button size="sm" onClick={() => onOpen(r.law_id)}>عرض</Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -416,7 +417,7 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
                   <TableCell><bdi>{r.law_title || r.law_id}</bdi></TableCell>
                   <TableCell><bdi>{formatNumber(r.chunks)}</bdi></TableCell>
                   <TableCell>
-                    <button className="btn-sm primary" onClick={() => onOpen(r.law_id)}>عرض</button>
+                    <Button size="sm" onClick={() => onOpen(r.law_id)}>عرض</Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -501,15 +502,15 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
 
       {total > PAGE && (
         <div className="law-pager">
-          <button className="btn-sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
+          <Button variant="outline" size="sm" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
             السابق
-          </button>
+          </Button>
           <span>
             <bdi>{formatNumber(Math.min(offset + PAGE, total))}</bdi> / <bdi>{formatNumber(total)}</bdi>
           </span>
-          <button className="btn-sm" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
+          <Button variant="outline" size="sm" disabled={offset + PAGE >= total} onClick={() => setOffset(offset + PAGE)}>
             التالي
-          </button>
+          </Button>
         </div>
       )}
     </div>

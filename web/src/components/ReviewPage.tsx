@@ -8,6 +8,7 @@ import { NafLogo } from '../naf/ui/naf-logo';
 import PeerReviewStatus from './PeerReviewStatus';
 import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
+import { Button } from '../naf/ui/button';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -108,18 +109,18 @@ export default function ReviewPage({ token }: { token: string }) {
               rows={2}
               style={{ flex: 1, border: 'none', background: 'none', resize: 'none', color: 'var(--foreground)', fontFamily: 'inherit', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', outline: 'none' }}
             />
-            <button className="send-btn" onClick={addComment} disabled={busy || !body.trim()} aria-label="إرسال">
+            <Button size="icon-md" className="send-btn" onClick={addComment} disabled={busy || !body.trim()} aria-label="إرسال">
               <Icon.send size={ICON_MD} aria-hidden />
-            </button>
+            </Button>
           </div>
 
           <div className="review-actions">
-            <button className="btn-primary" style={{ background: 'var(--success)', color: 'var(--success-foreground)' }} onClick={() => decide('approved')} disabled={busy}>
+            <Button variant="success" size="lg" onClick={() => decide('approved')} disabled={busy}>
               <Icon.approved size={ICON_MD} aria-hidden /> اعتماد المسودّة
-            </button>
-            <button className="btn-sm" onClick={() => decide('changes_requested')} disabled={busy}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => decide('changes_requested')} disabled={busy}>
               <Icon.changesRequested size={ICON_SM} aria-hidden /> طلب تعديلات
-            </button>
+            </Button>
           </div>
         </div>
       </div>

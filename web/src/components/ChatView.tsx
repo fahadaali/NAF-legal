@@ -28,6 +28,7 @@ import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
 import { usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
+import { Button } from '../naf/ui/button';
 
 interface Props {
   conversationId: string | null;
@@ -976,9 +977,9 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
                             <Icon.warning size={ICON_SM} aria-hidden /> غير موجود في قاعدة المعرفة:
                           </span>
                           <bdi>{n}</bdi>
-                          <button className="btn-sm" onClick={() => setRegRequest(n)}>
+                          <Button variant="outline" size="sm" onClick={() => setRegRequest(n)}>
                             طلب إضافته
-                          </button>
+                          </Button>
                         </div>
                       ))}
                   {/* المصدر يُفتح لا يُذكر وحده: الشارة زرٌّ يعرض المادة
@@ -1127,8 +1128,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
                 e.target.value = '';
               }}
             />
-            <button
-              className="icon-btn"
+            <Button variant="outline" size="icon-md"
               title="إرفاق ملف"
               onClick={() => {
                 preloadPdfReader();
@@ -1137,31 +1137,33 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
               disabled={uploading}
             >
               {uploading ? <Spinner /> : <Icon.attachment size={ICON_MD} aria-hidden />}
-            </button>
-            <button
-              className={`icon-btn ${internet ? 'on' : ''}`}
+            </Button>
+            <Button variant={internet ? 'default' : 'outline'} size="icon-md"
               title="البحث في الإنترنت"
               onClick={() => setInternet((v) => !v)}
             >
               <Icon.webSearch size={ICON_MD} aria-hidden />
-            </button>
-            <button
-              className={`icon-btn ${recording ? 'on rec' : ''}`}
-              title="إدخال صوتي (تفريغ عربي)"
+            </Button>
+            {/* أثناء التسجيل: «إيقاف التسجيل» Square بلون destructive واسمها نفسه —
+                الحال في الأيقونة واللون والاسم، بلا نبض (قرار السجلّ). */}
+            <Button
+              variant={recording ? 'destructive' : 'outline'}
+              size="icon-md"
+              title={recording ? 'إيقاف التسجيل' : 'إدخال صوتي (تفريغ عربي)'}
+              aria-label={recording ? 'إيقاف التسجيل' : 'إدخال صوتي (تفريغ عربي)'}
               onClick={toggleRecording}
             >
               {recording ? <Icon.micStop size={ICON_MD} aria-hidden /> : <Icon.micStart size={ICON_MD} aria-hidden />}
-            </button>
-            <button className="icon-btn" title="بنك البنود" onClick={() => setClausePicker(true)}>
+            </Button>
+            <Button variant="outline" size="icon-md" title="بنك البنود" onClick={() => setClausePicker(true)}>
               <Icon.clauseBank size={ICON_MD} aria-hidden />
-            </button>
-            <button
-              className={`icon-btn ${bilingual ? 'on' : ''}`}
+            </Button>
+            <Button variant={bilingual ? 'default' : 'outline'} size="icon-md"
               title="مخرَج ثنائي اللغة (عربي/إنجليزي)"
               onClick={() => setBilingual((v) => !v)}
             >
               ع/EN
-            </button>
+            </Button>
             <textarea
               ref={textarea}
               value={input}
@@ -1178,13 +1180,12 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
               placeholder="اكتب رسالتك… (Enter للإرسال، Shift+Enter لسطر جديد)"
               rows={1}
             />
-            <button
-              className="send-btn"
+            <Button size="icon-md" className="send-btn"
               onClick={() => send()}
               disabled={sending || generatingElsewhere || attachmentsBusy || !input.trim()}
             >
               {sending ? <Spinner /> : <Icon.send size={ICON_MD} aria-hidden />}
-            </button>
+            </Button>
           </div>
           <div className="composer-hint">
             {internet ? <><Icon.webSearch size={ICON_SM} aria-hidden /> البحث في الإنترنت مُفعَّل</> : 'يعتمد الرد على قاعدة المعرفة النظامية'}
