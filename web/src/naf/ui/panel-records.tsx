@@ -1,6 +1,7 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.15.0 — العنصر «naf-panel-records».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.15.2 — العنصر «naf-panel-records».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
-   أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
+   أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
+   */
 
 "use client"
 
@@ -112,7 +113,10 @@ export function PanelRecord({
               <DropdownMenuItem
                 key={key}
                 variant={destructive ? "destructive" : "default"}
-                onSelect={run}
+                // يجري الإجراء بعد أن تُغلق القائمة: نافذةٌ تُفتح في onSelect
+                // نفسه تُفتح والقائمة ما زالت تحبس المؤشّر، فتبقى
+                // pointer-events:none على body بعد إغلاق النافذة وتخمد الصفحة.
+                onSelect={() => window.setTimeout(run, 0)}
               >
                 {ActionIcon ? <ActionIcon aria-hidden="true" /> : null}
                 {label}

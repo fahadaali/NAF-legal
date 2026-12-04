@@ -31,11 +31,6 @@ interface Props {
   settingsActive: boolean;
 }
 
-/** يؤجّل فعلاً إلى ما بعد إغلاق قائمة «المزيد» — انظر موضع استدعائه. */
-function afterMenu(run: () => void): void {
-  setTimeout(run, 0);
-}
-
 /** أيقونة نوع الاستشارة لصفّ السجلّ — مكوّن Lucide نفسه لا عنصرٌ مرسوم. */
 function consultationGlyph(type: string | null | undefined): LucideIcon {
   const key = optionFor(type)?.iconKey;
@@ -284,13 +279,9 @@ export default function Sidebar(props: Props) {
                     active={props.activeConv === c.id && props.view === 'chat'}
                     onSelect={() => props.onSelectConv(c.id)}
                     busyLabel={busyConvs.includes(c.id) ? 'جارٍ التوليد' : undefined}
-                    /* النافذة تُفتح بعد أن تُغلق القائمة لا معها: قائمة Radix
-                       تضع pointer-events: none على body ما دامت مفتوحة، والنافذة
-                       التي تُفتح في أثناء إغلاقها تحفظ تلك القيمة وتعيدها عند
-                       إغلاقها — فتبقى الصفحة كلّها لا تُنقر. مرفوعٌ إلى السجلّ. */
                     actions={[
-                      { key: 'rename', label: 'إعادة تسمية', icon: Icon.edit, onSelect: () => afterMenu(() => rename(c)) },
-                      { key: 'delete', label: 'حذف', icon: Icon.delete, destructive: true, onSelect: () => afterMenu(() => del(c.id)) },
+                      { key: 'rename', label: 'إعادة تسمية', icon: Icon.edit, onSelect: () => rename(c) },
+                      { key: 'delete', label: 'حذف', icon: Icon.delete, destructive: true, onSelect: () => del(c.id) },
                     ]}
                   />
                 )),
