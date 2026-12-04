@@ -121,7 +121,7 @@ export function AiToolsMember() {
         </p>
         <ConnectUrl />
 
-        <ErrorBox message={error} />
+        <ErrorBox message={error} className="mb-4" />
         {status && (
           <p className="mcp-status" role="status">
             <Icon.approved size={ICON_SM} aria-hidden /> {status}
@@ -274,7 +274,7 @@ export function AiToolsAdmin() {
         />
       )}
 
-      <ErrorBox message={error} />
+      <ErrorBox message={error} className="mb-4" />
       {status && (
         <p className="mcp-status" role="status">
           <Icon.approved size={ICON_SM} aria-hidden /> {status}

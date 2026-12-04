@@ -5,6 +5,7 @@ import { api, ConsultConfig } from '../lib/api';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { useReplyLength, REPLY_LENGTHS } from '../lib/replyLength';
+import ErrorBox from './ErrorBox';
 
 // نافذة إدخال البيانات الأولية ورفع الملف قبل الدخول إلى المحادثة
 export default function IntakeModal({
@@ -103,7 +104,7 @@ export default function IntakeModal({
         </div>
 
         <div className="modal-body intake-body">
-          {error && <div className="error-box">{error}</div>}
+          <ErrorBox message={error} className="mb-4" />
 
           {config.fields.map((f) => (
             <div className="field" key={f.key}>

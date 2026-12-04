@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import ErrorBox from './ErrorBox';
 
 // نافذة طلب إضافة نظام غير موجود في قاعدة المعرفة.
 // تُفتح من موضعين بالبيانات نفسها: من داخل المحادثة حين يتبيّن أن الإسناد
@@ -66,7 +67,7 @@ export default function RegulationRequestModal({
         </div>
 
         <div className="modal-body intake-body">
-          {error && <div className="error-box">{error}</div>}
+          <ErrorBox message={error} className="mb-4" />
 
           <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 0 }}>
             يصل الطلب إلى مسؤول النظام لرفع النظام إلى قاعدة المعرفة. اسم النظام وحده مطلوب، وبقيّة الحقول اختيارية.
