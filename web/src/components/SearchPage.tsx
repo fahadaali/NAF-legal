@@ -133,7 +133,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
         {/* النطاق قائمةٌ لا رقاقات: خياراته تزيد بعدد المصادر المربوطة ولا سقف
             لها، والقاعدة أن ما زاد على خمسة خيارات Select. */}
         <Select
-          aria-label="المصدر"
+          aria-label="نطاق البحث"
           wrapperClassName="mb-4 sm:max-w-xs"
           value={scope}
           onChange={(e) => setScope(e.target.value)}
