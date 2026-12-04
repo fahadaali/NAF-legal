@@ -225,7 +225,7 @@ export function ConnectDoor({ requestId }: { requestId: string }) {
   return (
     <Shell>
       <Title name={name} />
-      <ErrorBox message={error} />
+      <ErrorBox message={error} className="mb-4" />
 
       {path === 'choose' ? (
         <div className="connect-doors">
@@ -379,7 +379,7 @@ export function ConnectConsent({ requestId }: { requestId: string }) {
         <Done name={name} redirect={redirect} />
       ) : (
         <>
-          <ErrorBox message={error} />
+          <ErrorBox message={error} className="mb-4" />
           <Scope
             can={canSave ? T.memberCan : T.guestCan}
             cannot={canSave ? T.memberCannot : T.guestCannot}

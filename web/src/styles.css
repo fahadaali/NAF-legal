@@ -569,11 +569,6 @@ a { color: var(--primary); }
 .btn-primary:disabled { opacity: 0.6; transform: none; }
 .auth-switch { text-align: center; margin-top: var(--space-4); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); }
 .auth-switch button { background: none; border: none; color: var(--primary); font-weight: 700; }
-.error-box {
-  background: var(--destructive-soft); border: 1px solid var(--destructive);
-  color: var(--destructive); padding: var(--space-3); border-radius: var(--radius-card); font-size: var(--text-sm); line-height: var(--text-sm--line-height); margin-bottom: var(--space-4);
-  display: flex; align-items: center; gap: var(--space-2);
-}
 
 /* ── لوحة الإدارة والأدوات ── */
 .admin-wrap { flex: 1; overflow-y: auto; padding: var(--space-8); }
@@ -857,7 +852,7 @@ a { color: var(--primary); }
 .new-chat-btn, .btn-primary { justify-content: center; }
 /* الأيقونة لا تنكمش داخل عبارة طويلة، وتحاذي خطّ النص لا مربّعه. */
 button svg, .verify-badge svg, .modal-title svg,
-.source-note svg, .error-box svg, td svg, .search-mode svg { flex-shrink: 0; }
+.source-note svg, td svg, .search-mode svg { flex-shrink: 0; }
 
 /* `Send` لا يحمل اسمه جهة، والورقة الطائرة في Lucide تشير يميناً.
    في RTL اتجاه الإرسال يسار — فتُقلب صراحةً هنا.

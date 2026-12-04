@@ -7,6 +7,7 @@ import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { NafLogo } from '../naf/ui/naf-logo';
 import PeerReviewStatus from './PeerReviewStatus';
 import { Spinner } from '../naf/ui/spinner';
+import ErrorBox from './ErrorBox';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -67,7 +68,7 @@ export default function ReviewPage({ token }: { token: string }) {
     }
   };
 
-  if (error && !data) return <div className="center-load"><div className="error-box" role="alert">{error}</div></div>;
+  if (error && !data) return <div className="center-load"><ErrorBox message={error} /></div>;
   if (!data) return <div className="center-load"><Spinner label="جارٍ التحميل" className="size-8" /></div>;
 
   return (
@@ -83,7 +84,7 @@ export default function ReviewPage({ token }: { token: string }) {
 
         {/* خطأٌ وقع بعد أن عُرضت المسوّدة — تعليقٌ لم يُحفظ أو قرارٌ لم يصل.
             يُعرض فوق الصفحة ولا يمحوها: ما بلغه المراجع من قراءةٍ يبقى. */}
-        {error && <div className="error-box" role="alert" style={{ marginBottom: 'var(--space-4)' }}>{error}</div>}
+        <ErrorBox message={error} className="mb-4" />
 
         <div className="msg-content review-doc" dangerouslySetInnerHTML={{ __html: renderMarkdown(data.content) }} />
 

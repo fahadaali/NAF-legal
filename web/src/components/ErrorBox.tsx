@@ -1,15 +1,16 @@
-/* صندوقُ خطأٍ بنمط المنصة (`.error-box`): أيقونةُ «فشل» المسجّلة ونصٌّ يقول ما
-   حدث وما العمل. موضعٌ واحد لشاشات الربط — كان مكرّراً في `Connect.tsx` و
-   `AiTools.tsx`. ولا يُرسَم شيء بلا نصّ. */
+/* رسالةُ خطأ: Alert من السجلّ بمتغيّر destructive، وأيقونةُ «فشل» المسجّلة ونصٌّ
+   يقول ما حدث وما العمل. غلافٌ رقيق لا منطق فيه إلا أن لا يُرسَم شيء بلا نصّ.
+   والمسافة حوله من الموضع الذي يضعه (`className`)، لا منه. */
 
 import { Icon, ICON_SM } from '../lib/icons';
+import { Alert } from '../naf/ui/alert';
 
-export default function ErrorBox({ message }: { message: string }) {
+export default function ErrorBox({ message, className }: { message: string | null | undefined; className?: string }) {
   if (!message) return null;
   return (
-    <div className="error-box" role="alert">
+    <Alert variant="destructive" className={className}>
       <Icon.failed size={ICON_SM} aria-hidden />
       <span>{message}</span>
-    </div>
+    </Alert>
   );
 }

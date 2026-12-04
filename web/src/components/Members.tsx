@@ -17,6 +17,7 @@ import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
+import ErrorBox from './ErrorBox';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -61,12 +62,7 @@ function RevokeModal({
         </div>
 
         <div className="modal-body intake-body">
-          {error && (
-            <div className="error-box" role="alert">
-              <Icon.failed size={ICON_SM} aria-hidden />
-              <span>{error}</span>
-            </div>
-          )}
+          <ErrorBox message={error} className="mb-4" />
           <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', marginTop: 0 }}>
             {member.display_name ?? member.email ?? ''}
           </p>
@@ -179,12 +175,7 @@ export default function Members() {
         العضوية تأتي من نظام الدخول الموحّد، والصلاحية تُقرّر هنا
       </p>
 
-      {error && (
-        <div className="error-box" role="alert">
-          <Icon.failed size={ICON_SM} aria-hidden />
-          <span>{error}</span>
-        </div>
-      )}
+      <ErrorBox message={error} className="mb-4" />
 
       {members.length === 0 ? (
         <div className="empty-state">لا أعضاء بعد. يظهر العضو هنا بعد أول دخول له.</div>
