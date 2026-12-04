@@ -4,7 +4,7 @@ import { renderMarkdown } from '../lib/markdown';
 import { labelFor } from '../lib/consultations';
 import { formatDate, formatTime } from '../lib/format';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
-import NafMark from './NafMark';
+import { NafLogo } from '../naf/ui/naf-logo';
 import PeerReviewStatus from './PeerReviewStatus';
 
 /**
@@ -73,7 +73,7 @@ export default function ReviewPage({ token }: { token: string }) {
     <div className="review-wrap">
       <div className="review-card">
         <div className="review-header">
-          <div className="brand"><NafMark /><div>
+          <div className="brand"><NafLogo variant="mark" alt="ناف" className="h-auto shrink-0" imageClassName="brand-logo-img" /><div>
             <div className="brand-name">مراجعة مسودّة — مستشار ناف</div>
             <div className="brand-sub">{data.title} · {labelFor(data.consultation_type)}</div>
           </div></div>

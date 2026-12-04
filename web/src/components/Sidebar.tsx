@@ -6,7 +6,7 @@ import OriginTag from './OriginTag';
 import { formatDayHeading, formatTime, isolate } from '../lib/format';
 import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStream';
 import { Sidebar as NafSidebar } from '../naf/ui/app-shell';
-import NafMark from './NafMark';
+import { NafLogo } from '../naf/ui/naf-logo';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 
 interface Props {
@@ -170,7 +170,7 @@ export default function Sidebar(props: Props) {
       {confirmDialog}
       {valueDialog}
       <div className="naf-sidebar-header">
-        <NafMark />
+        <NafLogo variant="mark" alt="ناف" className="h-auto shrink-0" imageClassName="brand-logo-img" />
         <div>
           <div className="naf-sidebar-brand-name">مستشار ناف</div>
           <div className="naf-sidebar-brand-sub">الاستشارات القانونية الذكية</div>
