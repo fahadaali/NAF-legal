@@ -85,7 +85,7 @@ export default function Deadlines() {
       <div className="admin-inner">
         <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>المواعيد النظامية</h1>
         <p className="source-note">
-          تُحفظ المواعيد بالتقويمين الميلادي والهجري (أم القرى)، ويُنبّهك النظام تلقائيًا قبل ٧ و٣ ويوم واحد من الاستحقاق، وعند فوات الميعاد.
+          تُحفظ المواعيد بالتقويمين الميلادي والهجري (أم القرى)، ويُنبّهك النظام تلقائياً قبل <bdi>{formatNumber(7)}</bdi> أيام و<bdi>{formatNumber(3)}</bdi> أيام ويوم واحد من الاستحقاق، وعند فوات الميعاد.
         </p>
 
         <div className="section-title">إضافة موعد</div>

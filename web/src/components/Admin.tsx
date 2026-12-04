@@ -953,7 +953,7 @@ function UpdateChecksSection() {
       alert(
         r.duplicate
           ? `هذا التقرير مرفوعٌ من قبل (${isolate(r.run)}).`
-          : `تم رفع التقرير — ${isolate(r.added)} بنود جديدة، ${isolate(r.updated)} محدَّثة، ${isolate(r.notices)} مواد عليها تنبيه`
+          : `تم رفع التقرير — ${isolate(r.added)} بنود جديدة، ${isolate(r.updated)} محدَّثة، ${isolate(r.resolved)} أُغلقت، ${isolate(r.notices)} مواد عليها تنبيه`
       );
       load();
     } catch (e: any) {
