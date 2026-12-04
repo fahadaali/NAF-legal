@@ -1,12 +1,11 @@
 import { AccountMenu as NafAccountMenu } from '../naf/ui/app-shell';
 import { ROLE_LABELS, User } from '../lib/api';
-import ThemeToggle from './ThemeToggle';
-import type { ThemeChoice } from '../lib/theme';
+import type { ThemeChoice } from '../naf/ui/theme-toggle';
 import { Icon, ICON_SM } from '../lib/icons';
 
 /* غلافٌ رقيق حول `AccountMenu` من السجلّ: يترجم مستخدم هذه المنصة
-   ودرجتَه إلى واجهة المكوّن، ويمرّر مُبدِّل المظهر المحلّي — وهو مرآة
-   العقد المسجَّل بحالاته الثلاث. لا منطق هنا، فالسلوك كلّه في السجلّ. */
+   ودرجتَه إلى واجهة المكوّن، ويمرّر الوضع من الحساب إلى المُبدِّل المبنيّ في
+   القائمة («المظهر»). لا منطق هنا، فالسلوك كلّه في السجلّ. */
 
 export default function AccountMenu({
   user,
@@ -29,7 +28,8 @@ export default function AccountMenu({
       email={user.email}
       role={ROLE_LABELS[user.role]}
       items={[{ label: 'أدوات الذكاء الاصطناعي', icon: <Icon.aiTool size={ICON_SM} aria-hidden />, onSelect: onOpenAiTools }]}
-      appearance={<ThemeToggle choice={theme} onChange={onThemeChange} />}
+      theme={theme}
+      onThemeChange={onThemeChange}
       onLogout={onLogout}
     />
   );

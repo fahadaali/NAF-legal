@@ -72,6 +72,12 @@ export interface AuthUser {
 
 export type Variables = {
   user: AuthUser;
+  /**
+   * سجلّ المظهر كما حمله رمز المركز في هذا الطلب (`appearance` في الحمولة) —
+   * لقطةٌ وقت إصدار الرمز لا مصدر. يمرّ في المتصفّح عبر parseAppearance
+   * (عقد المظهر، fahadaali/naf-ui#v2.10.0).
+   */
+  appearance?: unknown;
 };
 
 // أنواع الاستشارات (§4)

@@ -290,5 +290,8 @@ export async function ssoMiddleware(c: Ctx, next: Next) {
     });
   }
 
+  // المظهر في حمولة الرمز (عقد المظهر في السجل) — naf-auth يمرّر الحمولة كاملة.
+  if (result.claims && 'appearance' in result.claims) c.set('appearance', result.claims.appearance);
+
   await next();
 }

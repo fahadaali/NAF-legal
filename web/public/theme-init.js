@@ -1,36 +1,16 @@
 /* ضبط المظهر قبل أوّل رسم — ملفٌّ لا نصٌّ مضمَّن.
  *
- * كان في `<script>` داخل `index.html`، وسياسة المحتوى (`script-src 'self'`)
- * تمنع المضمَّن — فلولا إخراجه لسقط النصُّ صامتاً وبدأت كلُّ صفحةٍ فاتحةً
- * ثم قفزت إلى الداكن عند تركيب React.
+ * APPEARANCE_BOOT_SCRIPT منسوخ حرفاً بحرف من fahadaali/naf-ui#v2.10.0
+ * (registry/naf/ui/appearance-settings.tsx). المنصة بلا تصيير خادم فلا تستورده،
+ * ونسخته لا تتحدّث وحدها: تُنسخ ثانيةً في الالتزام نفسه الذي يرفع تثبيت
+ * السجلّ، وإلا عاد الوميض أو طُبّق اختيارٌ قديم بصمت (عقد المظهر في السجلّ).
  *
- * ويُحمَّل بوسمٍ عاديّ في `<head>` بلا `defer` ولا `type=module`: كلاهما
- * يؤجّل التنفيذ إلى ما بعد تحليل المستند، وهو بالضبط ما يُنتج الوميض الذي
- * وُضع هذا الملف لمنعه.
+ * وهو في ملفٍّ لا في `<script>` داخل `index.html` كما في المنصات الأخرى:
+ * سياسة المحتوى هنا (`script-src 'self'`، في `src/index.ts`) تمنع المضمَّن،
+ * فلولا إخراجه لسقط النصُّ صامتاً. ويُحمَّل بوسمٍ عاديّ في `<head>` بلا `defer`
+ * ولا `type=module`: كلاهما يؤجّل التنفيذ إلى ما بعد أوّل رسم.
  *
- * والآلية صنف `dark` على الجذر — آليةُ ثيم ناف نفسها، لا سمة `data-theme`.
- * والمفتاح لا يُخزَّن إلا عند اختيار صريح، فغيابه معناه «يتبع النظام».
- *
- * ونظيره في `web/src/lib/theme.ts`؛ وأيُّ تغيير هنا يلزمه تغييرٌ هناك —
- * ومنهما معاً قيمتا `theme-color`.
+ * يطبّق آخر نسخة في المتصفّح قبل أول رسم؛ وما في حساب القارئ يغلبها حين يصل
+ * مع الجلسة (`src/lib/appearance.ts`).
  */
-(function () {
-  var dark;
-  try {
-    var saved = localStorage.getItem('naf-theme');
-    dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  } catch (e) {
-    /* التخزين ممنوع في هذا المتصفّح. والرجوع إلى تفضيل النظام لا إلى الداكن
-       ثابتاً: `theme.ts` يرجع إلى «يتبع النظام» في الحالة نفسها، وفرضُ
-       الداكن هنا كان يجعل الصفحة تبدأ داكنةً ثم تنقلب فاتحةً بعد التركيب. */
-    dark = matchMedia('(prefers-color-scheme: dark)').matches;
-  }
-  document.documentElement.classList.toggle('dark', dark);
-
-  /* والوسم يُضبط هنا أيضاً لا عند التركيب وحده.
-     القيمتان هما `--background` في الوضعين حرفياً، مكتوبتان hex بموجب
-     استثناء <meta name="theme-color"> في CLAUDE.md §1: الوسم لا يحلّ var().
-     أي تغيير في الثيم يستوجب تحديثهما هنا وفي `theme.ts`. */
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', dark ? '#0e1114' : '#e4e6e9');
-})();
+try{var t=localStorage.getItem("naf-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}try{var a=JSON.parse(localStorage.getItem("naf-appearance")||"null");if(a){var r=document.documentElement;if(a.glass)r.dataset.glass=a.glass;if(a.backdrop)r.dataset.backdrop=a.backdrop;if(a.motion===false)r.dataset.backdropMotion="off"}}catch(e){}
