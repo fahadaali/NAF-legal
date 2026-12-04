@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, Folder } from '../lib/api';
 import { labelFor } from '../lib/consultations';
 import { formatDate } from '../lib/format';
+import { statutoryDate } from './LegalArticleView';
 import { Icon, ICON_SM } from '../lib/icons';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
@@ -77,7 +78,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                           <tr key={d.id}>
                             <td style={{ fontWeight: 600 }}>{d.title}</td>
                             <td>{d.kind ?? '—'}</td>
-                            <td dir="auto">{d.due_date}{d.due_hijri ? ` (${d.due_hijri})` : ''}</td>
+                            <td><bdi>{statutoryDate(d.due_date)}</bdi></td>
                             <td><span className={`pill ${d.status === 'open' ? 'warn' : 'ready'}`}>{d.status === 'open' ? 'مفتوح' : 'منجز'}</span></td>
                           </tr>
                         ))}
