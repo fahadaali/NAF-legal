@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Spinner } from '../naf/ui/spinner';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 export type ViewKind = 'pdf' | 'image' | 'text';
 
@@ -36,8 +36,6 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
       .finally(() => setLoading(false));
   }, [target.textUrl, target.kind]);
 
-  useModalDismiss(onClose);
-
   const copyAll = async () => {
     if (text) {
       await navigator.clipboard.writeText(text).catch(() => {});
@@ -47,13 +45,13 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">
+          <DialogTitle className="modal-title">
             {target.kind === 'pdf' ? 'PDF ' : target.kind === 'image' ? <Icon.fileImage size={ICON_SM} aria-hidden /> : <Icon.fileText size={ICON_SM} aria-hidden />}{' '}
             {target.title}
-          </span>
+          </DialogTitle>
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {target.kind === 'text' && (
               <button className="btn-sm" onClick={copyAll}>{copied ? 'تم النسخ' : 'نسخ الكل'}</button>
@@ -61,7 +59,6 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
             <a href={target.kind === 'text' ? target.textUrl : target.fileUrl} target="_blank" rel="noopener">
               <button className="btn-sm">فتح في تبويب</button>
             </a>
-            <button className="modal-close" onClick={onClose} title="إغلاق"><Icon.close size={ICON_MD} aria-hidden /></button>
           </div>
         </div>
 
@@ -77,7 +74,7 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
               <pre className="kb-text-view" dir="auto">{text}</pre>
             ))}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

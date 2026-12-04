@@ -3,11 +3,11 @@ import { api } from '../lib/api';
 import { renderMarkdown } from '../lib/markdown';
 import { formatDate, formatTime, isolate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 interface Version {
   id: string;
@@ -36,7 +36,6 @@ export default function DraftEditor({
 }) {
   const [confirmAction, confirmDialog] = useConfirm();
   const [askValue, valueDialog] = usePrompt();
-  useModalDismiss(onClose);
   const [tab, setTab] = useState<'edit' | 'preview' | 'versions'>('edit');
   const [content, setContent] = useState('');
   const [original, setOriginal] = useState('');
@@ -150,17 +149,16 @@ export default function DraftEditor({
   return (
     <>
     {confirmDialog}{valueDialog}
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title"><Icon.edit size={ICON_SM} aria-hidden /> {title}</span>
+          <DialogTitle className="modal-title"><Icon.edit size={ICON_SM} aria-hidden /> {title}</DialogTitle>
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {approval ? (
               <Badge variant="success" title={`اعتماد ${approval.approver ?? ''}`}><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge>
             ) : (
               <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>
             )}
-            <button className="modal-close" onClick={onClose} title="إغلاق"><Icon.close size={ICON_MD} aria-hidden /></button>
           </div>
         </div>
 
@@ -224,8 +222,8 @@ export default function DraftEditor({
             {busy ? '…' : dirty ? 'حفظ نسخة جديدة' : 'النسختان متطابقتان'}
           </button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
     </>
   );
 }

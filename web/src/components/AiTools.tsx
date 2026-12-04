@@ -14,10 +14,10 @@ import { useEffect, useState } from 'react';
 import { api, McpConnection, McpGuest } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import ErrorBox from './ErrorBox';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 /** «مربوط» أو «غير مربوط» — أيقونة ونصّ، لا لونٌ وحده (§6). */
 function StatusPill({ status }: { status: 'connected' | 'not_connected' }) {
@@ -177,15 +177,11 @@ export function AiToolsMember() {
 
 /** تأكيدُ حذف الضيف — يسمّي الأثر: كلُّ ربطٍ له يُلغى فوراً (§١٥). */
 function RemoveGuestModal({ guest, onCancel, onConfirm }: { guest: McpGuest; onCancel: () => void; onConfirm: () => void }) {
-  useModalDismiss(onCancel);
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-card intake" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">حذف</span>
-          <button className="modal-close" onClick={onCancel} title="إغلاق">
-            <Icon.close size={ICON_MD} aria-hidden />
-          </button>
+          <DialogTitle className="modal-title">حذف</DialogTitle>
         </div>
         <div className="modal-body intake-body">
           <p className="mcp-muted">
@@ -201,8 +197,8 @@ function RemoveGuestModal({ guest, onCancel, onConfirm }: { guest: McpGuest; onC
             حذف
           </button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

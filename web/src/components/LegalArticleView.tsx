@@ -13,9 +13,9 @@ import { DiffText } from '../lib/diff';
 import { formatDualDate, formatNumber, isolate } from '../lib/format';
 import { splitLegalText } from '../lib/legalText';
 import { Icon, ICON_SM } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge, type BadgeProps } from '../naf/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
@@ -407,7 +407,6 @@ export function AmendmentWindow({ id, onClose }: { id: string; onClose: () => vo
   }, [id]);
 
   // `Esc` تُغلق كما يُغلق النقر خارجها — ومن فتحها بلوحة المفاتيح يُغلقها بها.
-  useModalDismiss(onClose);
 
   const TABS: [typeof tab, string, keyof typeof Icon][] = [
     ['log', 'سجل التعديلات', 'amendmentLog'],
@@ -416,13 +415,10 @@ export function AmendmentWindow({ id, onClose }: { id: string; onClose: () => vo
   ];
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card amendment-card" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card amendment-card max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">سجل التعديلات</span>
-          <button className="modal-close" onClick={onClose} title="إغلاق" aria-label="إغلاق">
-            <Icon.close size={ICON_SM} aria-hidden />
-          </button>
+          <DialogTitle className="modal-title">سجل التعديلات</DialogTitle>
         </div>
 
         <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-h-0 flex-1 gap-0">
@@ -446,8 +442,8 @@ export function AmendmentWindow({ id, onClose }: { id: string; onClose: () => vo
           {data && tab === 'original' ? <OriginalTab data={data} /> : null}
         </TabsContent>
         </Tabs>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

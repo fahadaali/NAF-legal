@@ -3,9 +3,9 @@ import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
 import { api, ConsultConfig } from '../lib/api';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { useReplyLength, REPLY_LENGTHS } from '../lib/replyLength';
 import ErrorBox from './ErrorBox';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 // نافذة إدخال البيانات الأولية ورفع الملف قبل الدخول إلى المحادثة
 export default function IntakeModal({
@@ -18,7 +18,6 @@ export default function IntakeModal({
   /** ومعها معرِّفاتُ ما رُفع: تُختم برسالة البدء كما تُختم مرفقاتُ أيّ دور. */
   onStart: (conversationId: string, message: string, attachmentIds: string[]) => void;
 }) {
-  useModalDismiss(onClose);
   const [values, setValues] = useState<Record<string, string>>({});
   /* ملفاتٌ لا ملف: المستندات المؤيِّدة وصفحاتُ الحكم المصوَّرة تأتي متعدّدة.
      وكلُّ اختيارٍ يُضاف إلى ما سبقه ولا يستبدله، فيُجمع من أكثر من مجلّد. */
@@ -96,11 +95,10 @@ export default function IntakeModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card intake" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">{config.label} — البيانات الأولية</span>
-          <button className="modal-close" onClick={onClose} title="إغلاق"><Icon.close size={ICON_MD} aria-hidden /></button>
+          <DialogTitle className="modal-title">{config.label} — البيانات الأولية</DialogTitle>
         </div>
 
         <div className="modal-body intake-body">
@@ -210,8 +208,8 @@ export default function IntakeModal({
             {busy ? 'جارٍ بدء الاستشارة' : <>بدء الاستشارة <Icon.next size={ICON_SM} aria-hidden /></>}
           </button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

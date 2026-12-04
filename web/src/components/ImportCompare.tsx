@@ -9,9 +9,9 @@ import { useState } from 'react';
 import { type LegalImportDiff } from '../lib/api';
 import { formatNumber } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 /** ألفاظ الحالة كما تظهر في بقيّة اللوحة — لا لفظان لمعنى واحد. */
 const STATUS_LABELS: Record<string, string> = { active: 'ساري', amended: 'معدَّل', repealed: 'ملغى' };
@@ -39,21 +39,17 @@ export function ImportCompare({
   onApply: () => void;
   onCancel: () => void;
 }) {
-  useModalDismiss(onCancel);
   // «مقارنة» تُظهر التفصيل، و«استبدال» تعتمد بلا قراءته. والافتراض العرض:
   // من فتح النافذة أصلاً لأن في الملف ما يمسّ قائماً.
   const [detailed, setDetailed] = useState(false);
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-card intake" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">
+          <DialogTitle className="modal-title">
             هذا النظام مستورد سابقاً — <bdi>{filename}</bdi>
-          </span>
-          <button className="modal-close" onClick={onCancel} title="إغلاق" aria-label="إغلاق">
-            <Icon.close size={ICON_SM} aria-hidden />
-          </button>
+          </DialogTitle>
         </div>
 
         <div className="modal-body intake-body">
@@ -150,7 +146,7 @@ export function ImportCompare({
           <button className="btn-sm primary" onClick={onApply}>اعتماد</button>
           <button className="btn-sm" onClick={onCancel}>إلغاء</button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

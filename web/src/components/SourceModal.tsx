@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 import { api, type Citation, type LegalArticle } from '../lib/api';
 import { ArticleCard, LawTags, groupWithAttachments } from './LegalArticleView';
 import { Icon, ICON_SM } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 /** رقم المادة من الاستشهاد. القديم لا يحمله إلا داخل «المادة ٧٧». */
 function articleNoOf(c: Citation): string | undefined {
@@ -91,7 +91,6 @@ export default function SourceModal({ citation, onClose }: { citation: Citation;
   }, [citation]);
 
   // `Esc` تُغلق كما يُغلق النقر خارجها — كما في نافذة سجلّ التعديلات.
-  useModalDismiss(onClose);
 
   const first = articles?.[0];
   // النافذ اليوم يسبق ما حُفظ في الاستشهاد: المادة قد تكون عُدِّلت بعده.
@@ -106,19 +105,16 @@ export default function SourceModal({ citation, onClose }: { citation: Citation;
   const issued = issueDate && issueDateHijri ? `${issueDate} (${issueDateHijri})` : issueDate || issueDateHijri;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card source-card" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card source-card max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">
+          <DialogTitle className="modal-title">
             {citation.source === 'external' ? (
               <><Icon.fiqhGrounding size={ICON_SM} aria-hidden /> التأصيل الفقهي</>
             ) : (
               <><Icon.officialSource size={ICON_SM} aria-hidden /> المصدر</>
             )}
-          </span>
-          <button className="modal-close" onClick={onClose} title="إغلاق" aria-label="إغلاق">
-            <Icon.close size={ICON_SM} aria-hidden />
-          </button>
+          </DialogTitle>
         </div>
 
         <div className="modal-body source-body">
@@ -178,7 +174,7 @@ export default function SourceModal({ citation, onClose }: { citation: Citation;
             </a>
           </div>
         ) : null}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

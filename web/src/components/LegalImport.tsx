@@ -23,9 +23,9 @@ import { ImportCompare } from './ImportCompare';
 import { formatDate } from '../lib/format';
 import { formatNumber } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 /**
  * أسطر الدفعة الواحدة.
@@ -220,17 +220,13 @@ function FinalizeConfirm({
   onApply: () => void;
   onCancel: () => void;
 }) {
-  useModalDismiss(onCancel);
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-card confirm-card" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+      <DialogContent className="modal-card confirm-card max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">
+          <DialogTitle className="modal-title">
             حذف ما غاب عن الملف — <bdi>{filename}</bdi>
-          </span>
-          <button className="modal-close" onClick={onCancel} title="إغلاق" aria-label="إغلاق">
-            <Icon.close size={ICON_SM} aria-hidden />
-          </button>
+          </DialogTitle>
         </div>
         <div className="modal-body confirm-body">
           <p>
@@ -242,8 +238,8 @@ function FinalizeConfirm({
           <button className="btn-sm" onClick={onCancel}>إلغاء</button>
           <button className="btn-sm" onClick={onApply}>حذف</button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
