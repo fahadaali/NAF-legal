@@ -22,7 +22,7 @@ import type { ThemeChoice } from '../naf/ui/theme-toggle';
    - عند الاختيار من قائمة الحساب: يُطبَّق فوراً ثم يُكتب. وفشلُ الكتابة لا
      يُعوَّض بنسخةٍ هنا: القراءة التالية تعيد ما في الحساب.
 
-   وهذا الملف يحلّ محلّ `lib/theme.ts` في الواجهة. */
+   وهذا الملف حلّ محلّ `lib/theme.ts`، وقد حُذف. */
 
 export function useAccountAppearance(signedIn: boolean): {
   theme: ThemeChoice;
