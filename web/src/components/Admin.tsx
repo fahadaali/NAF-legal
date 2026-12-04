@@ -16,6 +16,7 @@ import { spendTypeLabel, usageKindLabel } from '../lib/labels';
 import { labelIfKnown } from '../lib/consultations';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../naf/ui/dialog';
 import { Badge } from '../naf/ui/badge';
+import { useConfirm, usePrompt } from './ConfirmDialog';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -415,6 +416,7 @@ function KbContent({
   docs: KbDocs | null;
   onChange: () => void;
 }) {
+  const [confirmAction, confirmDialog] = useConfirm();
   const [versionsFor, setVersionsFor] = useState<string | null>(null);
   const [viewer, setViewer] = useState<ViewerTarget | null>(null);
 
@@ -424,13 +426,14 @@ function KbContent({
   };
 
   const del = async (id: string) => {
-    if (!confirm('حذف هذه الوثيقة ومتجهاتها؟')) return;
+    if (!(await confirmAction({ title: 'حذف هذه الوثيقة ومتجهاتها', action: 'حذف' }))) return;
     await api.deleteKbDocument(id);
     onChange();
   };
 
   return (
     <div>
+      {confirmDialog}
       <div className="kb-section">الأنظمة المستوردة</div>
       <LegalLaws stats={stats} />
 
@@ -575,7 +578,7 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
       }
       onAdded();
     } catch (e: any) {
-      alert(e.message ?? 'فشل الرفع');
+      alert(e.message ?? 'تعذّر الرفع. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -595,7 +598,7 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
       setPasteTitle('');
       onAdded();
     } catch (e: any) {
-      alert(e.message ?? 'فشل الحفظ');
+      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -708,6 +711,7 @@ const REQUEST_FILTERS: [string, string][] = [
 ];
 
 function RequestsTab({ onChange }: { onChange: () => void }) {
+  const [askValue, valueDialog] = usePrompt();
   const [requests, setRequests] = useState<RegulationRequest[]>([]);
   const [filter, setFilter] = useState('pending');
   const [busy, setBusy] = useState<string | null>(null);
@@ -718,11 +722,12 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
   }, [filter]);
 
   const decide = async (r: RegulationRequest, status: 'approved' | 'rejected') => {
-    const note = prompt(
-      status === 'approved'
-        ? 'ملاحظة لمقدّم الطلب (اختياري):'
-        : 'سبب الرفض لمقدّم الطلب (اختياري):'
-    );
+    const note = await askValue({
+      title: status === 'approved' ? 'اعتماد' : 'رفض',
+      label: status === 'approved' ? 'ملاحظة لمقدّم الطلب (اختياري)' : 'سبب الرفض لمقدّم الطلب (اختياري)',
+      action: status === 'approved' ? 'اعتماد' : 'رفض',
+      optional: true,
+    });
     if (note === null) return; // ألغى المسؤول
     setBusy(r.id);
     try {
@@ -738,6 +743,7 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
 
   return (
     <div>
+      {valueDialog}
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 0 }}>
         أنظمة ولوائح طلب المستخدمون إضافتها إلى قاعدة المعرفة — من داخل المحادثة عند تعذّر الإسناد، أو من صفحة الدعم.
         بعد الاعتماد ارفع النظام من تبويب «قاعدة المعرفة».
@@ -839,10 +845,10 @@ function TrackingTab() {
     setScanning(true);
     try {
       const r = await api.scanTracking();
-      alert(`اكتمل الفحص: فُحص ${isolate(r.checked)} نظامًا، وُضِعت علامة على ${isolate(r.flagged)}.`);
+      alert(`تم الفحص — فُحص ${isolate(r.checked)} نظاماً، ${isolate(r.flagged)} منها تحتاج تحديثاً`);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'فشل الفحص');
+      alert(e.message ?? 'تعذّر الفحص. أعد المحاولة بعد قليل');
     } finally {
       setScanning(false);
     }
@@ -855,11 +861,11 @@ function TrackingTab() {
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> {TRACKING_SOURCES_NOTE} يفحص النظام دوريًا (يوميًا) كل نظام في قاعدة المعرفة مقابل هذه المصادر لرصد التعديلات، ويضع علامة «يحتاج مراجعة».</p>
       <div className="admin-actions">
         <button className="btn-sm primary" onClick={scan} disabled={scanning}>
-          {scanning ? <><span className="spinner" /> جارٍ الفحص…</> : <><Icon.refresh size={ICON_SM} aria-hidden /> تشغيل فحص التتبّع الآن</>}
+          {scanning ? <><span className="spinner" /> جارٍ الفحص</> : <><Icon.refresh size={ICON_SM} aria-hidden /> تشغيل فحص التتبّع الآن</>}
         </button>
       </div>
 
-      <div className="section-title">أنظمة تحتاج تحديثًا</div>
+      <div className="section-title">أنظمة تحتاج تحديثاً</div>
       {data.needs_update.length === 0 ? (
         <div className="empty-state">لا تنبيهات جديدة. كل الأنظمة محدَّثة.</div>
       ) : (
@@ -929,6 +935,7 @@ const FINDING_LEVEL: Record<number, { label: string; variant: 'destructive' | 'w
  * رُصد — والاستبعاد لما لا يستحقّ، كنافذةٍ قديمة لم تُربط بمادة منذ السحب.
  */
 function UpdateChecksSection() {
+  const [askValue, valueDialog] = usePrompt();
   const [data, setData] = useState<UpdateChecksView | null>(null);
   const [busy, setBusy] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
@@ -946,11 +953,11 @@ function UpdateChecksSection() {
       alert(
         r.duplicate
           ? `هذا التقرير مرفوعٌ من قبل (${isolate(r.run)}).`
-          : `تم الرفع: بنود جديدة ${isolate(r.added)} · محدَّثة ${isolate(r.updated)} · أُغلقت ${isolate(r.resolved)} · مواد عليها تنبيه ${isolate(r.notices)}.`
+          : `تم رفع التقرير — ${isolate(r.added)} بنود جديدة، ${isolate(r.updated)} محدَّثة، ${isolate(r.resolved)} أُغلقت، ${isolate(r.notices)} مواد عليها تنبيه`
       );
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر رفع التقرير');
+      alert(e.message ?? 'تعذّر رفع التقرير. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
       if (fileInput.current) fileInput.current.value = '';
@@ -958,13 +965,13 @@ function UpdateChecksSection() {
   };
 
   const dismiss = async (f: UpdateFinding) => {
-    const note = prompt('سبب الاستبعاد (اختياري) — يُرفع تنبيه البند، ولا يعود ما دام المرصودُ نفسه.');
+    const note = await askValue({ title: 'استبعاد', label: 'سبب الاستبعاد (اختياري) — يُرفع تنبيه البند، ولا يعود ما دام المرصودُ نفسه', action: 'استبعاد', optional: true });
     if (note === null) return;
     try {
       await api.dismissUpdateFinding(f.id, note.trim() || null);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الاستبعاد');
+      alert(e.message ?? 'تعذّر الاستبعاد. أعد المحاولة بعد قليل');
     }
   };
 
@@ -973,7 +980,7 @@ function UpdateChecksSection() {
       await api.reopenUpdateFinding(f.id);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر فتح البند');
+      alert(e.message ?? 'تعذّر فتح البند. أعد المحاولة بعد قليل');
     }
   };
 
@@ -983,6 +990,7 @@ function UpdateChecksSection() {
 
   return (
     <div>
+      {valueDialog}
       <div className="section-title">الفحص الشهري للأنظمة المستوردة</div>
       <p className="source-note">
         <Icon.officialSource size={ICON_SM} aria-hidden /> يُرفع هنا تقرير الفحص الشهري من مشروع الاستيراد
@@ -1112,6 +1120,7 @@ function UpdateChecksSection() {
 }
 
 function UsersTab() {
+  const [confirmAction, confirmDialog] = useConfirm();
   const [users, setUsers] = useState<any[]>([]);
   const load = () => api.users().then((r) => setUsers(r.users)).catch(() => {});
   useEffect(() => {
@@ -1126,12 +1135,13 @@ function UsersTab() {
      «الأعضاء» — وهناك موضعُ سحب الوصول. وهذا يُخلي الحذفَ لبقايا ما قبل
      الربط وحدها: سجلٌّ لا عضو له ولا عملَ معلَّق عليه. */
   const del = async (id: string) => {
-    if (!confirm('حذف سجلّ الهوية هذا نهائيًا؟')) return;
+    if (!(await confirmAction({ title: 'حذف سجلّ الهوية هذا نهائياً', action: 'حذف' }))) return;
     try { await api.deleteUser(id); load(); } catch (e: any) { alert(e.message); }
   };
 
   return (
     <div>
+      {confirmDialog}
       {/* بعد الدخول الموحّد: هذا الجدول سجلّ الهوية المحلية وحده. الأعضاء
           يصلون من المركز، والصلاحية تُقرَّر في شاشة «الأعضاء» من `members`،
           و`users.role` أدناه لم يعد يقرّر وصولاً — فأُزيل تحريره من هنا
@@ -1184,7 +1194,7 @@ function VersionUpload({ docId, version, onDone }: { docId: string; version: num
       if (!res.ok) throw new Error((await res.json()).error);
       onDone();
     } catch (e: any) {
-      alert(e.message ?? 'فشل رفع النسخة');
+      alert(e.message ?? 'تعذّر رفع النسخة. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -1206,7 +1216,7 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
     api.kbVersions(docId).then((r) => setVersions(r.versions)).catch(() => setVersions([]));
   }, [docId]);
   if (versions === null) return <span className="spinner" />;
-  if (!versions.length) return <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا إصدارات سابقة — هذه النسخة الأولى.</span>;
+  if (!versions.length) return <span style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا إصدارات سابقة بعد. يُؤرشف الإصدار الحالي عند رفع نسخة أحدث</span>;
   const view = (v: any) =>
     onView({
       title: `إصدار ${v.version}`,
@@ -1221,7 +1231,7 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
         {versions.map((v) => (
           <li key={v.id} style={{ margin: '5px 0' }}>
             الإصدار {v.version}
-            {v.effective_from ? ` · سريان من ${v.effective_from}` : ''}
+            {v.effective_from ? ` · نافذ من ${v.effective_from}` : ''}
             {v.effective_to ? ` · حتى ${v.effective_to}` : ' · (سارية)'}
             {v.note ? ` — ${v.note}` : ''}
             {'  '}
@@ -1240,7 +1250,7 @@ function NewsTab() {
   useEffect(() => { load(); }, []);
   const scan = async () => {
     setScanning(true);
-    try { const r = await api.scanNews(); alert(`تم رصد ${isolate(r.found)} عنصرًا جديدًا.`); load(); }
+    try { const r = await api.scanNews(); alert(`تم الرصد — ${isolate(r.found)} عنصراً جديداً`); load(); }
     catch (e: any) { alert(e.message ?? 'فشل'); } finally { setScanning(false); }
   };
   return (
@@ -1248,7 +1258,7 @@ function NewsTab() {
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> يُرصد الجديد والمحدَّث من: جريدة أم القرى (خلاصة RSS رسمية) · هيئة الخبراء بمجلس الوزراء · المركز الوطني للوثائق والمحفوظات.</p>
       <div className="admin-actions">
         <button className="btn-sm primary" onClick={scan} disabled={scanning}>
-          {scanning ? <><span className="spinner" /> جارٍ الرصد…</> : <><Icon.refresh size={ICON_SM} aria-hidden /> رصد الأنظمة الجديدة والمحدَّثة</>}
+          {scanning ? <><span className="spinner" /> جارٍ الرصد</> : <><Icon.refresh size={ICON_SM} aria-hidden /> رصد الأنظمة الجديدة والمحدَّثة</>}
         </button>
       </div>
       {news.length === 0 ? (
@@ -1533,7 +1543,7 @@ function AnalyticsTab() {
   const t = data.totals ?? {};
   return (
     <div>
-      <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>آخر 30 يومًا</p>
+      <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>آخر 30 يوماً</p>
       <div className="stat-row">
         <div className="stat-card"><div className="stat-val"><bdi>{formatNumber(Number(t.events) || 0)}</bdi></div><div className="stat-lbl">عملية</div></div>
         <div className="stat-card"><div className="stat-val"><bdi>{formatNumber(Number(t.in_tok) + Number(t.out_tok))}</bdi></div><div className="stat-lbl">إجمالي الرموز</div></div>
@@ -1554,7 +1564,7 @@ function AnalyticsTab() {
 
       {/* الأدوات تُنفق على النموذج ولا تُنشئ محادثة، فتقع في هذا العمود مع
           الاستشارات — ولذلك «النوع» لا «نوع الاستشارة». */}
-      <div className="section-title">أكثر أنواع الاستشارات طلبًا</div>
+      <div className="section-title">أكثر أنواع الاستشارات طلباً</div>
       <div className="table-scroll">
         <table className="data-table">
           <thead><tr><th>النوع</th><th>العدد</th></tr></thead>
@@ -1603,9 +1613,9 @@ function SettingsTab() {
       if (f.type.includes('svg')) fd.append('raster', await rasterizeSvg(f), 'letterhead.png');
       const res = await fetch('/api/admin/letterhead', { method: 'POST', body: fd, credentials: 'same-origin' });
       if (!res.ok) throw new Error((await res.json()).error);
-      alert('تم رفع رأسية الشركة. ستظهر في مخرجات Word و PDF.');
+      alert('تم رفع الترويسة. تظهر في مخرجات Word وPDF');
       api.settings().then((r) => setSettings(r.settings));
-    } catch (e: any) { alert(e.message ?? 'فشل الرفع'); } finally { setUploading(false); }
+    } catch (e: any) { alert(e.message ?? 'تعذّر الرفع. أعد المحاولة بعد قليل'); } finally { setUploading(false); }
   };
 
   // يفتح صفحة طباعة بالقالب الحالي — تُراجَع الهوامش قبل تصدير مسودّة حقيقية
@@ -1768,7 +1778,7 @@ function DocTemplateFields() {
       setT(r.template);
       alert('تم الحفظ.');
     } catch (e: any) {
-      alert(e.message ?? 'فشل الحفظ');
+      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
     } finally {
       setSaving(false);
     }
@@ -1846,7 +1856,7 @@ function AiCheck() {
   return (
     <div>
       <button className="btn-sm primary" onClick={run} disabled={busy}>
-        {busy ? <><span className="spinner" /> جارٍ الفحص…</> : 'فحص Workers AI'}
+        {busy ? <><span className="spinner" /> جارٍ الفحص</> : 'فحص Workers AI'}
       </button>
       {result && <p style={{ marginTop: 'var(--space-2)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>{result}</p>}
     </div>
@@ -1879,7 +1889,7 @@ function ClaudeCheck() {
   return (
     <div>
       <button className="btn-sm primary" onClick={run} disabled={busy}>
-        {busy ? <><span className="spinner" /> جارٍ الفحص…</> : 'فحص Claude'}
+        {busy ? <><span className="spinner" /> جارٍ الفحص</> : 'فحص Claude'}
       </button>
       {checks?.map((r) => (
         <p key={r.model} className="source-note">
@@ -2023,10 +2033,10 @@ function SourcesTab() {
       if (res.url) { window.location.assign(res.url); return; }
       /* الخطوات تُعرض بالترتيب: يُعرف أين وقف لا أنه وقف. */
       const trail = res.steps.length ? ` — ${res.steps.join(' · ')}` : '';
-      setMsg(res.ok ? `${r.label}: مربوط${trail}` : `${r.label}: ${res.error ?? 'تعذّر التفويض'}${trail}`);
+      setMsg(res.ok ? `${r.label}: مربوط${trail}` : `${r.label}: ${res.error ?? 'تعذّر التفويض. أعد المحاولة بعد قليل'}${trail}`);
       await load();
     } catch (e: any) {
-      setMsg(e.message ?? 'تعذّر التفويض');
+      setMsg(e.message ?? 'تعذّر التفويض. أعد المحاولة بعد قليل');
     } finally { setBusy(''); }
   };
 

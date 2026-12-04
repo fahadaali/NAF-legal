@@ -288,7 +288,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
                 {g.status === 'unconfigured' ? 'المصدر غير مربوط' : 'تعذّر الوصول إلى المصدر'}
               </p>
             ) : !g.hits.length ? (
-              <p className="muted-line">لا نتائج في هذا المصدر</p>
+              <p className="muted-line">لا نتائج في هذا المصدر. جرّب كلمات أخرى</p>
             ) : (
               g.hits.map((h, i) => (
                 <article key={i} className="legal-article">

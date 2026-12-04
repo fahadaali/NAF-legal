@@ -353,7 +353,7 @@ export function LegalImport() {
     const text = await file.text();
     const lines = text.split('\n').map((l) => l.trimEnd()).filter((l) => l.trim());
     if (!lines.length) {
-      return { name: file.name, ok: false, inserted: 0, updated: 0, report: { ok: false, error: 'لا سطور في الملف' } };
+      return { name: file.name, ok: false, inserted: 0, updated: 0, report: { ok: false, error: 'الملف فارغ. اختر ملفاً آخر' } };
     }
     const parts = splitParts(lines);
     const options = resume?.options ?? { buildEmbed, partial, correction };

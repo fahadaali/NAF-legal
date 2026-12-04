@@ -1092,7 +1092,7 @@ async function reqHeld<T>(path: string, opts: RequestInit | (() => RequestInit) 
   });
   throwIfSessionExpired(res, data);
   if (handleAuthRedirect(res, data)) return pending<T>();
-  if (!res.ok) throw new Error((data as any).error ?? 'خطأ في الاتصال');
+  if (!res.ok) throw new Error((data as any).error ?? 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة');
   return data as T;
 }
 
@@ -1202,7 +1202,7 @@ export const api = {
     const res = await fetch(`/api/files/upload/${conversationId}`, { method: 'POST', body: fd, credentials: 'same-origin' });
     const data = await res.json().catch(() => ({}));
     if (handleAuthRedirect(res, data)) return pending<any>();
-    if (!res.ok) throw new Error((data as any).error ?? 'فشل الرفع');
+    if (!res.ok) throw new Error((data as any).error ?? 'تعذّر الرفع. أعد المحاولة بعد قليل');
     return data as { id: string; filename: string; size: number; mime: string; parse_status: ParseStatus };
   },
   /** حال المرفق — تُسأل ما دامت الشارة تدور. */
@@ -1645,7 +1645,7 @@ export const api = {
     const res = await fetch('/api/tools/transcribe', { method: 'POST', body: blob, credentials: 'same-origin' });
     const data = await res.json().catch(() => ({}));
     if (handleAuthRedirect(res, data)) return pending<{ text: string }>();
-    if (!res.ok) throw new Error((data as any).error ?? 'فشل التفريغ');
+    if (!res.ok) throw new Error((data as any).error ?? 'تعذّر التفريغ الصوتي. أعد المحاولة بعد قليل');
     return data as { text: string };
   },
 };
@@ -1744,11 +1744,11 @@ export async function streamChat(
   });
 
   if (!res.ok || !res.body) {
-    const err = await res.json().catch(() => ({ error: 'خطأ في الاتصال' }));
+    const err = await res.json().catch(() => ({ error: 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة' }));
     // الجلسة تنتهي أثناء محادثة مفتوحة أكثر مما تنتهي بين نداءين: البثّ هو
     // أطول ما يبقى مفتوحاً. فيُقرأ فرعا المنع هنا كما يُقرآن في `req`.
     if (handleAuthRedirect(res, err)) return;
-    handlers.onError?.((err as any).error ?? 'خطأ في التوليد');
+    handlers.onError?.((err as any).error ?? 'تعذّر التوليد. أعد المحاولة بعد قليل');
     return;
   }
 
@@ -1787,7 +1787,7 @@ export async function streamChat(
         else if (event === 'regulations') handlers.onRegulations?.(data.missing ?? []);
         else if (event === 'title') {
           if (data.title) handlers.onTitle?.(data.title);
-        } else if (event === 'error') handlers.onError?.(data.error ?? 'تعذّر التوليد');
+        } else if (event === 'error') handlers.onError?.(data.error ?? 'تعذّر التوليد. أعد المحاولة بعد قليل');
         else if (event === 'done') finish();
       } catch {}
     }

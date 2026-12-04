@@ -121,7 +121,7 @@ app.post('/import', requireAdmin, async (c) => {
   if (!bytes.byteLength) return c.json({ error: 'الملف فارغ' }, 400);
 
   const parsed = parseJsonl(bytes, { buildEmbedText });
-  if (!parsed.total) return c.json({ error: 'لا سطور في الملف' }, 400);
+  if (!parsed.total) return c.json({ error: 'الملف فارغ. اختر ملفاً آخر' }, 400);
 
   const report = {
     lines: parsed.total,

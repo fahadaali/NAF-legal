@@ -3,6 +3,7 @@ import { api } from '../lib/api';
 import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
+import { useConfirm } from './ConfirmDialog';
 
 interface Clause {
   id: string;
@@ -21,6 +22,7 @@ export default function ClauseLibrary({
   onPick?: (clause: Clause) => void;
   onClose?: () => void;
 }) {
+  const [confirmAction, confirmDialog] = useConfirm();
   useModalDismiss(onClose);
   const [items, setItems] = useState<Clause[]>([]);
   const [q, setQ] = useState('');
@@ -45,7 +47,7 @@ export default function ClauseLibrary({
       setEditing(null);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'فشل الحفظ');
+      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -96,7 +98,7 @@ export default function ClauseLibrary({
               ) : (
                 <>
                   <button className="btn-sm" onClick={() => startEdit(cl)}>تعديل</button>
-                  <button className="btn-sm" onClick={() => confirm('حذف البند؟') && api.deleteClause(cl.id).then(load)}>حذف</button>
+                  <button className="btn-sm" onClick={async () => { if (await confirmAction({ title: 'حذف البند', action: 'حذف' })) api.deleteClause(cl.id).then(load); }}>حذف</button>
                 </>
               )}
             </div>
@@ -106,9 +108,11 @@ export default function ClauseLibrary({
     </>
   );
 
-  if (mode === 'admin') return <div>{body}</div>;
+  if (mode === 'admin') return <div>{confirmDialog}{body}</div>;
 
   return (
+    <>
+    {confirmDialog}
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card intake" {...modalCardProps}>
         <div className="modal-head">
@@ -118,5 +122,6 @@ export default function ClauseLibrary({
         <div className="modal-body" style={{ padding: 'var(--space-4)' }}>{body}</div>
       </div>
     </div>
+    </>
   );
 }

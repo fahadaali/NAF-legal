@@ -4,6 +4,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
+import { useConfirm } from './ConfirmDialog';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
@@ -41,6 +42,7 @@ export function DeadlineStatus({ status, dueDate }: { status: string; dueDate: s
 }
 
 export default function Deadlines() {
+  const [confirmAction, confirmDialog] = useConfirm();
   const [items, setItems] = useState<any[]>([]);
   const [status, setStatus] = useState('open');
   const [form, setForm] = useState({ title: '', kind: 'اعتراض', base_date: '', days: '', due_date: '', notes: '' });
@@ -79,10 +81,11 @@ export default function Deadlines() {
 
   return (
     <div className="admin-wrap">
+      {confirmDialog}
       <div className="admin-inner">
         <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>المواعيد النظامية</h1>
         <p className="source-note">
-          تُحفظ المواعيد بالتقويمين الميلادي والهجري (أم القرى)، ويُنبّهك النظام تلقائيًا قبل ٧ و٣ ويوم واحد من الاستحقاق، وعند فوات الميعاد.
+          تُحفظ المواعيد بالتقويمين الميلادي والهجري (أم القرى)، ويُنبّهك النظام تلقائياً قبل <bdi>{formatNumber(7)}</bdi> أيام و<bdi>{formatNumber(3)}</bdi> أيام ويوم واحد من الاستحقاق، وعند فوات الميعاد.
         </p>
 
         <div className="section-title">إضافة موعد</div>
@@ -131,7 +134,7 @@ export default function Deadlines() {
                         {d.status === 'open' && (
                           <button className="btn-sm" onClick={() => api.setDeadlineStatus(d.id, 'done').then(load)}>إنجاز</button>
                         )}{' '}
-                        <button className="btn-sm" onClick={() => confirm('حذف الموعد؟') && api.deleteDeadline(d.id).then(load)}>حذف</button>
+                        <button className="btn-sm" onClick={async () => { if (await confirmAction({ title: 'حذف الموعد', action: 'حذف' })) api.deleteDeadline(d.id).then(load); }}>حذف</button>
                       </td>
                     </tr>
                   );

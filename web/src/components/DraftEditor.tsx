@@ -5,6 +5,7 @@ import { formatDate, formatTime, isolate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
+import { useConfirm, usePrompt } from './ConfirmDialog';
 
 interface Version {
   id: string;
@@ -31,6 +32,8 @@ export default function DraftEditor({
   onClose: () => void;
   onSaved: (content: string) => void;
 }) {
+  const [confirmAction, confirmDialog] = useConfirm();
+  const [askValue, valueDialog] = usePrompt();
   useModalDismiss(onClose);
   const [tab, setTab] = useState<'edit' | 'preview' | 'versions'>('edit');
   const [content, setContent] = useState('');
@@ -65,9 +68,9 @@ export default function DraftEditor({
       setOriginal(content);
       onSaved(content);
       await load();
-      alert('تم حفظ نسخة جديدة من المسودّة.');
+      alert('تم حفظ النسخة');
     } catch (e: any) {
-      alert(e.message ?? 'فشل الحفظ');
+      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -80,7 +83,7 @@ export default function DraftEditor({
       await api.approveDraft(messageId);
       await load();
     } catch (e: any) {
-      alert(e.message ?? 'فشل الاعتماد');
+      alert(e.message ?? 'تعذّر الاعتماد. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -97,36 +100,38 @@ export default function DraftEditor({
   };
 
   const proofread = async () => {
-    if (!confirm('تدقيق لغوي للنص الحالي؟ ستُستبدل النسخة في المحرّر (احفظها بعدها).')) return;
+    if (!(await confirmAction({ title: 'التدقيق اللغوي', description: 'سيُستبدل نصّ المحرّر بالنصّ المدقَّق. احفظه بعدها لتبقى نسخةً', action: 'تدقيق' }))) return;
     setBusy(true);
     try {
       const r = await api.proofread(content);
       setContent(r.result);
       setTab('edit');
     } catch (e: any) {
-      alert(e.message ?? 'فشل التدقيق');
+      alert(e.message ?? 'تعذّر التدقيق اللغوي. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
   };
 
   const alternative = async () => {
-    const instruction = prompt('توجيه إضافي للصياغة البديلة (اختياري):') ?? undefined;
+    const answer = await askValue({ title: 'صياغة بديلة', label: 'توجيه إضافي للصياغة البديلة (اختياري)', action: 'توليد', optional: true });
+    if (answer === null) return;
+    const instruction = answer.trim() || undefined;
     setBusy(true);
     try {
       await api.draftAlternative(messageId, instruction);
       await load();
       setTab('versions');
-      alert('تم إنشاء صياغة بديلة — قارنها في تبويب النُسخ واستعدها إن أعجبتك.');
+      alert('تم توليد صياغة بديلة. قارنها في تبويب النسخ واستعدها إن ناسبتك');
     } catch (e: any) {
-      alert(e.message ?? 'فشل التوليد البديل');
+      alert(e.message ?? 'تعذّر توليد الصياغة البديلة. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
   };
 
   const restore = async (v: Version) => {
-    if (!confirm(`استعادة النسخة ${isolate(v.version)}؟ ستُحفظ كنسخة أحدث.`)) return;
+    if (!(await confirmAction({ title: 'استعادة النسخة', description: 'ستُحفظ كنسخة أحدث', action: 'استعادة' }))) return;
     setBusy(true);
     try {
       const r = await api.restoreDraft(messageId, v.id);
@@ -141,13 +146,15 @@ export default function DraftEditor({
   };
 
   return (
+    <>
+    {confirmDialog}{valueDialog}
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" {...modalCardProps}>
         <div className="modal-head">
           <span className="modal-title"><Icon.edit size={ICON_SM} aria-hidden /> {title}</span>
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {approval ? (
-              <Badge variant="success" title={`اعتمدها ${approval.approver ?? ''}`}><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge>
+              <Badge variant="success" title={`اعتماد ${approval.approver ?? ''}`}><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge>
             ) : (
               <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>
             )}
@@ -178,7 +185,7 @@ export default function DraftEditor({
             <div className="msg-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(content) }} />
           ) : (
             <div>
-              {versions.length === 0 && <div className="empty-state">لا نُسخ محفوظة بعد. تُحفظ النسخة تلقائياً عند كل تعديل.</div>}
+              {versions.length === 0 && <div className="empty-state">لا نسخ سابقة بعد. تُحفظ نسخة مع كل تعديل</div>}
               {versions.map((v) => (
                 <div key={v.id} className="version-row">
                   <div>
@@ -210,11 +217,12 @@ export default function DraftEditor({
           )}
           <button className="btn-sm" onClick={onClose}>إغلاق</button>
           <button className="btn-primary" style={{ width: 'auto', padding: '11px 24px' }} onClick={save} disabled={busy || !dirty}>
-            {busy ? '…' : dirty ? 'حفظ نسخة جديدة' : 'لا تغييرات'}
+            {busy ? '…' : dirty ? 'حفظ نسخة جديدة' : 'النسختان متطابقتان'}
           </button>
         </div>
       </div>
     </div>
+    </>
   );
 }
 
@@ -237,7 +245,7 @@ function DiffView({ oldText, newText }: { oldText: string; newText: string }) {
             {r.kind === 'removed' ? '−' : '+'} {r.text}
           </div>
         ))}
-      {rows.every((r) => r.kind === 'same') && <div style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا فروق.</div>}
+      {rows.every((r) => r.kind === 'same') && <div style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>النسختان متطابقتان</div>}
     </div>
   );
 }

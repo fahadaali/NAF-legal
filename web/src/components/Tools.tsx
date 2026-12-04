@@ -5,6 +5,7 @@ import { formatDate } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { extractPdfText, readableLocally } from '../lib/extractText';
 import PeerReviewStatus from './PeerReviewStatus';
+import { useConfirm } from './ConfirmDialog';
 
 // أدوات قانونية مستقلّة: مقارنة نسختين + حاسبة المواعيد
 export default function Tools() {
@@ -33,6 +34,7 @@ export default function Tools() {
 }
 
 function Shares() {
+  const [confirmAction, confirmDialog] = useConfirm();
   const [shares, setShares] = useState<any[]>([]);
   const load = () => api.listShares().then((r) => setShares(r.shares)).catch(() => {});
   useEffect(() => { load(); }, []);
@@ -44,14 +46,15 @@ function Shares() {
     alert('تم نسخ رابط المراجعة. يفتحه زميلٌ له حساب في المنصة');
   };
   const del = async (id: string) => {
-    if (!confirm('حذف رابط المشاركة؟')) return;
+    if (!(await confirmAction({ title: 'حذف رابط المشاركة', action: 'حذف' }))) return;
     await api.deleteShare(id);
     load();
   };
 
-  if (shares.length === 0) return <div className="empty-state">لم تُنشئ روابط مراجعة بعد. استخدم «<Icon.share size={ICON_SM} aria-hidden /> مشاركة للمراجعة» أسفل أي مسودّة.</div>;
+  if (shares.length === 0) return <div className="empty-state">لم تُنشئ أي رابط مراجعة بعد. ابدأ من «<Icon.share size={ICON_SM} aria-hidden /> مشاركة للمراجعة» أسفل أي مسودة</div>;
   return (
     <div className="table-scroll">
+      {confirmDialog}
       <table className="data-table">
         <thead>
           <tr><th>المحادثة</th><th>المراجِع</th><th>الحالة</th><th>التعليقات</th><th>التاريخ</th><th></th></tr>
@@ -133,7 +136,7 @@ function Compare() {
       const r = await api.compare(ta, tb);
       setResult(r.result);
     } catch (e: any) {
-      alert(e.message ?? 'فشلت المقارنة');
+      alert(e.message ?? 'تعذّرت المقارنة. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -159,7 +162,7 @@ function Compare() {
         </div>
       </div>
       <button className="btn-primary" style={{ marginTop: 'var(--space-4)', width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
-        {busy ? 'جارٍ المقارنة…' : 'قارن النسختين'}
+        {busy ? 'جارٍ المقارنة' : 'مقارنة النسختين'}
       </button>
       {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
     </div>
@@ -179,7 +182,7 @@ function Deadlines() {
       const r = await api.deadlines(form);
       setResult(r.result);
     } catch (e: any) {
-      alert(e.message ?? 'فشل الحساب');
+      alert(e.message ?? 'تعذّر حساب المواعيد. أعد المحاولة بعد قليل');
     } finally {
       setBusy(false);
     }
@@ -201,7 +204,7 @@ function Deadlines() {
         <input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
       </div>
       <button className="btn-primary" style={{ width: 'auto', padding: '10px 24px' }} onClick={run} disabled={busy}>
-        {busy ? 'جارٍ الحساب…' : 'احسب المواعيد'}
+        {busy ? 'جارٍ الحساب' : 'حساب المواعيد'}
       </button>
       {result && <div className="msg-content" style={{ marginTop: 'var(--space-4)' }} dangerouslySetInnerHTML={{ __html: renderMarkdown(result) }} />}
     </div>
