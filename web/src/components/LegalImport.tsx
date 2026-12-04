@@ -27,6 +27,7 @@ import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 /**
  * أسطر الدفعة الواحدة.
@@ -236,8 +237,8 @@ function FinalizeConfirm({
           </p>
         </div>
         <div className="modal-foot">
-          <button className="btn-sm" onClick={onCancel}>إلغاء</button>
-          <button className="btn-sm" onClick={onApply}>حذف</button>
+          <Button variant="outline" size="sm" onClick={onCancel}>إلغاء</Button>
+          <Button variant="outline" size="sm" onClick={onApply}>حذف</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -635,9 +636,9 @@ export function LegalImport() {
               'انتهت جلسة دخولك. سجّل الدخول من جديد'
             )}
           </span>
-          <button className="btn-sm" onClick={() => renewSessionInWindow(held.login).then(held.resume)}>
+          <Button variant="outline" size="sm" onClick={() => renewSessionInWindow(held.login).then(held.resume)}>
             تسجيل الدخول
-          </button>
+          </Button>
         </div>
       ) : null}
 
@@ -649,8 +650,8 @@ export function LegalImport() {
             لم يكتمل استيراد <bdi>{pendingImport.name}</bdi>: رُفع <bdi>{formatNumber(pendingImport.partsDone)}</bdi> من{' '}
             <bdi>{formatNumber(pendingImport.parts)}</bdi> جزءاً. اختر الملف نفسه ليكمل من حيث توقف.
           </span>
-          <button className="btn-sm" onClick={() => resumeInput.current?.click()}>إكمال الاستيراد</button>
-          <button className="btn-sm" onClick={discardPending}>إلغاء</button>
+          <Button variant="outline" size="sm" onClick={() => resumeInput.current?.click()}>إكمال الاستيراد</Button>
+          <Button variant="outline" size="sm" onClick={discardPending}>إلغاء</Button>
           {resumeError ? <span className="import-held-error">{RESUME_MISMATCH}</span> : null}
         </div>
       ) : null}

@@ -3,6 +3,8 @@ import { api } from '../lib/api';
 import { Icon, ICON_MD } from '../lib/icons';
 import ErrorBox from './ErrorBox';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Button } from '../naf/ui/button';
+import { SegmentedControl } from '../naf/ui/segmented-control';
 
 // نافذة طلب إضافة نظام غير موجود في قاعدة المعرفة.
 // تُفتح من موضعين بالبيانات نفسها: من داخل المحادثة حين يتبيّن أن الإسناد
@@ -82,20 +84,19 @@ export default function RegulationRequestModal({
 
           <div className="field">
             <label>هل يوجد له لائحة تنفيذية؟</label>
-            <div className="intake-toggle">
-              <button className={`seg ${hasBylaw === true ? 'on' : ''}`} onClick={() => setHasBylaw(true)}>
-                نعم
-              </button>
-              <button
-                className={`seg ${hasBylaw === false ? 'on' : ''}`}
-                onClick={() => {
-                  setHasBylaw(false);
-                  setBylawUrl('');
-                }}
-              >
-                لا
-              </button>
-            </div>
+            <SegmentedControl
+              aria-label="هل يوجد له لائحة تنفيذية"
+              size="sm"
+              options={[
+                { value: 'yes', label: 'نعم' },
+                { value: 'no', label: 'لا' },
+              ]}
+              value={hasBylaw === true ? 'yes' : hasBylaw === false ? 'no' : ''}
+              onValueChange={(v) => {
+                setHasBylaw(v === 'yes');
+                if (v === 'no') setBylawUrl('');
+              }}
+            />
           </div>
 
           <div className="field">
@@ -129,17 +130,16 @@ export default function RegulationRequestModal({
         </div>
 
         <div className="modal-foot">
-          <button className="btn-sm" onClick={onClose}>
+          <Button variant="outline" size="sm" onClick={onClose}>
             إلغاء
-          </button>
-          <button
-            className="btn-primary"
-            style={{ width: 'auto', padding: '11px 26px' }}
+          </Button>
+          <Button size="lg"
+            style={{ padding: '11px 26px' }}
             onClick={submit}
             disabled={busy}
           >
             {busy ? 'جارٍ الإرسال' : 'إرسال الطلب'}
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

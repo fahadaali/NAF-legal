@@ -4,6 +4,7 @@ import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Button } from '../naf/ui/button';
 
 interface Clause {
   id: string;
@@ -72,10 +73,10 @@ export default function ClauseLibrary({
           </div>
           <textarea className="cfg-prompt" style={{ minHeight: 120, marginTop: 'var(--space-2)' }} placeholder="نصّ البند…" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
           <div className="admin-actions" style={{ marginTop: 'var(--space-2)' }}>
-            <button type="button" className="btn-sm primary" onClick={save} disabled={busy}>
+            <Button size="sm" type="button" onClick={save} disabled={busy}>
               {busy ? '…' : editing ? 'حفظ التعديل' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
-            </button>
-            {editing && <button className="btn-sm" onClick={() => { setEditing(null); setForm({ title: '', category: '', body: '' }); }}>إلغاء</button>}
+            </Button>
+            {editing && <Button variant="outline" size="sm" onClick={() => { setEditing(null); setForm({ title: '', category: '', body: '' }); }}>إلغاء</Button>}
           </div>
         </>
       )}
@@ -93,11 +94,11 @@ export default function ClauseLibrary({
             <div style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)', whiteSpace: 'pre-wrap' }}>{cl.body.slice(0, 260)}{cl.body.length > 260 ? '…' : ''}</div>
             <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
               {mode === 'pick' ? (
-                <button className="btn-sm primary" onClick={() => onPick?.(cl)}>إدراج في الصياغة</button>
+                <Button size="sm" onClick={() => onPick?.(cl)}>إدراج في الصياغة</Button>
               ) : (
                 <>
-                  <button className="btn-sm" onClick={() => startEdit(cl)}>تعديل</button>
-                  <button className="btn-sm" onClick={async () => { if (await confirmAction({ title: 'حذف البند', action: 'حذف' })) api.deleteClause(cl.id).then(load); }}>حذف</button>
+                  <Button variant="outline" size="sm" onClick={() => startEdit(cl)}>تعديل</Button>
+                  <Button variant="outline" size="sm" onClick={async () => { if (await confirmAction({ title: 'حذف البند', action: 'حذف' })) api.deleteClause(cl.id).then(load); }}>حذف</Button>
                 </>
               )}
             </div>

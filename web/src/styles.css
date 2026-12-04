@@ -381,8 +381,6 @@ a { color: var(--primary); }
 .verify-badge.ok { background: var(--success-soft); color: var(--success-strong); }
 .verify-badge.warn { background: var(--warning-soft); color: var(--warning-strong); }
 
-.icon-btn.rec { background: var(--destructive); border-color: var(--destructive); color: var(--destructive-foreground); animation: pulse 1.2s infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
 .msg-actions { margin-top: var(--space-2); display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .msg-actions button {
@@ -438,8 +436,6 @@ a { color: var(--primary); }
   background: var(--popover); border: 1px solid var(--border);
   border-radius: var(--radius-card); box-shadow: var(--shadow-lg);
 }
-.selection-toolbar .btn-sm { padding: var(--space-1) var(--space-2); background: none; border-color: transparent; }
-.selection-toolbar .btn-sm:hover { background: var(--muted); transform: none; }
 
 /* ── منطقة الإدخال ── */
 .composer {
@@ -517,21 +513,6 @@ a { color: var(--primary); }
   flex: 1; border: none; background: none; resize: none; color: var(--foreground);
   font-family: inherit; font-size: var(--text-base); line-height: var(--text-base--line-height); max-height: 200px; outline: none;
 }
-.icon-btn {
-  width: 40px; height: 40px; border-radius: var(--radius-control); border: 1px solid var(--border);
-  background: var(--card); display: grid; place-items: center; font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--muted-foreground);
-  flex-shrink: 0; transition: 0.18s ease-out;
-}
-.icon-btn:hover { color: var(--primary); border-color: var(--primary); }
-.icon-btn.on { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
-.send-btn {
-  width: 40px; height: 40px; border-radius: var(--radius-control); border: none; flex-shrink: 0;
-  background: var(--primary); color: var(--primary-foreground);
-  display: grid; place-items: center; font-size: var(--text-lg); line-height: var(--text-lg--line-height); transition: 0.18s ease-out;
-  box-shadow: var(--shadow-sm);
-}
-.send-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); background: color-mix(in oklab, var(--primary) 90%, transparent); }
-.send-btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; transform: none; }
 .composer-hint { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-2); text-align: center; }
 
 /* ── المصادقة ── */
@@ -560,13 +541,6 @@ a { color: var(--primary); }
 }
 .field input:focus { border-color: var(--ring); }
 .field select:focus { border-color: var(--ring); }
-.btn-primary {
-  width: 100%; padding: var(--space-3); border: none; border-radius: var(--radius-control); font-weight: 700; font-size: var(--text-base); line-height: var(--text-base--line-height);
-  background: var(--primary); color: var(--primary-foreground);
-  box-shadow: var(--shadow-sm); transition: 0.2s ease-out;
-}
-.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); background: color-mix(in oklab, var(--primary) 90%, transparent); }
-.btn-primary:disabled { opacity: 0.6; transform: none; }
 .auth-switch { text-align: center; margin-top: var(--space-4); font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); }
 .auth-switch button { background: none; border: none; color: var(--primary); font-weight: 700; }
 
@@ -591,17 +565,6 @@ a { color: var(--primary); }
 .user-add-row input { min-width: 200px; }
 .user-add-row input:focus, .user-add-row select:focus { border-color: var(--ring); }
 .admin-actions { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); flex-wrap: wrap; }
-.btn-sm {
-  padding: var(--space-2) var(--space-4); border: 1px solid var(--border); background: var(--muted);
-  color: var(--foreground); border-radius: var(--radius-control); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 500; transition: 0.18s ease-out;
-  display: inline-flex; align-items: center; gap: var(--space-2);
-}
-.btn-sm:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-1px); }
-.btn-sm.primary {
-  background: var(--primary); color: var(--primary-foreground);
-  border-color: transparent; box-shadow: var(--shadow-xs);
-}
-.btn-sm.primary:hover { color: var(--primary-foreground); background: color-mix(in oklab, var(--primary) 90%, transparent); }
 /* جدول أعرض من الشاشة: يُمرَّر داخل حاويته، لا داخل الصفحة */
 .table-scroll { overflow-x: auto; }
 .section-title { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: 700; margin: var(--space-6) 0 var(--space-2); color: var(--foreground); }
@@ -636,7 +599,6 @@ a { color: var(--primary); }
 .review-comment { background: var(--muted); border: 1px solid var(--border); border-radius: var(--radius-row); padding: var(--space-3); margin-bottom: var(--space-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .rc-head { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-bottom: var(--space-1); }
 .review-actions { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
-.review-actions .btn-primary { width: auto; padding: var(--space-3) var(--space-6); }
 
 /* ملاحظة المصادر الرسمية */
 .source-note {
@@ -677,7 +639,6 @@ a { color: var(--primary); }
   border-block-end: 1px solid var(--warning);
   font-size: var(--text-sm); line-height: var(--text-sm--line-height); text-align: center;
 }
-.session-bar .btn-sm { background: var(--card); color: var(--foreground); }
 /* وقوفُ الاستيراد — انتهت الجلسة في منتصفه، أو لم يكتمل من قبل. لونُ شريط الجلسة
    نفسه، فالمعنى واحد: عملٌ ينتظر دخولاً أو ملفاً، لا خطأ. */
 .import-held {
@@ -687,25 +648,8 @@ a { color: var(--primary); }
   border: 1px solid var(--warning); border-radius: var(--radius-row);
   font-size: var(--text-sm); line-height: var(--text-sm--line-height);
 }
-.import-held .btn-sm { background: var(--card); color: var(--foreground); }
 .import-held-error { flex-basis: 100%; color: var(--destructive-strong); }
-.modal-actions .btn-sm { display: inline-flex; align-items: center; gap: var(--space-1); }
 
-/* مبدّلة منظرَي المرفق — الملف والنصّ المستخرَج. زرّان متلاصقان لا تبويبان:
-   لوحان في نافذةٍ واحدة، والمحتوى تحتهما يتبدّل في مكانه. */
-.pane-switch { display: inline-flex; gap: 0; }
-.pane-switch .btn-sm { border-radius: 0; }
-.pane-switch .btn-sm:first-child {
-  border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control);
-}
-.pane-switch .btn-sm:last-child {
-  border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control);
-  margin-inline-start: -1px;
-}
-.pane-switch .btn-sm.on {
-  background: var(--primary); color: var(--primary-foreground);
-  border-color: var(--primary); position: relative;
-}
 .modal-body { flex: 1; overflow: auto; background: var(--background); }
 /* صفحات PDF بيضاء دائماً بغضّ النظر عن الثيم — القيمة خام عن قصد،
    بموجب استثناء «مستندات الطباعة و PDF» في CLAUDE.md §1. */
@@ -734,16 +678,6 @@ a { color: var(--primary); }
   resize: none; overflow: hidden;
 }
 .intake-textarea:focus { border-color: var(--ring); }
-.intake-toggle { display: flex; gap: var(--space-2); margin-bottom: var(--space-2); }
-.intake-toggle .seg {
-  padding: var(--space-2) var(--space-4); border: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground);
-  border-radius: var(--radius-control); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 600;
-}
-.intake-toggle .seg.on { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
-/* صفُّ رقاقاتٍ يطول بطول المصادر المربوطة — فيلتفّ.
-   والمُحوِّر على صفّ البحث وحده: صفُّ نافذة البدء رقاقتان ثابتتان، وتغييرُه
-   تغييرٌ في شاشةٍ لم يُطلب. */
-.intake-toggle.wrap { flex-wrap: wrap; }
 .modal-foot {
   display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4); border-top: 1px solid var(--border);
   background: var(--card);
@@ -817,11 +751,11 @@ a { color: var(--primary); }
 /* ── الأيقونات ── */
 /* الأيقونة ترث لون النص المحيط ولا تُلوَّن يدوياً (naf-icons.md §اللون). */
 .tools-link, .folder-chip, .attach-chip, .citation-chip,
-.new-chat-btn, .btn-primary, .clarify-note, .modal-title {
+.new-chat-btn, .clarify-note, .modal-title {
   display: inline-flex; align-items: center; gap: var(--space-2);
 }
 .tools-link { justify-content: flex-start; }
-.new-chat-btn, .btn-primary { justify-content: center; }
+.new-chat-btn { justify-content: center; }
 /* الأيقونة لا تنكمش داخل عبارة طويلة، وتحاذي خطّ النص لا مربّعه. */
 button svg, .verify-badge svg, .modal-title svg,
 .source-note svg, td svg, .search-mode svg { flex-shrink: 0; }
@@ -1004,7 +938,6 @@ button svg, .verify-badge svg, .modal-title svg,
 /* نموذج لصق النصّ */
 .kb-paste { display: grid; gap: var(--space-3); }
 .kb-paste .field { margin-bottom: 0; }
-.kb-paste .btn-sm { justify-self: start; }
 
 /* هيكلُ الانتظار — يشغل موضع المحتوى فلا يُزيحه وصولُه. */
 .kb-skeleton { display: grid; gap: var(--space-2); margin-block: var(--space-3); }

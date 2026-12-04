@@ -12,6 +12,8 @@
    ============================================================ */
 
 import { Icon, ICON_LG } from '../lib/icons';
+import { buttonVariants } from '../naf/ui/button';
+import { cn } from '../naf/lib/utils';
 
 /**
  * الرموز الأربعة التي تمرّرها `naf-auth`، بنصوصها وأيقوناتها من
@@ -53,7 +55,7 @@ export default function Denied() {
         )}
 
         {retryable && (
-          <a className="btn-primary denied-action" href="/">
+          <a className={cn(buttonVariants({ variant: 'default', size: 'lg' }), 'w-full denied-action')} href="/">
             إعادة المحاولة
           </a>
         )}

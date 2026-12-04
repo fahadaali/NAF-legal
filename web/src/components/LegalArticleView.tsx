@@ -17,6 +17,7 @@ import { Badge, type BadgeProps } from '../naf/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
@@ -349,9 +350,9 @@ export function ArticleNotices({ a, onOpenAmendment }: { a: LegalArticle; onOpen
             {/* والمدخل إلى نصّ التعديل حين يكون للمادة تعديل — تحذيرُ نظامٍ لم يبدأ
                 العمل به لا نافذةَ تعديلٍ وراءه. */}
             {onOpenAmendment && a.hasAmendments ? (
-              <button className="btn-sm" onClick={onOpenAmendment}>
+              <Button variant="outline" size="sm" onClick={onOpenAmendment}>
                 نصّ التعديل
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
@@ -571,14 +572,13 @@ function VersionTimeline({ versions }: { versions: LegalAmendment['versions'] })
       <ol className="version-list">
         {versions.map((v, i) => (
           <li key={v.seq ?? i}>
-            <button
-              className={`btn-sm ${i === at ? 'primary' : ''}`}
+            <Button variant={i === at ? 'default' : 'outline'} size="sm"
               aria-current={i === at ? 'true' : undefined}
               onClick={() => setAt(i)}
             >
               <bdi>{v.label || `نسخة ${formatNumber(i + 1)}`}</bdi>
               {v.current ? ' — المعتمد' : ''}
-            </button>
+            </Button>
           </li>
         ))}
       </ol>
@@ -593,9 +593,9 @@ function VersionTimeline({ versions }: { versions: LegalAmendment['versions'] })
       ) : null}
 
       <div className="version-actions">
-        <button className="btn-sm" onClick={copy}>
+        <Button variant="outline" size="sm" onClick={copy}>
           <Icon.copy size={ICON_SM} aria-hidden /> {copied ? 'تم النسخ' : 'نسخ'}
-        </button>
+        </Button>
         {shown.from_instrument || shown.from_date ? (
           <span className="legal-notice-meta">
             <bdi>{[shown.from_instrument, shown.from_date ? `${shown.from_date}هـ` : ''].filter(Boolean).join(' · ')}</bdi>
@@ -697,10 +697,10 @@ export function ArticleCard({
         <ArticleFlags a={a} />
         {/* زرُّ التاريخ يظهر حين يكون له تاريخ، ويحمل عدَّه. */}
         {a.hasAmendments ? (
-          <button className="btn-sm" onClick={() => setOpenAmendment(true)}>
+          <Button variant="outline" size="sm" onClick={() => setOpenAmendment(true)}>
             <Icon.amendmentLog size={ICON_SM} aria-hidden /> عليها تعديل
             {a.amendmentsCount ? <> (<bdi>{formatNumber(a.amendmentsCount)}</bdi>)</> : null}
-          </button>
+          </Button>
         ) : null}
       </h4>
       <ArticleNotices a={a} onOpenAmendment={() => setOpenAmendment(true)} />

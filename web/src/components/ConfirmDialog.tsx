@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../naf/ui/dialog';
+import { Button } from '../naf/ui/button';
 
 /* ═══ السؤال في نافذة المنصة لا في مربّع المتصفح ═══
 
@@ -90,8 +91,8 @@ function useAsk(): [(options: PromptOptions, withInput: boolean) => Promise<stri
               </div>
             ) : null}
             <DialogFooter>
-              <button type="button" className="btn-sm" onClick={() => settle(null)}>إلغاء</button>
-              <button type="submit" className="btn-sm primary" disabled={!canSubmit}>{o.action}</button>
+              <Button variant="outline" size="sm" type="button" onClick={() => settle(null)}>إلغاء</Button>
+              <Button size="sm" type="submit" disabled={!canSubmit}>{o.action}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

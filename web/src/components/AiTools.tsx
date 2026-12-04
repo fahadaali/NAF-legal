@@ -19,6 +19,7 @@ import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 /** «مربوط» أو «غير مربوط» — أيقونة ونصّ، لا لونٌ وحده (§6). */
 function StatusPill({ status }: { status: 'connected' | 'not_connected' }) {
@@ -67,9 +68,9 @@ function ConnectUrl() {
         <div className="field mcp-url-field">
           <input id="mcp-url" value={url} readOnly dir="ltr" onFocus={(e) => e.currentTarget.select()} />
         </div>
-        <button className="btn-sm primary" onClick={copy}>
+        <Button size="sm" onClick={copy}>
           <Icon.copy size={ICON_SM} aria-hidden /> {copied ? 'تم النسخ' : 'نسخ الرابط'}
-        </button>
+        </Button>
       </div>
       <span className="sr-only" role="status">
         {copied ? 'تم النسخ' : ''}
@@ -160,9 +161,9 @@ export function AiToolsMember() {
                     </TableCell>
                     <TableCell>
                       {r.status === 'connected' && (
-                        <button className="btn-sm" disabled={busy === r.id} onClick={() => revoke(r.id)}>
+                        <Button variant="outline" size="sm" disabled={busy === r.id} onClick={() => revoke(r.id)}>
                           إلغاء الربط
-                        </button>
+                        </Button>
                       )}
                     </TableCell>
                   </TableRow>
@@ -191,12 +192,12 @@ function RemoveGuestModal({ guest, onCancel, onConfirm }: { guest: McpGuest; onC
           <p>سيُحذف بريد الضيف، ويُلغى كلُّ ربطٍ له فوراً.</p>
         </div>
         <div className="modal-foot">
-          <button className="btn-sm" onClick={onCancel}>
+          <Button variant="outline" size="sm" onClick={onCancel}>
             إلغاء
-          </button>
-          <button className="btn-sm primary" onClick={onConfirm}>
+          </Button>
+          <Button size="sm" onClick={onConfirm}>
             حذف
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -297,9 +298,9 @@ export function AiToolsAdmin() {
             required
           />
         </div>
-        <button className="btn-sm primary" type="submit" disabled={busy === 'add' || !email.trim()}>
+        <Button size="sm" type="submit" disabled={busy === 'add' || !email.trim()}>
           <Icon.add size={ICON_SM} aria-hidden /> إضافة ضيف
-        </button>
+        </Button>
       </form>
 
       {guests.length === 0 ? (
@@ -326,9 +327,9 @@ export function AiToolsAdmin() {
                     <StatusPill status={g.status} />
                   </TableCell>
                   <TableCell>
-                    <button className="btn-sm" disabled={busy === g.id} onClick={() => setPendingRemove(g)} title="حذف">
+                    <Button variant="outline" size="sm" disabled={busy === g.id} onClick={() => setPendingRemove(g)} title="حذف">
                       <Icon.delete size={ICON_SM} aria-hidden /> حذف
-                    </button>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -374,13 +375,12 @@ export function AiToolsAdmin() {
                   </TableCell>
                   <TableCell>
                     {r.status === 'connected' && (
-                      <button
-                        className="btn-sm"
+                      <Button variant="outline" size="sm"
                         disabled={busy === r.id}
                         onClick={() => run(r.id, () => api.mcpAdminRevoke(r.id), 'تم إلغاء الربط')}
                       >
                         إلغاء الربط
-                      </button>
+                      </Button>
                     )}
                   </TableCell>
                 </TableRow>

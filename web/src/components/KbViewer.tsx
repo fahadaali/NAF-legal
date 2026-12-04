@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Button } from '../naf/ui/button';
 
 export type ViewKind = 'pdf' | 'image' | 'text';
 
@@ -54,10 +55,10 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
           </DialogTitle>
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {target.kind === 'text' && (
-              <button className="btn-sm" onClick={copyAll}>{copied ? 'تم النسخ' : 'نسخ الكل'}</button>
+              <Button variant="outline" size="sm" onClick={copyAll}>{copied ? 'تم النسخ' : 'نسخ الكل'}</Button>
             )}
             <a href={target.kind === 'text' ? target.textUrl : target.fileUrl} target="_blank" rel="noopener">
-              <button className="btn-sm">فتح في تبويب</button>
+              <Button variant="outline" size="sm">فتح في تبويب</Button>
             </a>
           </div>
         </div>

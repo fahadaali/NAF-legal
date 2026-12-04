@@ -8,6 +8,7 @@ import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Button } from '../naf/ui/button';
 
 interface Version {
   id: string;
@@ -196,10 +197,10 @@ export default function DraftEditor({
                     </span>
                   </div>
                   <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                    <button className="btn-sm" onClick={() => setCompareWith(compareWith?.id === v.id ? null : v)}>
+                    <Button variant="outline" size="sm" onClick={() => setCompareWith(compareWith?.id === v.id ? null : v)}>
                       {compareWith?.id === v.id ? 'إخفاء المقارنة' : 'مقارنة بالحالية'}
-                    </button>
-                    <button className="btn-sm" onClick={() => restore(v)}>استعادة</button>
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => restore(v)}>استعادة</Button>
                   </div>
                   {compareWith?.id === v.id && <DiffView oldText={v.content} newText={content} />}
                 </div>
@@ -210,17 +211,17 @@ export default function DraftEditor({
         </Tabs>
 
         <div className="modal-foot">
-          <button className="btn-sm" onClick={proofread} disabled={busy}><Icon.proofread size={ICON_SM} aria-hidden /> تدقيق لغوي</button>
-          <button className="btn-sm" onClick={alternative} disabled={busy}><Icon.rewrite size={ICON_SM} aria-hidden /> صياغة بديلة</button>
+          <Button variant="outline" size="sm" onClick={proofread} disabled={busy}><Icon.proofread size={ICON_SM} aria-hidden /> تدقيق لغوي</Button>
+          <Button variant="outline" size="sm" onClick={alternative} disabled={busy}><Icon.rewrite size={ICON_SM} aria-hidden /> صياغة بديلة</Button>
           {approval ? (
-            <button className="btn-sm" onClick={unapprove} disabled={busy}>إلغاء الاعتماد</button>
+            <Button variant="outline" size="sm" onClick={unapprove} disabled={busy}>إلغاء الاعتماد</Button>
           ) : (
-            <button className="btn-sm" onClick={approve} disabled={busy}><Icon.approved size={ICON_SM} aria-hidden /> اعتماد المسودّة</button>
+            <Button variant="outline" size="sm" onClick={approve} disabled={busy}><Icon.approved size={ICON_SM} aria-hidden /> اعتماد المسودّة</Button>
           )}
-          <button className="btn-sm" onClick={onClose}>إغلاق</button>
-          <button className="btn-primary" style={{ width: 'auto', padding: '11px 24px' }} onClick={save} disabled={busy || !dirty}>
+          <Button variant="outline" size="sm" onClick={onClose}>إغلاق</Button>
+          <Button size="lg" style={{ padding: '11px 24px' }} onClick={save} disabled={busy || !dirty}>
             {busy ? '…' : dirty ? 'حفظ نسخة جديدة' : 'النسختان متطابقتان'}
-          </button>
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

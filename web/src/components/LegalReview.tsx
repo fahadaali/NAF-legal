@@ -29,6 +29,7 @@ import { ArticleName, LawTags, ReviewStatusPill } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
+import { Button } from '../naf/ui/button';
 
 /**
  * أسماء الطوابير بترتيب أولويتها: ما يُفسد الاسترجاع أوّلاً.
@@ -265,15 +266,14 @@ export function LegalReview() {
                     <bdi>{formatNumber(done)}</bdi> / <bdi>{formatNumber(done + pending)}</bdi>
                   </TableCell>
                   <TableCell>
-                    <button
-                      className={`btn-sm ${queue === key ? 'primary' : ''}`}
+                    <Button variant={queue === key ? 'default' : 'outline'} size="sm"
                       onClick={() => {
                         setSeat({ queue: queue === key ? null : key, filters });
                         setAt(0);
                       }}
                     >
                       {queue === key ? 'كل الطوابير' : 'عرض'}
-                    </button>
+                    </Button>
                   </TableCell>
                 </TableRow>
               );
@@ -380,11 +380,11 @@ export function LegalReview() {
           />
 
           <div className="law-pager">
-            <button className="btn-sm" disabled={at === 0} onClick={() => move(-1)}>السابق</button>
+            <Button variant="outline" size="sm" disabled={at === 0} onClick={() => move(-1)}>السابق</Button>
             <span>
               <bdi>{formatNumber(Math.min(at + 1, groups.length))}</bdi> / <bdi>{formatNumber(total)}</bdi>
             </span>
-            <button className="btn-sm" disabled={at >= groups.length - 1} onClick={() => move(1)}>التالي</button>
+            <Button variant="outline" size="sm" disabled={at >= groups.length - 1} onClick={() => move(1)}>التالي</Button>
             {/* الاختصارات تُقال ولا تُخمَّن: مراجعُ ثلاثمئة مادة يوفّر بها
                 عشرات الدقائق، ولا ينتفع بما لا يعلم به. */}
             <span className="review-keys">
@@ -547,19 +547,18 @@ function QueueList({
             والعبارة في عنصرٍ واحد: `btn-sm` صندوقٌ مرن بفجوة، فكلُّ مقطعٍ نصّيّ
             فيه بندٌ مستقلّ — تتباعد الأقواس عن عددها، وينقلب ترتيبها في LTR. */}
         {allPicked && !wide && total > shown.length ? (
-          <button className="btn-sm" disabled={busy || fetching} onClick={selectQueue}>
+          <Button variant="outline" size="sm" disabled={busy || fetching} onClick={selectQueue}>
             <span>
               تحديد الطابور كلَّه (<bdi>{formatNumber(total)}</bdi>)
             </span>
-          </button>
+          </Button>
         ) : null}
-        <button
-          className="btn-sm primary"
+        <Button size="sm"
           disabled={busy || fetching || !chosen.length}
           onClick={() => setAsking(true)}
         >
           اعتماد المحدَّد
-        </button>
+        </Button>
         <span className="review-keys">
           {progress ? (
             <>
@@ -574,9 +573,9 @@ function QueueList({
           )}
         </span>
         {chosen.length && !progress ? (
-          <button className="btn-sm" disabled={busy || fetching} onClick={clear}>
+          <Button variant="outline" size="sm" disabled={busy || fetching} onClick={clear}>
             إلغاء التحديد
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -620,7 +619,7 @@ function QueueList({
                   </TableCell>
                   <TableCell className="audit-value"><bdi>{a.amendNote ?? a.amendmentKind ?? '—'}</bdi></TableCell>
                   <TableCell>
-                    <button className="btn-sm" onClick={() => onOpen(i)}>عرض</button>
+                    <Button variant="outline" size="sm" onClick={() => onOpen(i)}>عرض</Button>
                   </TableCell>
                 </TableRow>
               ))
@@ -652,9 +651,8 @@ function QueueList({
               ) : null}
             </div>
             <div className="modal-foot">
-              <button className="btn-sm" onClick={() => setAsking(false)}>إلغاء</button>
-              <button
-                className="btn-sm primary"
+              <Button variant="outline" size="sm" onClick={() => setAsking(false)}>إلغاء</Button>
+              <Button size="sm"
                 disabled={busy}
                 onClick={() => {
                   const ids = chosen;
@@ -664,7 +662,7 @@ function QueueList({
                 }}
               >
                 اعتماد
-              </button>
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
@@ -794,9 +792,9 @@ function ReviewCard({
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-        <button className="btn-sm" disabled={busy || !note.trim()} onClick={() => onAct(first.id, 'note', { note: note.trim() })}>
+        <Button variant="outline" size="sm" disabled={busy || !note.trim()} onClick={() => onAct(first.id, 'note', { note: note.trim() })}>
           حفظ الملاحظة
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -925,19 +923,19 @@ function ArticlePanes({
       {amendment?.prior_review ? <PriorReview prior={amendment.prior_review} draft={draft} /> : null}
 
       <div className="review-actions">
-        <button className="btn-sm primary" disabled={busy} onClick={onCommit}>
+        <Button size="sm" disabled={busy} onClick={onCommit}>
           {changed ? 'تحرير واعتماد' : 'اعتماد'}
-        </button>
-        <button className="btn-sm" disabled={busy} onClick={() => onAct(a.id, 'exclude', { note: note.trim() || undefined })}>
+        </Button>
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => onAct(a.id, 'exclude', { note: note.trim() || undefined })}>
           استبعاد
-        </button>
-        <button className="btn-sm" disabled={busy} onClick={() => onAct(a.id, 'defer', { note: note.trim() || undefined })}>
+        </Button>
+        <Button variant="outline" size="sm" disabled={busy} onClick={() => onAct(a.id, 'defer', { note: note.trim() || undefined })}>
           تأجيل
-        </button>
+        </Button>
         {a.wasEdited ? (
-          <button className="btn-sm" disabled={busy} onClick={() => onAct(a.id, 'undo')}>
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => onAct(a.id, 'undo')}>
             تراجع
-          </button>
+          </Button>
         ) : null}
         {changed ? (
           <Badge variant="warning">

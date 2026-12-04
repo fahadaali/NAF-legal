@@ -14,6 +14,8 @@ import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { api, type Attachment } from '../lib/api';
 import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Button, buttonVariants } from '../naf/ui/button';
+import { SegmentedControl } from '../naf/ui/segmented-control';
 
 /** كيف يُعرض الملفّ نفسه: إطارٌ للـ PDF، وصورةٌ للصور، ونصٌّ لما عداهما. */
 type ViewKind = 'pdf' | 'image' | 'text';
@@ -78,29 +80,20 @@ export default function AttachmentViewer({
             {/* المبدّلة لِما له منظران فقط. وهي أزرارٌ لا تبويبات: لوحان لا
                 شاشتان، والمحتوى تحتها يتبدّل في مكانه. */}
             {showsFile && (
-              <div className="pane-switch" role="group" aria-label="المرفق">
-                <button
-                  type="button"
-                  className={`btn-sm ${pane === 'file' ? 'on' : ''}`}
-                  aria-pressed={pane === 'file'}
-                  onClick={() => setPane('file')}
-                >
-                  الملف
-                </button>
-                <button
-                  type="button"
-                  className={`btn-sm ${pane === 'text' ? 'on' : ''}`}
-                  aria-pressed={pane === 'text'}
-                  onClick={() => setPane('text')}
-                >
-                  النصّ المستخرَج
-                </button>
-              </div>
+              <SegmentedControl
+                aria-label="المرفق"
+                size="sm"
+                options={[
+                  { value: 'file', label: 'الملف' },
+                  { value: 'text', label: 'النصّ المستخرَج' },
+                ]}
+                value={pane}
+                onValueChange={(v) => setPane(v as typeof pane)}
+              />
             )}
             {/* التنزيل رابطٌ لا زرّ: الترويسة `attachment`، والمتصفّح يحفظه
                 بلا مغادرة النافذة. و`download` تُبقي الاسم العربي كما هو. */}
-            <a
-              className="btn-sm"
+            <a className={buttonVariants({ variant: 'outline', size: 'sm' })}
               href={api.attachmentFileUrl(attachment.id, true)}
               download={attachment.filename}
             >

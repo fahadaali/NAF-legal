@@ -14,6 +14,7 @@ import { api, type Citation, type LegalArticle } from '../lib/api';
 import { ArticleCard, LawTags, groupWithAttachments } from './LegalArticleView';
 import { Icon, ICON_SM } from '../lib/icons';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { buttonVariants } from '../naf/ui/button';
 
 /** رقم المادة من الاستشهاد. القديم لا يحمله إلا داخل «المادة ٧٧». */
 function articleNoOf(c: Citation): string | undefined {
@@ -166,7 +167,7 @@ export default function SourceModal({ citation, onClose }: { citation: Citation;
             سجلّ التعديلات»، وهو الموضع الآخر الذي يُعرض فيه هذا الرابط. */}
         {sourceUrl ? (
           <div className="modal-foot">
-            <a className="btn-sm primary" href={sourceUrl} target="_blank" rel="noreferrer">
+            <a className={buttonVariants({ variant: 'default', size: 'sm' })} href={sourceUrl} target="_blank" rel="noreferrer">
               <Icon.externalLink size={ICON_SM} aria-hidden />{' '}
               {citation.source === 'external'
                 ? `المصدر في ${citation.sourceLabel ?? 'الموقع'}`

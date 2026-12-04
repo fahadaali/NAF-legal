@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { ICON_SM, Icon } from '../lib/icons';
 import { isSessionLost, resumeSession, subscribeSessionLost } from '../lib/session';
+import { Button } from '../naf/ui/button';
 
 export default function SessionBar() {
   const [lost, setLost] = useState(isSessionLost);
@@ -23,9 +24,9 @@ export default function SessionBar() {
     <div className="session-bar" role="alert">
       <Icon.failed size={ICON_SM} aria-hidden />
       <span>انتهت جلسة دخولك. ما كتبته محفوظ، وتعود إلى مكانك بعد الدخول.</span>
-      <button className="btn-sm" onClick={resumeSession}>
+      <Button variant="outline" size="sm" onClick={resumeSession}>
         تسجيل الدخول
-      </button>
+      </Button>
     </div>
   );
 }
