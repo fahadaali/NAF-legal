@@ -5,6 +5,7 @@ import { formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
@@ -103,11 +104,13 @@ export default function Deadlines() {
           </button>
         </div>
 
-        <div className="admin-tabs" style={{ marginTop: 'var(--space-4)' }}>
-          {[['open', 'المفتوحة'], ['done', 'المنجزة'], ['all', 'الكل']].map(([v, l]) => (
-            <button key={v} className={`admin-tab ${status === v ? 'active' : ''}`} onClick={() => setStatus(v)}>{l}</button>
-          ))}
-        </div>
+        <Tabs value={status} onValueChange={setStatus} className="mt-4">
+          <TabsList>
+            {[['open', 'المفتوحة'], ['done', 'المنجزة'], ['all', 'الكل']].map(([v, l]) => (
+              <TabsTrigger key={v} value={v}>{l}</TabsTrigger>
+            ))}
+          </TabsList>
+          <TabsContent value={status}>
 
         {items.length === 0 ? (
           <div className="empty-state">لم تُضِف أي موعد بعد. ابدأ بإضافة أول موعد.</div>
@@ -143,6 +146,8 @@ export default function Deadlines() {
             </table>
           </div>
         )}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

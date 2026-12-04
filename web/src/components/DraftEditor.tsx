@@ -7,6 +7,7 @@ import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 
 interface Version {
   id: string;
@@ -163,15 +164,16 @@ export default function DraftEditor({
           </div>
         </div>
 
-        <div className="admin-tabs" style={{ margin: '0 16px' }}>
-          <button className={`admin-tab ${tab === 'edit' ? 'active' : ''}`} onClick={() => setTab('edit')}>تعديل</button>
-          <button className={`admin-tab ${tab === 'preview' ? 'active' : ''}`} onClick={() => setTab('preview')}>معاينة</button>
-          <button className={`admin-tab ${tab === 'versions' ? 'active' : ''}`} onClick={() => setTab('versions')}>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-h-0 flex-1 gap-0">
+        <TabsList className="mx-4">
+          <TabsTrigger value="edit">تعديل</TabsTrigger>
+          <TabsTrigger value="preview">معاينة</TabsTrigger>
+          <TabsTrigger value="versions">
             النُسخ (<bdi>{versions.length}</bdi>)
-          </button>
-        </div>
+          </TabsTrigger>
+        </TabsList>
 
-        <div className="modal-body" style={{ padding: 'var(--space-4)' }}>
+        <TabsContent value={tab} className="modal-body" style={{ padding: 'var(--space-4)' }}>
           {loading ? (
             <div className="empty-state"><Spinner label="جارٍ التحميل" /></div>
           ) : tab === 'edit' ? (
@@ -206,7 +208,8 @@ export default function DraftEditor({
               ))}
             </div>
           )}
-        </div>
+        </TabsContent>
+        </Tabs>
 
         <div className="modal-foot">
           <button className="btn-sm" onClick={proofread} disabled={busy}><Icon.proofread size={ICON_SM} aria-hidden /> تدقيق لغوي</button>
