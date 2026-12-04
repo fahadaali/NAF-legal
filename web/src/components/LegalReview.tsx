@@ -482,10 +482,6 @@ function QueueList({
   const [wide, setWide] = useState<{ ids: string[]; truncated: number } | null>(null);
   const [fetching, setFetching] = useState(false);
   const [asking, setAsking] = useState(false);
-  /* نافذةُ التأكيد تُغلق بالهروب كأخواتها. و`useCallback` لا دالّةٌ سطرية:
-     الخطّاف يعلّق على مرجع الدالّة، ومرجعٌ جديد في كل رسمٍ يعيد تركيب
-     المستمِع مع كل ضغطة مفتاح في الشاشة. */
-  const stopAsking = useCallback(() => setAsking(false), []);
 
   // المحدَّد على الصفحة يُقصَر على المعروض: صفٌّ خرج من الطابور لا يبقى
   // محدَّداً في الظلّ.

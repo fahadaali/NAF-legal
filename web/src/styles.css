@@ -1150,6 +1150,19 @@ button svg, .verify-badge svg, .modal-title svg,
   div:has(> .amendment-card) { position: static; display: block; }
   .amendment-card { width: auto; height: auto; max-height: none; box-shadow: none; border: 0; }
   .amendment-card > button:last-child, .amendment-tabs, .version-actions { display: none; }
+
+  /* الورق فاتحٌ دائماً وإن كان القارئ في الوضع الداكن، ولا زجاج عليه:
+     ‎--glass-dialog‎ والتمويه للشاشة لا للورق. والقيم حرفيةٌ عمداً بموجب
+     استثناء «مستندات الطباعة و PDF» في CLAUDE.md §1: رموز الثيم تحت ‎.dark‎
+     تعطي نصّاً فاتحاً على سطحٍ داكن، والطباعة لا تُخرج إلا الفاتح. وهي هنا
+     وحدها، لا تتسرّب إلى الواجهة. */
+  html:has(.amendment-card), html:has(.amendment-card) body { background: #ffffff !important; }
+  html:has(.amendment-card) body::before { display: none; }
+  .amendment-card, .amendment-card * {
+    background: transparent !important; color: #333333 !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    box-shadow: none !important; border-color: #d9d9d9 !important;
+  }
   .amendment-card .modal-body { overflow: visible; }
 }
 
