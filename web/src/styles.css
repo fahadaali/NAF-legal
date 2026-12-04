@@ -51,18 +51,8 @@ a { color: var(--primary); }
 .brand-sub { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); }
 
 /* ── محتوى الشريط الجانبي ──
-   الشريط نفسه (.naf-sidebar) وترويسته من السجلّ. ما دونه خاصٌّ
-   بالمحادثة: زرّ محادثة جديدة والبحث والقضايا وقائمة المحادثات. */
-
-.new-chat-btn {
-  margin: var(--space-4) var(--space-4) var(--space-2); padding: var(--space-3) var(--space-4); border: none; border-radius: var(--radius-control);
-  color: var(--primary-foreground); font-weight: 700; font-size: var(--text-sm); line-height: var(--text-sm--line-height);
-  background: var(--primary);
-  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
-  box-shadow: var(--shadow-sm); transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, background 0.2s ease-out;
-}
-.new-chat-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); background: color-mix(in oklab, var(--primary) 90%, transparent); }
-.new-chat-btn:active { transform: translateY(0); }
+   الشريط نفسه (.naf-sidebar) وترويسته وتنقّله من السجلّ. ما دونه خاصٌّ
+   بقائمة المحادثات: شرائح القضايا وصفوف المحادثات. */
 
 .search-box { margin: 0 var(--space-4) var(--space-2); }
 .search-box input, .field input, .search-box, .composer-box, .tool-textarea {
@@ -73,27 +63,10 @@ a { color: var(--primary); }
   background: var(--input); color: var(--foreground); font-size: var(--text-sm); line-height: var(--text-sm--line-height); transition: border-color 0.2s;
 }
 .search-box input:focus { border-color: var(--ring); }
-.search-mode { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--primary); margin-top: var(--space-1); padding-inline-start: var(--space-1); }
-
-.tools-link {
-  margin: 0 var(--space-4) var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control);
-  background: var(--input); color: var(--foreground); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 600; text-align: start;
-  transition: border-color 0.2s, color 0.2s;
-}
-.tools-link:hover { border-color: var(--primary); color: var(--primary); }
-
 .folder-bar {
-  display: flex; gap: var(--space-2); padding: 0 var(--space-4) var(--space-2); flex-wrap: wrap; align-items: center;
+  display: flex; gap: var(--space-2); padding: 0 0 var(--space-2); flex-wrap: wrap; align-items: center;
   border-bottom: 1px solid var(--border); margin-bottom: var(--space-2);
 }
-.folder-chip {
-  display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control);
-  border: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground);
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 600; transition: 0.15s ease-out;
-}
-.folder-chip:hover { border-color: var(--primary); color: var(--foreground); }
-.folder-chip.active { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
-.folder-chip.add { font-size: var(--text-sm); line-height: var(--text-sm--line-height); padding: var(--space-1) var(--space-2); }
 /* نغماتُ شارة القضية — من سلّم ناف، ولها قيمتان في الوضعين. وكانت قيمة
    hex تُولَّد في الخادم وتُرسم `style={{background}}`: لا تتبع الوضعين ولا
    تُحدَّث بتحديث الثيم. */
@@ -104,28 +77,14 @@ a { color: var(--primary); }
 .folder-dot.tone-4 { background: var(--chart-4); }
 .folder-dot.tone-5 { background: var(--chart-5); }
 
-/* الشارة غلافٌ لا زرّ: زرُّ الفتح وزرُّ الحذف متجاوران فيها. وكان الحذف
-   `<span>` داخل زرّ الشارة — زرٌّ داخل زرّ، ولا تبلغه لوحة المفاتيح. */
 /* شارةُ «دورٌ يجري» في صفّ المحادثة — نصٌّ وأيقونة، لا لونٌ وحده (§6). */
 .conv-busy {
   display: inline-flex; align-items: center; gap: var(--space-1); flex-shrink: 0;
   font-size: var(--text-xs); line-height: var(--text-xs--line-height); font-weight: 600; color: var(--primary-strong);
 }
 
-.folder-open {
-  display: inline-flex; align-items: center; gap: var(--space-1);
-  background: none; border: none; padding: 0; margin: 0;
-  font: inherit; color: inherit; cursor: pointer;
-}
-.folder-del {
-  opacity: 0.5; line-height: 1; padding: 0; margin-inline-start: 2px;
-  background: none; border: none; color: inherit; cursor: pointer;
-  display: inline-flex; align-items: center;
-}
-.folder-del:hover { opacity: 1; color: var(--destructive); }
-.folder-chip.active .folder-del { color: var(--primary-foreground); }
-
-.conv-list { flex: 1; overflow-y: auto; padding: var(--space-2); }
+/* لا تمرير فيها: لوحة الأقسام (SidebarNav) تتمرّر كلّها، فالقائمة تحت التنقّل. */
+.conv-list { padding: var(--space-1) 0; }
 .conv-item {
   padding: var(--space-2) var(--space-3); border-radius: var(--radius-row); cursor: pointer;
   display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1);
@@ -152,7 +111,10 @@ a { color: var(--primary); }
 
 /* العنوان ووقتُه في عمود واحد: الصفّ كان يعرض العنوان وحده، فلا يعرف
    القارئ متى دارت المحادثة ولا يميّز محادثتين بالعنوان نفسه. */
-.conv-item .conv-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.conv-item .conv-main {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1);
+  background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
 .conv-item .conv-title { font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .conv-item .conv-time { font-size: var(--text-xs); line-height: var(--text-xs--line-height); color: var(--muted-foreground); white-space: nowrap; }
 .conv-item .conv-icon { font-size: var(--text-base); line-height: var(--text-base--line-height); }
@@ -750,15 +712,12 @@ a { color: var(--primary); }
 
 /* ── الأيقونات ── */
 /* الأيقونة ترث لون النص المحيط ولا تُلوَّن يدوياً (naf-icons.md §اللون). */
-.tools-link, .folder-chip, .attach-chip, .citation-chip,
-.new-chat-btn, .clarify-note, .modal-title {
+.attach-chip, .citation-chip, .clarify-note, .modal-title {
   display: inline-flex; align-items: center; gap: var(--space-2);
 }
-.tools-link { justify-content: flex-start; }
-.new-chat-btn { justify-content: center; }
 /* الأيقونة لا تنكمش داخل عبارة طويلة، وتحاذي خطّ النص لا مربّعه. */
 button svg, .verify-badge svg, .modal-title svg,
-.source-note svg, td svg, .search-mode svg { flex-shrink: 0; }
+.source-note svg, td svg { flex-shrink: 0; }
 
 /* `Send` لا يحمل اسمه جهة، والورقة الطائرة في Lucide تشير يميناً.
    في RTL اتجاه الإرسال يسار — فتُقلب صراحةً هنا.
