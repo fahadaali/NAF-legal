@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Badge } from '../naf/ui/badge';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -59,18 +60,20 @@ export default function Admin() {
       <AdminScrollReset tab={tab} />
       <div className="admin-inner">
         <h1 className="admin-title">لوحة الإدارة</h1>
-        <div className="admin-tabs">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-6">
+        <TabsList>
           {TABS.map(([t, label]) => (
-            <button key={t} className={`admin-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
+            <TabsTrigger key={t} value={t}>
               {label}
               {t === 'requests' && pendingRequests > 0 && (
                 <Badge variant="warning" title="طلبات بانتظار المراجعة">
                   <bdi>{formatNumber(pendingRequests)}</bdi>
                 </Badge>
               )}
-            </button>
+            </TabsTrigger>
           ))}
-        </div>
+        </TabsList>
+        <TabsContent value={tab}>
         {tab === 'kb' && <KbTab />}
         {tab === 'sources' && <SourcesTab />}
         {tab === 'ai-tools' && <AiToolsAdmin />}
@@ -83,6 +86,8 @@ export default function Admin() {
         {tab === 'users' && <UsersTab />}
         {tab === 'settings' && <SettingsTab />}
         {tab === 'audit' && <AuditTab />}
+        </TabsContent>
+        </Tabs>
       </div>
       </ScrollBoxProvider>
     </div>

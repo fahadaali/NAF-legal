@@ -6,6 +6,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { extractPdfText, readableLocally } from '../lib/extractText';
 import PeerReviewStatus from './PeerReviewStatus';
 import { useConfirm } from './ConfirmDialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 
 // أدوات قانونية مستقلّة: مقارنة نسختين + حاسبة المواعيد
 export default function Tools() {
@@ -14,20 +15,18 @@ export default function Tools() {
     <div className="admin-wrap">
       <div className="admin-inner">
         <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>أدوات قانونية</h1>
-        <div className="admin-tabs">
-          <button className={`admin-tab ${tab === 'compare' ? 'active' : ''}`} onClick={() => setTab('compare')}>
-            مقارنة نسختين
-          </button>
-          <button className={`admin-tab ${tab === 'deadlines' ? 'active' : ''}`} onClick={() => setTab('deadlines')}>
-            حاسبة المواعيد
-          </button>
-          <button className={`admin-tab ${tab === 'shares' ? 'active' : ''}`} onClick={() => setTab('shares')}>
-            مشاركاتي للمراجعة
-          </button>
-        </div>
-        {tab === 'compare' && <Compare />}
-        {tab === 'deadlines' && <Deadlines />}
-        {tab === 'shares' && <Shares />}
+        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="gap-6">
+          <TabsList>
+            <TabsTrigger value="compare">مقارنة نسختين</TabsTrigger>
+            <TabsTrigger value="deadlines">حاسبة المواعيد</TabsTrigger>
+            <TabsTrigger value="shares">مشاركاتي للمراجعة</TabsTrigger>
+          </TabsList>
+          <TabsContent value={tab}>
+            {tab === 'compare' && <Compare />}
+            {tab === 'deadlines' && <Deadlines />}
+            {tab === 'shares' && <Shares />}
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

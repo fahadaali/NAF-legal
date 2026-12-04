@@ -580,13 +580,6 @@ a { color: var(--primary); }
   font-size: var(--text-2xl); line-height: var(--text-2xl--line-height);
   font-weight: 700; color: var(--foreground);
 }
-.admin-tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-6); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.admin-tab {
-  padding: var(--space-3) var(--space-4); border: none; background: none; color: var(--muted-foreground);
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 600; border-bottom: 2px solid transparent; transition: 0.2s;
-}
-.admin-tab:hover { color: var(--foreground); }
-.admin-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .data-table th, .data-table td { padding: var(--space-3); text-align: start; border-bottom: 1px solid var(--border); }
 .data-table th { color: var(--muted-foreground); font-weight: 600; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
@@ -844,11 +837,11 @@ a { color: var(--primary); }
 
 /* ── الأيقونات ── */
 /* الأيقونة ترث لون النص المحيط ولا تُلوَّن يدوياً (naf-icons.md §اللون). */
-.tools-link, .admin-tab, .folder-chip, .attach-chip, .citation-chip,
+.tools-link, .folder-chip, .attach-chip, .citation-chip,
 .new-chat-btn, .btn-primary, .clarify-note, .modal-title {
   display: inline-flex; align-items: center; gap: var(--space-2);
 }
-.tools-link, .admin-tab { justify-content: flex-start; }
+.tools-link { justify-content: flex-start; }
 .new-chat-btn, .btn-primary { justify-content: center; }
 /* الأيقونة لا تنكمش داخل عبارة طويلة، وتحاذي خطّ النص لا مربّعه. */
 button svg, .verify-badge svg, .modal-title svg,
@@ -1140,10 +1133,6 @@ button svg, .verify-badge svg, .modal-title svg,
 /* والتاريخ لا يُخفى بل يُطوى خلف زرّ: البطاقة تعرض النافذ وحده، وهذه تقول
    كيف صار كذلك. */
 .amendment-card { height: min(86vh, 900px); }
-.amendment-tabs {
-  display: flex; flex-wrap: wrap; gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) 0;
-}
 .amendment-event {
   padding: var(--space-3); margin-bottom: var(--space-3);
   border: 1px solid var(--border); border-radius: var(--radius-row);

@@ -15,6 +15,7 @@ import { splitLegalText } from '../lib/legalText';
 import { Icon, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge, type BadgeProps } from '../naf/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 
 type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
@@ -424,30 +425,27 @@ export function AmendmentWindow({ id, onClose }: { id: string; onClose: () => vo
           </button>
         </div>
 
-        <div className="amendment-tabs" role="tablist">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)} className="min-h-0 flex-1 gap-0">
+        {/* «amendment-tabs» علامةٌ لقاعدة الطباعة وحدها: الأزرار لا تُطبع. */}
+        <TabsList className="amendment-tabs mx-4 mt-3">
           {TABS.map(([key, label, icon]) => {
             const Glyph = Icon[icon];
             return (
-              <button
-                key={key}
-                role="tab"
-                aria-selected={tab === key}
-                className={`btn-sm ${tab === key ? 'primary' : ''}`}
-                onClick={() => setTab(key)}
-              >
+              <TabsTrigger key={key} value={key}>
                 <Glyph size={ICON_SM} aria-hidden /> {label}
-              </button>
+              </TabsTrigger>
             );
           })}
-        </div>
+        </TabsList>
 
-        <div className="modal-body">
+        <TabsContent value={tab} className="modal-body">
           {failed ? <p className="legal-notice-meta">تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة</p> : null}
           {!failed && !data ? <p className="legal-notice-meta">جارٍ التحميل</p> : null}
           {data && tab === 'log' ? <AmendmentLog data={data} /> : null}
           {data && tab === 'timeline' ? <VersionTimeline versions={data.versions} /> : null}
           {data && tab === 'original' ? <OriginalTab data={data} /> : null}
-        </div>
+        </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
