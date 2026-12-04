@@ -7,7 +7,13 @@
       النظام شريطاً بلون الخلفية أعلى الشاشة بدل أن تمتدّ الصفحة تحت النتوء.
     -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e1114" />
+    <!--
+      `--background` في الوضعين، hex بموجب استثناء <meta name="theme-color"> في
+      CLAUDE.md §1: الوسم لا يحلّ var(). وسمان لا وسم: يتبعان وضع النظام بـ`media`
+      كما في naf-pwa (fahadaali/naf-ui#v2.10.0)، وتغيير الثيم يغيّرهما معاً.
+    -->
+    <meta name="theme-color" content="#e4e6e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1114" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/brand/naf-mark-dark.svg" />
     
     <!--
@@ -29,7 +35,7 @@
       ضبط المظهر مبكرًا لتفادي الوميض — في ملفٍّ لا مضمَّناً.
       سياسة المحتوى في `src/index.ts` تمنع النصّ المضمَّن، ووسمٌ عاديّ بلا
       `defer` ولا `type=module` ينفَّذ أثناء التحليل قبل أوّل رسم.
-      وهو يضبط صنف `dark` **و** وسم `theme-color` أدناه معاً.
+      وفيه APPEARANCE_BOOT_SCRIPT من السجلّ — التفصيل في رأس الملف.
     -->
     <script src="/theme-init.js"></script>
   </head>
