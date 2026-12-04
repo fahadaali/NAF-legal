@@ -14,10 +14,10 @@ import { useEffect, useState } from 'react';
 import { api, Member, PlatformRole, ROLE_LABELS } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -38,8 +38,6 @@ function RevokeModal({
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
 
-  useModalDismiss(onCancel);
-
   const submit = () => {
     if (!reason.trim()) {
       setError('اكتب سبب السحب — يُعرض للعضو في شبكته');
@@ -49,16 +47,13 @@ function RevokeModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-card intake" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
           {/* التأكيد يسمّي الفعل والمفعول به، ولا يكتفي بسؤال عام */}
-          <span className="modal-title">
+          <DialogTitle className="modal-title">
             سحب الوصول
-          </span>
-          <button className="modal-close" onClick={onCancel} title="إغلاق">
-            <Icon.close size={ICON_MD} aria-hidden />
-          </button>
+          </DialogTitle>
         </div>
 
         <div className="modal-body intake-body">
@@ -87,8 +82,8 @@ function RevokeModal({
             سحب
           </button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -12,8 +12,8 @@
 import { useEffect, useState } from 'react';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import { api, type Attachment } from '../lib/api';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Spinner } from '../naf/ui/spinner';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 /** كيف يُعرض الملفّ نفسه: إطارٌ للـ PDF، وصورةٌ للصور، ونصٌّ لما عداهما. */
 type ViewKind = 'pdf' | 'image' | 'text';
@@ -62,20 +62,18 @@ export default function AttachmentViewer({
       .finally(() => setLoading(false));
   }, [attachment.id, pane, text]);
 
-  useModalDismiss(onClose);
-
   /* ملفٌّ لا نصَّ له يُعرض بالسطر المسجَّل لا بنافذةٍ خاوية.
      والسطر يقول ما بقي عاملاً — يُفتح ويُنزَّل — لأن «تعذّر استخراج النصّ»
      وحدها تُقرأ فشلاً في الرفع كلِّه. */
   const noText = pane === 'text' && !loading && !text?.trim();
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" aria-label="المرفق" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card max-w-none gap-0 p-0" aria-describedby={undefined} aria-label="المرفق">
         <div className="modal-head">
-          <span className="modal-title">
+          <DialogTitle className="modal-title">
             <Icon.attachment size={ICON_SM} aria-hidden /> <bdi>{attachment.filename}</bdi>
-          </span>
+          </DialogTitle>
           <div className="modal-actions">
             {/* المبدّلة لِما له منظران فقط. وهي أزرارٌ لا تبويبات: لوحان لا
                 شاشتان، والمحتوى تحتها يتبدّل في مكانه. */}
@@ -108,9 +106,6 @@ export default function AttachmentViewer({
             >
               <Icon.download size={ICON_SM} aria-hidden /> تنزيل
             </a>
-            <button className="modal-close" onClick={onClose} title="إغلاق" aria-label="إغلاق">
-              <Icon.close size={ICON_MD} aria-hidden />
-            </button>
           </div>
         </div>
 
@@ -134,7 +129,7 @@ export default function AttachmentViewer({
               <pre className="kb-text-view" dir="auto">{text}</pre>
             ))}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

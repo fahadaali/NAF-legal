@@ -651,30 +651,22 @@ a { color: var(--primary); }
 }
 
 /* عارض قاعدة المعرفة المنبثق */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 100;
-  background: var(--overlay);
-  display: grid; place-items: center; padding: var(--space-6); animation: fadeIn 0.15s ease-out;
-}
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-/* العرض من حاضنها لا من الشاشة: `96vw` داخل حجابٍ محشوّ يتجاوزه بمقدار
-   حشوته فتخرج البطاقة عن الشاشة على 375. و`100%` هنا مساحةُ الحجاب بعد
-   حشوته. والقاعدة نفسها في `.source-card` و`.intake` و`.confirm-card`. */
+/* النافذة DialogContent من السجلّ: الغطاء والتوسيط والسطح الزجاجي والانحناء
+   والظلّ وزرّ الإغلاق كلُّها منه. وهذه القواعد مقاسُ النافذة وتخطيطُها وحدهما.
+   العرض من حاضنها لا من الشاشة: `100%` مساحةُ حاوية التوسيط بعد هامشها،
+   فلا تخرج البطاقة عن الشاشة على 375. والقاعدة نفسها في `.source-card`
+   و`.intake` و`.confirm-card`. */
 .modal-card {
   width: min(920px, 100%); height: min(86vh, 900px); display: flex; flex-direction: column;
-  background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-card);
-  box-shadow: var(--shadow-xl); overflow: hidden;
+  overflow: hidden;
 }
+/* وحشوةُ الطرف تفسح لزرّ الإغلاق المرسوم في زاوية النافذة. */
 .modal-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); background: var(--card);
+  padding: var(--space-3) var(--space-4); padding-inline-end: var(--space-12);
+  border-bottom: 1px solid var(--border); background: var(--card);
 }
 .modal-title { font-weight: 700; font-size: var(--text-base); line-height: var(--text-base--line-height); color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-close {
-  width: 32px; height: 32px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--muted);
-  color: var(--foreground); line-height: 1; display: grid; place-items: center;
-}
-.modal-close:hover { border-color: var(--destructive); color: var(--destructive); }
 /* أزرار ترويسة النافذة — كانت `style` سطريّة بقيمٍ خام في `KbViewer`. */
 .modal-actions { display: flex; align-items: center; gap: var(--space-2); }
 
@@ -1152,9 +1144,25 @@ button svg, .verify-badge svg, .modal-title svg,
 /* الطباعة تُخرج النصّ النافذ وسجلّ التعديلات معاً، ولا تُخرج ما لا يُقرأ
    على ورق: أزرارَ التبويب وزرَّ الإغلاق. */
 @media print {
-  .modal-overlay { position: static; background: none; display: block; }
+  /* النافذة في بوّابةٍ خارج الهيكل: حاويةُ توسيطها تصير جزءاً من الصفحة،
+     والغطاء لا يُطبع. */
+  body:has(.amendment-card) .bg-overlay { display: none; }
+  div:has(> .amendment-card) { position: static; display: block; }
   .amendment-card { width: auto; height: auto; max-height: none; box-shadow: none; border: 0; }
-  .amendment-tabs, .modal-close, .version-actions { display: none; }
+  .amendment-card > button:last-child, .amendment-tabs, .version-actions { display: none; }
+
+  /* الورق فاتحٌ دائماً وإن كان القارئ في الوضع الداكن، ولا زجاج عليه:
+     ‎--glass-dialog‎ والتمويه للشاشة لا للورق. والقيم حرفيةٌ عمداً بموجب
+     استثناء «مستندات الطباعة و PDF» في CLAUDE.md §1: رموز الثيم تحت ‎.dark‎
+     تعطي نصّاً فاتحاً على سطحٍ داكن، والطباعة لا تُخرج إلا الفاتح. وهي هنا
+     وحدها، لا تتسرّب إلى الواجهة. */
+  html:has(.amendment-card), html:has(.amendment-card) body { background: #ffffff !important; }
+  html:has(.amendment-card) body::before { display: none; }
+  .amendment-card, .amendment-card * {
+    background: transparent !important; color: #333333 !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    box-shadow: none !important; border-color: #d9d9d9 !important;
+  }
   .amendment-card .modal-body { overflow: visible; }
 }
 
@@ -1185,7 +1193,7 @@ button svg, .verify-badge svg, .modal-title svg,
   .composer-box textarea { order: -1; flex-basis: 100%; }
   .composer-box .send-btn { margin-inline-start: auto; }
 
-  .modal-overlay:has(.amendment-card) { padding: 0; }
+  div:has(> .amendment-card) { inset: 0; }
   .amendment-card {
     width: 100%; height: 100dvh; max-height: none;
     border: 0; border-radius: 0;

@@ -25,9 +25,9 @@ import { formatDate, formatNumber, formatTime } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { useScrollReset } from '../lib/scrollBox';
 import { docTypeLabel } from '../lib/labels';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { ArticleName, LawTags, ReviewStatusPill } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 /**
  * أسماء الطوابير بترتيب أولويتها: ما يُفسد الاسترجاع أوّلاً.
@@ -482,11 +482,6 @@ function QueueList({
   const [wide, setWide] = useState<{ ids: string[]; truncated: number } | null>(null);
   const [fetching, setFetching] = useState(false);
   const [asking, setAsking] = useState(false);
-  /* نافذةُ التأكيد تُغلق بالهروب كأخواتها. و`useCallback` لا دالّةٌ سطرية:
-     الخطّاف يعلّق على مرجع الدالّة، ومرجعٌ جديد في كل رسمٍ يعيد تركيب
-     المستمِع مع كل ضغطة مفتاح في الشاشة. */
-  const stopAsking = useCallback(() => setAsking(false), []);
-  useModalDismiss(asking ? stopAsking : undefined);
 
   // المحدَّد على الصفحة يُقصَر على المعروض: صفٌّ خرج من الطابور لا يبقى
   // محدَّداً في الظلّ.
@@ -637,13 +632,10 @@ function QueueList({
           نصّ السؤال لا في الزرّ وحده: من حدّد خمساً وعشرين وهو يظنّها خمساً
           يقرأ الرقم قبل أن يضغط. */}
       {asking ? (
-        <div className="modal-overlay" onClick={() => setAsking(false)}>
-          <div className="modal-card confirm-card" {...modalCardProps}>
+        <Dialog open onOpenChange={(open) => { if (!open) (() => setAsking(false))(); }}>
+          <DialogContent className="modal-card confirm-card max-w-none gap-0 p-0" aria-describedby={undefined}>
             <div className="modal-head">
-              <span className="modal-title">اعتماد المحدَّد</span>
-              <button className="modal-close" onClick={() => setAsking(false)} title="إغلاق" aria-label="إغلاق">
-                <Icon.close size={ICON_SM} aria-hidden />
-              </button>
+              <DialogTitle className="modal-title">اعتماد المحدَّد</DialogTitle>
             </div>
             <div className="modal-body confirm-body">
               <p>
@@ -673,8 +665,8 @@ function QueueList({
                 اعتماد
               </button>
             </div>
-          </div>
-        </div>
+          </DialogContent>
+        </Dialog>
       ) : null}
     </>
   );

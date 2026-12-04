@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_MD } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import ErrorBox from './ErrorBox';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 // نافذة طلب إضافة نظام غير موجود في قاعدة المعرفة.
 // تُفتح من موضعين بالبيانات نفسها: من داخل المحادثة حين يتبيّن أن الإسناد
@@ -28,8 +28,6 @@ export default function RegulationRequestModal({
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-
-  useModalDismiss(onClose);
 
   const submit = async () => {
     if (!name.trim()) {
@@ -57,13 +55,10 @@ export default function RegulationRequestModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card intake" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title">طلب إضافة نظام إلى قاعدة المعرفة</span>
-          <button className="modal-close" onClick={onClose} title="إغلاق">
-            <Icon.close size={ICON_MD} aria-hidden />
-          </button>
+          <DialogTitle className="modal-title">طلب إضافة نظام إلى قاعدة المعرفة</DialogTitle>
         </div>
 
         <div className="modal-body intake-body">
@@ -146,7 +141,7 @@ export default function RegulationRequestModal({
             {busy ? 'جارٍ الإرسال' : 'إرسال الطلب'}
           </button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

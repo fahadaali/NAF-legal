@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
-import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
+import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 
 interface Clause {
   id: string;
@@ -23,7 +23,6 @@ export default function ClauseLibrary({
   onClose?: () => void;
 }) {
   const [confirmAction, confirmDialog] = useConfirm();
-  useModalDismiss(onClose);
   const [items, setItems] = useState<Clause[]>([]);
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<Clause | null>(null);
@@ -113,15 +112,14 @@ export default function ClauseLibrary({
   return (
     <>
     {confirmDialog}
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card intake" {...modalCardProps}>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose?.(); }}>
+      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
-          <span className="modal-title"><Icon.clauseBank size={ICON_MD} aria-hidden /> بنك البنود</span>
-          <button className="modal-close" onClick={onClose}><Icon.close size={ICON_MD} aria-hidden /></button>
+          <DialogTitle className="modal-title"><Icon.clauseBank size={ICON_MD} aria-hidden /> بنك البنود</DialogTitle>
         </div>
         <div className="modal-body" style={{ padding: 'var(--space-4)' }}>{body}</div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
     </>
   );
 }
