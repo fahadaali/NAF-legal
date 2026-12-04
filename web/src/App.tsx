@@ -18,7 +18,8 @@ import {
   ShellBackdrop,
   useShell,
 } from './naf/ui/app-shell';
-import { useTheme, type ThemeChoice } from './lib/theme';
+import { useAccountAppearance } from './lib/appearance';
+import type { ThemeChoice } from './naf/ui/theme-toggle';
 import { subscribeChatActivity } from './lib/chatStream';
 import { Icon, ICON_LG } from './lib/icons';
 
@@ -115,8 +116,9 @@ export default function App() {
   const reviewMatch = location.pathname.match(/^\/review\/([\w-]+)/);
   if (reviewMatch) return <Suspense fallback={<ScreenFallback />}><ReviewPage token={reviewMatch[1]} /></Suspense>;
 
-  const [theme, setTheme] = useTheme();
   const [user, setUser] = useState<User | null>(null);
+  // المظهر من حساب القارئ في المركز، لا من هذه المنصة — `lib/appearance.ts`.
+  const { theme, setTheme, applyFromSession } = useAccountAppearance(user !== null);
   // عنوان مركز الهوية من الخادم (`AUTH_ISSUER`) — لا يُكتب في الواجهة.
   const [center, setCenter] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -146,6 +148,8 @@ export default function App() {
       .then((r) => {
         setUser(r.user);
         setCenter(r.center ?? null);
+        // قبل أن يُرسم الهيكل (يُرسم بعد انتهاء التحميل).
+        if (r.user) applyFromSession(r.appearance);
         if (r.user) preloadScreens(r.user.role);
       })
       .catch(() => setUser(null))
