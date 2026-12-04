@@ -15,6 +15,7 @@ import { ScrollBoxProvider, useScrollReset } from '../lib/scrollBox';
 import { spendTypeLabel, usageKindLabel } from '../lib/labels';
 import { labelIfKnown } from '../lib/consultations';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../naf/ui/dialog';
+import { Badge } from '../naf/ui/badge';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -61,9 +62,9 @@ export default function Admin() {
             <button key={t} className={`admin-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
               {label}
               {t === 'requests' && pendingRequests > 0 && (
-                <span className="pill warn" title="طلبات بانتظار المراجعة">
+                <Badge variant="warning" title="طلبات بانتظار المراجعة">
                   <bdi>{formatNumber(pendingRequests)}</bdi>
-                </span>
+                </Badge>
               )}
             </button>
           ))}
@@ -99,18 +100,15 @@ function AdminScrollReset({ tab }: { tab: Tab }) {
  * يكون مضمَّناً وقت إلغائه. وكانت شارةٌ واحدة تخدم العمودين فتُقرأ «ساري»
  * جواباً عن «هل تُسترجَع؟».
  *
- * وألفاظُه هي المستعملة قبل هذا التغيير بلا مساس: تسويتُها مع «نافذ» و«ملغاة»
- * المسجَّلتين لحال الاسترجاع قرارُ مفرداتٍ قائم بذاته، موسومٌ في `naf-terms.md`
- * تحت «إدخال قاعدة المعرفة وتضمينها» ليُحسم بقراره لا عرَضاً.
+ * وألفاظُه موحّدةٌ بما سُجّل للمادة في «حالُ الاسترجاع» — naf-terms.md «حالات
+ * مستشار ناف» (fahadaali/naf-ui#79): «نافذ» بلا شارة كالمادة، فالحال المعتادة
+ * لا تُوسم. و«غير معروف» لقيمةٍ لا مقابل لها — **لا تُعرض القيمة الخام**.
  */
 function docStatusPill(s: string) {
-  const map: Record<string, [string, string]> = {
-    active: ['active', 'ساري'],
-    amended: ['warn', 'معدَّل'],
-    repealed: ['error', 'ملغى'],
-  };
-  const [cls, label] = map[s] ?? ['pending', s];
-  return <span className={`pill ${cls}`}>{label}</span>;
+  if (s === 'active') return null;
+  if (s === 'amended') return <Badge variant="warning"><Icon.warning size={ICON_SM} aria-hidden /> عليه تعديل</Badge>;
+  if (s === 'repealed') return <Badge variant="destructive"><Icon.repealedLaw size={ICON_SM} aria-hidden /> نظام لاغٍ</Badge>;
+  return <Badge variant="default"><Icon.unknownStatus size={ICON_SM} aria-hidden /> غير معروف</Badge>;
 }
 
 /**
@@ -124,29 +122,29 @@ function docStatusPill(s: string) {
 function embedPill(status: string, vectorize: boolean) {
   if (status === 'ready') {
     return (
-      <span className="pill ready">
+      <Badge variant="success">
         <Icon.vectorIndex size={ICON_SM} aria-hidden /> مضمَّنة
-      </span>
+      </Badge>
     );
   }
   if (status === 'error') {
     return (
-      <span className="pill error">
+      <Badge variant="destructive">
         <Icon.failed size={ICON_SM} aria-hidden /> تعذّر التضمين
-      </span>
+      </Badge>
     );
   }
   if (!vectorize) {
     return (
-      <span className="pill warn">
+      <Badge variant="warning">
         <Icon.awaitingIndex size={ICON_SM} aria-hidden /> بانتظار الفهرس
-      </span>
+      </Badge>
     );
   }
   return (
-    <span className="pill pending">
+    <Badge variant="default">
       <Icon.embedding size={ICON_SM} aria-hidden /> جارٍ التضمين
-    </span>
+    </Badge>
   );
 }
 
@@ -256,7 +254,7 @@ function KbTab() {
             {/* عدّاد الطابور على اسمه: المراجعة عملٌ يتراكم، ومن لا يفتح
                 القسم لا يعرف أن فيه مئتين. */}
             {key === 'review' && pendingReview > 0 ? (
-              <span className="pill warn"><bdi>{formatNumber(pendingReview)}</bdi></span>
+              <Badge variant="warning"><bdi>{formatNumber(pendingReview)}</bdi></Badge>
             ) : null}
           </button>
         ))}
@@ -472,9 +470,9 @@ function KbContent({
                           اليوميّ قابل النسخة بمصدرها فوجده تغيّر. وتأخذ أيقونة
                           «تحذير» ولونها — خطرٌ لم يقع بعد. */}
                       {d.needs_update ? (
-                        <span className="pill warn">
+                        <Badge variant="warning" className="ms-2">
                           <Icon.warning size={ICON_SM} aria-hidden /> يحتاج مراجعة
-                        </span>
+                        </Badge>
                       ) : null}
                     </td>
                     <td>{d.category ?? '—'}</td>
@@ -915,10 +913,12 @@ const FINDING_KIND: Record<string, string> = {
   external: 'ملف الجهة',
 };
 
-const FINDING_LEVEL: Record<number, [string, string]> = {
-  1: ['عالية', 'error'],
-  2: ['متوسطة', 'warn'],
-  3: ['للعلم', 'pending'],
+/* أولوية ما رصده الفحص — سلّمٌ واحد من الأعمدة، يُقرأ بعددها قبل لونها
+   (naf-icons.md «المواعيد والمسوّدات والاستيراد ورصد الأنظمة»). */
+const FINDING_LEVEL: Record<number, { label: string; variant: 'destructive' | 'warning' | 'default'; icon: 'priorityHigh' | 'priorityMedium' | 'priorityLow' }> = {
+  1: { label: 'عالية', variant: 'destructive', icon: 'priorityHigh' },
+  2: { label: 'متوسطة', variant: 'warning', icon: 'priorityMedium' },
+  3: { label: 'للعلم', variant: 'default', icon: 'priorityLow' },
 };
 
 /**
@@ -1024,11 +1024,12 @@ function UpdateChecksSection() {
             </thead>
             <tbody>
               {data.open.map((f) => {
-                const [label, tone] = FINDING_LEVEL[f.level] ?? FINDING_LEVEL[2];
+                const level = FINDING_LEVEL[f.level] ?? FINDING_LEVEL[2];
+                const LevelIcon = Icon[level.icon];
                 return (
                   <tr key={f.id}>
                     <td>
-                      <span className={`pill ${tone}`}>{label}</span>
+                      <Badge variant={level.variant}><LevelIcon size={ICON_SM} aria-hidden /> {level.label}</Badge>
                     </td>
                     <td>
                       {f.url ? (
@@ -2070,9 +2071,15 @@ function SourcesTab() {
         <div className="cfg-card" key={r.id}>
           <h4>
             <Icon.externalSource size={ICON_SM} aria-hidden /> <bdi>{r.label}</bdi>
-            <span className={`pill ${r.lastStatus === 'ok' ? 'ok' : 'pending'}`}>
-              {r.lastStatus === 'ok' ? 'مربوط' : r.lastStatus === 'unconfigured' ? 'غير مربوط' : r.lastStatus ? 'تعذّر الوصول إلى المصدر' : 'لم يُفحص'}
-            </span>
+            {/* «مربوط» و«غير مربوط» بأيقونتيهما من «الربط والتفعيل». و«تعذّر الوصول
+                إلى المصدر» و«لم يُفحص» بلا أيقونة: لا حالَ مسجّلةً لهما بعد. */}
+            {r.lastStatus === 'ok' ? (
+              <Badge variant="success"><Icon.connected size={ICON_SM} aria-hidden /> مربوط</Badge>
+            ) : r.lastStatus === 'unconfigured' ? (
+              <Badge variant="default"><Icon.disconnected size={ICON_SM} aria-hidden /> غير مربوط</Badge>
+            ) : (
+              <Badge variant="default">{r.lastStatus ? 'تعذّر الوصول إلى المصدر' : 'لم يُفحص'}</Badge>
+            )}
           </h4>
           {r.lastError && <p className="legal-notice-meta"><bdi>{r.lastError}</bdi></p>}
           {probe[r.id] && <ProbeReport found={probe[r.id]} />}

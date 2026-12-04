@@ -11,6 +11,7 @@ import { api, type Principle, type PrincipleBook, type PrincipleCollection, type
 import { formatNumber, isolate } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { useScrollReset } from '../lib/scrollBox';
+import { Badge } from '../naf/ui/badge';
 
 /**
  * حالُ المبدأ — لفظاً وأيقونةً ولوناً، والأيقونتان بمعناهما المسجَّل للمادة
@@ -20,11 +21,11 @@ import { useScrollReset } from '../lib/scrollBox';
  * التنبيه فوق النصّ، وشارةٌ تكرّره ضجيجٌ يُطفئ الحالين اللتين تُغيّران
  * الاستشهاد فعلاً.
  */
-const STATUS: Record<PrincipleStatus, { label: string; cls: string; icon: keyof typeof Icon } | null> = {
+const STATUS: Record<PrincipleStatus, { label: string; variant: 'warning' | 'destructive'; icon: keyof typeof Icon } | null> = {
   'نافذ': null,
   'نافذ_بتحذير': null,
-  'أساسه معدَّل': { label: 'أساسه معدَّل', cls: 'warn', icon: 'warning' },
-  'أساسه ملغى': { label: 'أساسه ملغى', cls: 'error', icon: 'repealedArticle' },
+  'أساسه معدَّل': { label: 'أساسه معدَّل', variant: 'warning', icon: 'warning' },
+  'أساسه ملغى': { label: 'أساسه ملغى', variant: 'destructive', icon: 'repealedArticle' },
 };
 
 /** مرشّحُ الحال في التصفّح — الأربع بألفاظها. */
@@ -40,9 +41,9 @@ export function PrincipleStatusPill({ status }: { status: PrincipleStatus }) {
   if (!s) return null;
   const Glyph = Icon[s.icon];
   return (
-    <span className={`pill ${s.cls}`}>
+    <Badge variant={s.variant}>
       <Glyph size={ICON_SM} aria-hidden /> {s.label}
-    </span>
+    </Badge>
   );
 }
 
@@ -81,9 +82,10 @@ export function PrincipleCard({ p, showCollection = true }: { p: Principle; show
     <article className="legal-article">
       <h4>
         {showCollection ? <bdi>{p.collectionTitle}</bdi> : null}
-        <span className="pill pending">
-          <Icon.principle size={ICON_SM} aria-hidden /> <bdi>{p.principleLabel}</bdi>
-        </span>
+        {/* رمز المبدأ وسمٌ يصنّف لا حال: outline بلا أيقونة (naf-icons.md). */}
+        <Badge variant="outline">
+          <bdi>{p.principleLabel}</bdi>
+        </Badge>
         <PrincipleStatusPill status={p.retrievalStatus} />
       </h4>
       {cite ? <p className="legal-notice-meta">{cite}</p> : null}

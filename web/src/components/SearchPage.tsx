@@ -14,6 +14,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { docTypeLabel } from '../lib/labels';
 import { PrincipleCard } from './PrincipleView';
 import { ArticleFlags, ArticleName, ArticleNotices, LawIdentity, LawTags, LegalText, groupArticleParts } from './LegalArticleView';
+import { Badge } from '../naf/ui/badge';
 
 const INTERNAL_SCOPES: [string, string][] = [
   ['all', 'الكل'],
@@ -219,7 +220,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
                   <bdi>{a.lawTitle ?? ''}</bdi>
                   <LawTags repealed={a.lawRepealed} pending={a.lawPending} from={a.lawEffectiveFrom} />
                   {/* الملحق بعنوانه لا برقمه الاصطلاحيّ (§3-12). */}
-                  <span className="pill pending"><ArticleName a={a} /></span>
+                  <Badge variant="outline"><ArticleName a={a} /></Badge>
                   <ArticleFlags a={a} />
                 </h4>
                 {/* نظامان باسمٍ واحد يُفرَّق بينهما بأداتهما وتاريخهما (§7-2). */}
@@ -293,7 +294,7 @@ export default function SearchPage({ initial, onOpenConversation }: { initial: s
                 <article key={i} className="legal-article">
                   <h4>
                     <bdi>{h.title}</bdi>
-                    {h.ref ? <span className="pill pending">ص. <bdi>{h.ref}</bdi></span> : null}
+                    {h.ref ? <Badge variant="outline">ص. <bdi>{h.ref}</bdi></Badge> : null}
                     {h.section === 'حاشية' ? <span className="chip-note">حاشية</span> : null}
                   </h4>
                   {h.author || h.category ? (

@@ -4,6 +4,7 @@ import { renderMarkdown } from '../lib/markdown';
 import { formatDate, formatTime, isolate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Badge } from '../naf/ui/badge';
 
 interface Version {
   id: string;
@@ -146,9 +147,9 @@ export default function DraftEditor({
           <span className="modal-title"><Icon.edit size={ICON_SM} aria-hidden /> {title}</span>
           <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center' }}>
             {approval ? (
-              <span className="pill ready" title={`اعتمدها ${approval.approver ?? ''}`}><Icon.approved size={ICON_SM} aria-hidden /> معتمد</span>
+              <Badge variant="success" title={`اعتمدها ${approval.approver ?? ''}`}><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge>
             ) : (
-              <span className="pill pending">غير معتمَدة</span>
+              <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>
             )}
             <button className="modal-close" onClick={onClose} title="إغلاق"><Icon.close size={ICON_MD} aria-hidden /></button>
           </div>

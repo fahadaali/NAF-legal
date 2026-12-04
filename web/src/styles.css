@@ -601,14 +601,6 @@ a { color: var(--primary); }
 .data-table th { color: var(--muted-foreground); font-weight: 600; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
 .data-table tr { transition: background 0.15s; }
 .data-table tbody tr:hover td { background: var(--muted); }
-.pill { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 700; display: inline-flex; align-items: center; gap: var(--space-1); }
-.pill.active, .pill.ready, .pill.success { background: var(--success-soft); color: var(--success-strong); }
-.pill.warn { background: var(--warning-soft); color: var(--warning-strong); }
-.pill.error { background: var(--destructive-soft); color: var(--destructive-strong); }
-.pill.pending { background: var(--muted); color: var(--muted-foreground); }
-/* التصنيف ليس حالة (naf-icons.md): حدٌّ ونصٌّ بلون المتن، بلا خلفيةٍ ولا لون
-   حالة — «الرقم السابق» يصف المادة ولا يحذّر منها. */
-.pill.outline { background: transparent; color: var(--foreground); border: 1px solid var(--border); font-weight: 500; }
 /* تاريخٌ في وسمٍ لا ينكسر في منتصفه: «(1448/06/21» في سطرٍ و«هـ)» في آخر
    يُقرأ تاريخين. والوسمُ ينكسر قبله إن ضاق. */
 .pill-date { white-space: nowrap; }
@@ -651,7 +643,6 @@ a { color: var(--primary); }
 .dropzone:hover { border-color: var(--primary); color: var(--primary); background: var(--muted); }
 /* تقرير دفعة الاستيراد: شارة الحالة، ثم أعداد ما كُتب، ثم أسطر ما رُفض. */
 .import-report { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
-.import-report .pill { justify-self: start; }
 /* الجدول يمرّر نفسه على الشاشة الضيّقة. بدون هذا يمرّر الصفحةَ كلها أفقياً. */
 .table-scroll { overflow-x: auto; }
 .tool-textarea {
@@ -874,7 +865,7 @@ a { color: var(--primary); }
 .tools-link, .admin-tab { justify-content: flex-start; }
 .new-chat-btn, .btn-primary { justify-content: center; }
 /* الأيقونة لا تنكمش داخل عبارة طويلة، وتحاذي خطّ النص لا مربّعه. */
-button svg, .pill svg, .verify-badge svg, .modal-title svg,
+button svg, .verify-badge svg, .modal-title svg,
 .source-note svg, .error-box svg, td svg, .search-mode svg { flex-shrink: 0; }
 
 /* `Send` لا يحمل اسمه جهة، والورقة الطائرة في Lucide تشير يميناً.
@@ -1081,11 +1072,9 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
    العنوان ينهار إلى كلمةٍ في السطر، وشارةُ «بانتظار الفهرس» تنكسر نصفين. */
 .kb-docs-table { min-width: 56rem; }
 .kb-doc-title { min-width: 12rem; font-weight: 600; }
-.kb-doc-title .pill { margin-inline-start: var(--space-2); }
 .kb-doc-actions { white-space: nowrap; }
 .kb-doc-versions { background: var(--muted); }
 /* شارةُ الحال لا تنكسر: «بانتظار الفهرس» في سطرين تُقرأ حالين. */
-.data-table .pill { white-space: nowrap; }
 /* ── مقارنة إعادة الرفع: القديم والجديد جنباً إلى جنب ── */
 .compare-row { padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
 .compare-row h4 { margin: 0 0 var(--space-2); font-size: var(--text-sm); line-height: var(--text-sm--line-height); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
@@ -1185,13 +1174,6 @@ button svg, .pill svg, .verify-badge svg, .modal-title svg,
 .amendment-event-head {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
   margin-bottom: var(--space-2);
-}
-/* رقمُ الحدث في ترتيبه — دائرةٌ تسبق أداتَه وتاريخَه. */
-.amendment-seq {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 1.75rem; height: 1.75rem; border-radius: var(--radius-full, 999px);
-  background: var(--muted); color: var(--muted-foreground);
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-variant-numeric: tabular-nums;
 }
 .amendment-result { margin: 0 0 var(--space-2); font-weight: 500; }
 .amendment-event details { margin-top: var(--space-2); }
