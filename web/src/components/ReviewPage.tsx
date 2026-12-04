@@ -10,6 +10,7 @@ import { Spinner } from '../naf/ui/spinner';
 import ErrorBox from './ErrorBox';
 import { Button } from '../naf/ui/button';
 import { Input } from '../naf/ui/input';
+import { Composer } from '../naf/ui/composer';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -106,18 +107,15 @@ export default function ReviewPage({ token }: { token: string }) {
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
           />
-          <div className="composer-box" style={{ background: 'var(--card)' }}>
-            <textarea
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="اكتب ملاحظتك على المسودّة…"
-              rows={2}
-              style={{ flex: 1, border: 'none', background: 'none', resize: 'none', color: 'var(--foreground)', fontFamily: 'inherit', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', outline: 'none' }}
-            />
-            <Button size="icon-md" className="send-btn" onClick={addComment} disabled={busy || !body.trim()} aria-label="إرسال">
-              <Icon.send size={ICON_MD} aria-hidden />
-            </Button>
-          </div>
+          {/* صندوق الملاحظة من السجلّ: Enter يرسل وShift+Enter سطرٌ جديد،
+              والإرسال `addComment` كما كان. */}
+          <Composer
+            value={body}
+            onValueChange={setBody}
+            onSubmit={() => addComment()}
+            placeholder="اكتب ملاحظتك على المسودّة…"
+            busy={busy}
+          />
 
           <div className="review-actions">
             <Button variant="success" size="lg" onClick={() => decide('approved')} disabled={busy}>

@@ -18,10 +18,16 @@ button { font-family: inherit; cursor: pointer; }
    السجلّ ‎--focus-ring-width‎ و‎--focus-ring-offset‎ ولون ‎--ring‎.
    وكانت للحقول حلقةٌ ثانية: ‎outline: none‎ وظلٌّ خامٌ بثلاث بكسلات في ثلاثة
    عشر موضعاً، فالحقلُ بحلقةٍ والزرُّ بجانبه بأخرى. أُسقطت، وبقي للحقل لونُ
-   حدّه عند التركيز فوق الحلقة. و:where تُبقي الأولوية صفراً. */
-:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: var(--focus-ring-width) solid var(--ring);
-  outline-offset: var(--focus-ring-offset);
+   حدّه عند التركيز فوق الحلقة. و:where تُبقي الأولوية صفراً.
+   وهي في ‎@layer base‎: خارج الطبقات كانت تغلب ‎outline-none‎ في مكوّنات
+   السجلّ (وهو في ‎@layer utilities‎)، فيظهر على Input وSelect وTextarea
+   خطٌّ فوق حلقتها، وعلى حقل Composer خطٌّ داخل إطاره المحلَّق. والطبقة
+   تُبقيها لكل عنصرٍ لم يُعطِ حلقته بنفسه. */
+@layer base {
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: var(--focus-ring-width) solid var(--ring);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 a { color: var(--primary); }
 /* التحديد بلونه المسجَّل ونصِّه.
@@ -54,8 +60,6 @@ a { color: var(--primary); }
    الشريط نفسه (.naf-sidebar) وترويسته وتنقّله من السجلّ. ما دونه خاصٌّ
    بقائمة المحادثات: شرائح القضايا وصفوف المحادثات. */
 
-/* لون النصّ في صندوق الكتابة — بقي من قاعدةٍ مشتركة حُذفت بقيّتها مع حقولها. */
-.composer-box { color: var(--foreground); }
 .folder-bar {
   display: flex; gap: var(--space-2); padding: 0 0 var(--space-2); flex-wrap: wrap; align-items: center;
   border-bottom: 1px solid var(--border); margin-bottom: var(--space-2);
@@ -430,32 +434,6 @@ a { color: var(--primary); }
   color: var(--muted-foreground); cursor: pointer; line-height: 1;
 }
 .attach-remove:hover { color: var(--destructive); }
-/* ══ ضوابط صندوق الكتابة — صفٌّ فوق الصندوق لا داخله ══
- *
- * الصندوق يحمل خمسة أزرار ٤٠×٤٠ وحقلاً وزرَّ إرسال، وسابعٌ فيه يزاحم الحقل
- * على عرض ٣٧٥ بكسل حتى لا يبقى للكتابة موضع. والصفُّ المستقلّ يحتمل ما
- * يُضاف بعده، ويلتفّ عند الضيق بدل أن يخرج من الشاشة. */
-.composer-controls { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-2); }
-.reply-length {
-  display: inline-flex; align-items: center; gap: var(--space-2);
-  font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground);
-}
-
-.composer-box {
-  display: flex; align-items: flex-end; gap: var(--space-2); border: 1px solid var(--border);
-  border-radius: var(--radius-card); padding: var(--space-2); background: var(--input); transition: border-color 0.2s;
-}
-/* حقلُ الكتابة بلا حلقةٍ (‎outline: none‎ أدناه) لأن الصندوق كلَّه هو الحقل في
-   عين القارئ: الحلقةُ عليه، بالرمزين نفسيهما. */
-.composer-box:focus-within {
-  border-color: var(--ring);
-  outline: var(--focus-ring-width) solid var(--ring);
-  outline-offset: var(--focus-ring-offset);
-}
-.composer-box textarea {
-  flex: 1; border: none; background: none; resize: none; color: var(--foreground);
-  font-family: inherit; font-size: var(--text-base); line-height: var(--text-base--line-height); max-height: 200px; outline: none;
-}
 .composer-hint { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-2); text-align: center; }
 
 /* ── المصادقة ── */
@@ -659,10 +637,6 @@ a { color: var(--primary); }
 button svg, .verify-badge svg, .modal-title svg,
 .source-note svg, td svg { flex-shrink: 0; }
 
-/* `Send` لا يحمل اسمه جهة، والورقة الطائرة في Lucide تشير يميناً.
-   في RTL اتجاه الإرسال يسار — فتُقلب صراحةً هنا.
-   الأسهم والشيفرون لا تُقلب: أسماؤها في السجلّ مسجَّلة بمظهرها في RTL. */
-[dir='rtl'] .send-btn svg { transform: scaleX(-1); }
 
 /* ── صفحة الرفض ──
    تبني على `.auth-wrap` و `.auth-card` القائمتين، وتزيد ما يخصّها وحدها.
@@ -991,26 +965,6 @@ tr.row-open > td { background: var(--muted); }
    من الجهتين، فتخرج حافّةُ البطاقة عن الشاشة. و`dvh` لا `vh` لأن شريط
    المتصفّح على الجوال يقتطع من `vh` فيبقى ذيل النافذة تحت الشريط. */
 @media (max-width: 640px) {
-  /* ══ صندوق الكتابة على الهاتف — سطرٌ للحقل وسطرٌ للأزرار ══
-   *
-   * الصندوق صفٌّ واحد: خمسةُ أزرارٍ وزرُّ إرسال، كلٌّ منها ٤٠ بكسل لا ينكمش
-   * (`flex-shrink: 0`)، والحقلُ وحده `flex: 1` يبتلع ما بقي. وما يبقى على
-   * ٣٧٥ بكسل **١٩ بكسلاً** — حقلُ كتابةٍ لا يُكتب فيه. وعلى ٤١٤ يصير ٥٨،
-   * ولا يتّسع لشيء إلا فوق ٥٢٠ تقريباً.
-   *
-   * فيلتفّ الصندوق: الحقل يأخذ سطره كاملاً (٣٠٩ بكسل على ٣٧٥)، والأزرار
-   * الستّة تنساب تحته (٦ × ٤٠ + ٥ × ٨ = ٢٨٠، فتسع بفضلة)، وزرُّ الإرسال
-   * في نهاية السطر.
-   *
-   * و`order: -1` لأن الحقل في الشجرة بعد الأزرار — وهو الترتيب الصحيح على
-   * الشاشات الواسعة، فلا يُقلب في الشجرة لأجل الضيق.
-   *
-   * والعتبة ٦٤٠ هي العتبة المسجّلة في هذه الورقة أصلاً: استحداثُ ثانية قرارٌ
-   * في نظام التصميم لا في هذه الشاشة، وسطرٌ كاملٌ للكتابة على عرض ٦٠٠ ليس
-   * خسارة. */
-  .composer-box { flex-wrap: wrap; }
-  .composer-box textarea { order: -1; flex-basis: 100%; }
-  .composer-box .send-btn { margin-inline-start: auto; }
 
   div:has(> .amendment-card) { inset: 0; }
   .amendment-card {

@@ -22,7 +22,7 @@ import type { ArticleRef, KnownLaw } from '../lib/articleLinks';
 import SelectionToolbar, { type SelectionAnchor } from './SelectionToolbar';
 import SourceModal, { isOpenableCitation } from './SourceModal';
 import AttachmentViewer from './AttachmentViewer';
-import { ConsultationIcon, Icon, ICON_SM, ICON_MD, ICON_LG } from '../lib/icons';
+import { ConsultationIcon, Icon, ICON_SM, ICON_LG } from '../lib/icons';
 import OriginTag from './OriginTag';
 import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
@@ -30,6 +30,7 @@ import { usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 import { Button } from '../naf/ui/button';
 import { Select } from '../naf/ui/select';
+import { Composer } from '../naf/ui/composer';
 
 interface Props {
   conversationId: string | null;
@@ -571,14 +572,6 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
     pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM;
   };
 
-  const autoGrow = () => {
-    const el = textarea.current;
-    if (el) {
-      el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 200) + 'px';
-    }
-  };
-
   // حمّل إعدادات نماذج الاستشارات (للنافذة المنبثقة)
   useEffect(() => {
     if (!conversationId) api.consultationConfigs().then((r) => setConfigs(r.configs)).catch(() => {});
@@ -1094,108 +1087,111 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
       ) : (
       <div className="composer">
         <div className="composer-inner">
-          {pendingAttachments.length > 0 && (
-            <div className="attachments-row">
-              {pendingAttachments.map((a) => (
-                <AttachChip
-                  key={a.id}
-                  attachment={a}
-                  onOpen={() => setOpenAttachment(a)}
-                  onRemove={() => removeAttachment(a.id)}
-                />
-              ))}
-            </div>
-          )}
-          {/* القائمة فوق الصندوق لا داخله: الصندوق يحمل خمسة أزرار وحقلاً
-              وزرَّ إرسال، وسابعٌ فيه يكسر عرض ٣٧٥ بكسل. */}
-          <div className="composer-controls">
-            <label className="reply-length">
-              طول الرد
-              <Select
-                size="sm"
-                wrapperClassName="w-auto"
-                value={replyLength}
-                onChange={(e) => setReplyLength(e.target.value as typeof replyLength)}
-              >
-                {REPLY_LENGTHS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-            </label>
-          </div>
-          <div className="composer-box">
-            <input
-              ref={fileInput}
-              type="file"
-              hidden
-              multiple
-              accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"
-              onChange={(e) => {
-                doUpload(e.target.files);
-                e.target.value = '';
-              }}
-            />
-            <Button variant="outline" size="icon-md"
-              title="إرفاق ملف"
-              onClick={() => {
-                preloadPdfReader();
-                fileInput.current?.click();
-              }}
-              disabled={uploading}
-            >
-              {uploading ? <Spinner /> : <Icon.attachment size={ICON_MD} aria-hidden />}
-            </Button>
-            <Button variant={internet ? 'default' : 'outline'} size="icon-md"
-              title="البحث في الإنترنت"
-              onClick={() => setInternet((v) => !v)}
-            >
-              <Icon.webSearch size={ICON_MD} aria-hidden />
-            </Button>
-            {/* أثناء التسجيل: «إيقاف التسجيل» Square بلون destructive واسمها نفسه —
-                الحال في الأيقونة واللون والاسم، بلا نبض (قرار السجلّ). */}
-            <Button
-              variant={recording ? 'destructive' : 'outline'}
-              size="icon-md"
-              title={recording ? 'إيقاف التسجيل' : 'إدخال صوتي (تفريغ عربي)'}
-              aria-label={recording ? 'إيقاف التسجيل' : 'إدخال صوتي (تفريغ عربي)'}
-              onClick={toggleRecording}
-            >
-              {recording ? <Icon.micStop size={ICON_MD} aria-hidden /> : <Icon.micStart size={ICON_MD} aria-hidden />}
-            </Button>
-            <Button variant="outline" size="icon-md" title="بنك البنود" onClick={() => setClausePicker(true)}>
-              <Icon.clauseBank size={ICON_MD} aria-hidden />
-            </Button>
-            <Button variant={bilingual ? 'default' : 'outline'} size="icon-md"
-              title="مخرَج ثنائي اللغة (عربي/إنجليزي)"
-              onClick={() => setBilingual((v) => !v)}
-            >
-              ع/EN
-            </Button>
-            <textarea
-              ref={textarea}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                autoGrow();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-              placeholder="اكتب رسالتك… (Enter للإرسال، Shift+Enter لسطر جديد)"
-              rows={1}
-            />
-            <Button size="icon-md" className="send-btn"
-              onClick={() => send()}
-              disabled={sending || generatingElsewhere || attachmentsBusy || !input.trim()}
-            >
-              {sending ? <Spinner /> : <Icon.send size={ICON_MD} aria-hidden />}
-            </Button>
-          </div>
+          {/* الملف المخفيّ خارج الصندوق: يفتحه زرّ «إرفاق ملف» في أدواته. */}
+          <input
+            ref={fileInput}
+            type="file"
+            hidden
+            multiple
+            accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp"
+            onChange={(e) => {
+              doUpload(e.target.files);
+              e.target.value = '';
+            }}
+          />
+          {/* صندوق الكتابة من السجلّ: الحقل ينمو، وEnter يرسل وShift+Enter سطرٌ
+              جديد، والحلقة على الإطار. والإرسال نفسه `send()` كما كان — يقرأ
+              الحقل ويفرّغه ويحرس الحالات نفسها. */}
+          <Composer
+            ref={textarea}
+            value={input}
+            onValueChange={setInput}
+            onSubmit={() => send()}
+            placeholder="اكتب رسالتك… (Enter للإرسال، Shift+Enter لسطر جديد)"
+            busy={sending || generatingElsewhere || attachmentsBusy}
+            attachments={
+              pendingAttachments.length > 0 ? (
+                <div className="attachments-row">
+                  {pendingAttachments.map((a) => (
+                    <AttachChip
+                      key={a.id}
+                      attachment={a}
+                      onOpen={() => setOpenAttachment(a)}
+                      onRemove={() => removeAttachment(a.id)}
+                    />
+                  ))}
+                </div>
+              ) : null
+            }
+            tools={
+              /* الأدوات تلتفّ إلى سطرٍ ثانٍ على الشاشة الضيّقة ولا تدفع زرّ
+                 الإرسال خارج الإطار. والمبدِّلان (الإنترنت والثنائي) أزرارٌ
+                 بـ aria-pressed — حالُهما في السمة لا في اللون وحده. */
+              <div className="flex min-w-0 flex-wrap items-center gap-1">
+                <Button
+                  variant="outline"
+                  size="icon-sm"
+                  title="إرفاق ملف"
+                  aria-label="إرفاق ملف"
+                  onClick={() => {
+                    preloadPdfReader();
+                    fileInput.current?.click();
+                  }}
+                  disabled={uploading}
+                >
+                  {uploading ? <Spinner /> : <Icon.attachment size={ICON_SM} aria-hidden />}
+                </Button>
+                <Button
+                  variant={internet ? 'default' : 'outline'}
+                  size="icon-sm"
+                  title="البحث في الإنترنت"
+                  aria-label="البحث في الإنترنت"
+                  aria-pressed={internet}
+                  onClick={() => setInternet((v) => !v)}
+                >
+                  <Icon.webSearch size={ICON_SM} aria-hidden />
+                </Button>
+                {/* أثناء التسجيل: «إيقاف التسجيل» Square بلون destructive واسمها نفسه —
+                    الحال في الأيقونة واللون والاسم، بلا نبض (قرار السجلّ). */}
+                <Button
+                  variant={recording ? 'destructive' : 'outline'}
+                  size="icon-sm"
+                  title={recording ? 'إيقاف التسجيل' : 'إدخال صوتي (تفريغ عربي)'}
+                  aria-label={recording ? 'إيقاف التسجيل' : 'إدخال صوتي (تفريغ عربي)'}
+                  onClick={toggleRecording}
+                >
+                  {recording ? <Icon.micStop size={ICON_SM} aria-hidden /> : <Icon.micStart size={ICON_SM} aria-hidden />}
+                </Button>
+                <Button variant="outline" size="icon-sm" title="بنك البنود" aria-label="بنك البنود" onClick={() => setClausePicker(true)}>
+                  <Icon.clauseBank size={ICON_SM} aria-hidden />
+                </Button>
+                <Button
+                  variant={bilingual ? 'default' : 'outline'}
+                  size="icon-sm"
+                  title="مخرَج ثنائي اللغة (عربي/إنجليزي)"
+                  aria-label="مخرَج ثنائي اللغة (عربي/إنجليزي)"
+                  aria-pressed={bilingual}
+                  onClick={() => setBilingual((v) => !v)}
+                >
+                  <span className="text-xs">ع/EN</span>
+                </Button>
+                <Select
+                  size="sm"
+                  wrapperClassName="w-auto"
+                  aria-label="طول الرد"
+                  title="طول الرد"
+                  value={replyLength}
+                  onChange={(e) => setReplyLength(e.target.value as typeof replyLength)}
+                >
+                  {REPLY_LENGTHS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            }
+          />
           <div className="composer-hint">
             {internet ? <><Icon.webSearch size={ICON_SM} aria-hidden /> البحث في الإنترنت مُفعَّل</> : 'يعتمد الرد على قاعدة المعرفة النظامية'}
           </div>
