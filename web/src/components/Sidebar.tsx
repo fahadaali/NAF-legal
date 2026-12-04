@@ -5,8 +5,10 @@ import { ConsultationIcon, Icon, ICON_SM } from '../lib/icons';
 import OriginTag from './OriginTag';
 import { formatDayHeading, formatTime, isolate } from '../lib/format';
 import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStream';
-import { Sidebar as NafSidebar } from '../naf/ui/app-shell';
-import { NafLogo } from '../naf/ui/naf-logo';
+import { Sidebar as NafSidebar, SidebarGroupLabel, SidebarHeader, SidebarNav, navLinkClassName } from '../naf/ui/app-shell';
+import { Button } from '../naf/ui/button';
+import { Input } from '../naf/ui/input';
+import { FilterChip } from '../naf/ui/filter-chip';
 import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 
@@ -50,6 +52,21 @@ function dayHeadingFor(conv: Conversation, previous?: Conversation): string | nu
   if (previous?.updated_at && formatDayHeading(previous.updated_at) === heading) return null;
   return heading;
 }
+
+/* أقسام العمل — أربعة، فتُسرد بلا عنوان مجموعة (naf-terms.md: «ومنصةٌ أقسامُ
+   عملها أربعةٌ أو أقل تسردها بلا عنوان»). والأيقونات من naf-icons.md. */
+type SectionOpen = 'onOpenTools' | 'onOpenDeadlines' | 'onOpenCase' | 'onOpenSupport' | 'onOpenAdmin' | 'onOpenMembers';
+const SECTIONS: [Props['view'], string, keyof typeof Icon, SectionOpen][] = [
+  ['tools', 'الأدوات القانونية', 'tools', 'onOpenTools'],
+  ['deadlines', 'المواعيد النظامية', 'appointment', 'onOpenDeadlines'],
+  ['case', 'ملف القضية', 'matter', 'onOpenCase'],
+  ['support', 'الدعم', 'support', 'onOpenSupport'],
+];
+/* «النظام» — ما يضبطه المسؤول في المنصة. */
+const ADMIN_SECTIONS: [Props['view'], string, keyof typeof Icon, SectionOpen][] = [
+  ['admin', 'لوحة الإدارة', 'adminPanel', 'onOpenAdmin'],
+  ['members', 'المستخدمون والصلاحيات', 'permissions', 'onOpenMembers'],
+];
 
 export default function Sidebar(props: Props) {
   const [confirmAction, confirmDialog] = useConfirm();
@@ -170,63 +187,96 @@ export default function Sidebar(props: Props) {
     <NafSidebar>
       {confirmDialog}
       {valueDialog}
-      <div className="naf-sidebar-header">
-        <NafLogo variant="mark" alt="ناف" className="h-auto shrink-0" imageClassName="brand-logo-img" />
+      {/* الرأس: اسم المنصة وسطر وصفها، بلا شعار — الشعار في الشريط
+          (naf-terms.md «محتوى لوحة الأقسام وترتيبه»). */}
+      <SidebarHeader>
         <div>
           <div className="naf-sidebar-brand-name">مستشار ناف</div>
           <div className="naf-sidebar-brand-sub">الاستشارات القانونية الذكية</div>
         </div>
-      </div>
+      </SidebarHeader>
 
-      {/* «مستخدم (اطّلاع)» يقرأ ولا ينشئ. والزرّ يُخفى ولا يُعطَّل: زرٌّ
-          معطَّل بلا سبب ظاهر يُقرأ عطلاً في المنصة، والخادم يردّ الإنشاء
-          بـ٤٠٣ على أي حال. */}
-      {props.user.role !== 'viewer' && (
-        <button type="button" className="new-chat-btn" onClick={props.onNewChat}>
-          {/* أيقونة لا محرف: كان `＋` (U+FF0B) — زائدٌ عريض من جدول المحارف،
-              لا يتبع مقاسات الأيقونات ولا سمكها، ويُرسم على كل نظامٍ بشكل.
-              و«إضافة → Plus» مسجَّلة في naf-icons.md §الإجراءات. */}
-          <Icon.add size={ICON_SM} aria-hidden /> محادثة جديدة
-        </button>
-      )}
+      <div className="flex flex-col gap-2 px-3 pb-2">
+        {/* «مستخدم (اطّلاع)» يقرأ ولا ينشئ. والزرّ يُخفى ولا يُعطَّل: زرٌّ
+            معطَّل بلا سبب ظاهر يُقرأ عطلاً في المنصة، والخادم يردّ الإنشاء
+            بـ٤٠٣ على أي حال. */}
+        {props.user.role !== 'viewer' && (
+          <Button size="md" className="w-full" onClick={props.onNewChat}>
+            <Icon.add size={ICON_SM} aria-hidden /> محادثة جديدة
+          </Button>
+        )}
 
-      <div className="search-box">
-        {/* الشريط يرشّح المحادثات، و«Enter» يفتح البحث في المنصة كلها:
+        {/* الحقل يرشّح المحادثات، و«Enter» يفتح البحث في المنصة كلها:
             محادثاتٍ ومخرجاتٍ وقاعدةَ معرفة. وكلاهما لفظيّ بلا نموذج. */}
-        <input
-          placeholder="بحث في محادثاتك — Enter للبحث في المنصة"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && search.trim()) props.onOpenSearch(search.trim());
-          }}
-        />
+        <div className="relative">
+          <Icon.search
+            size={ICON_SM}
+            aria-hidden
+            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            className="ps-9"
+            placeholder="البحث في المحادثات"
+            aria-label="البحث في المحادثات"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && search.trim()) props.onOpenSearch(search.trim());
+            }}
+          />
+        </div>
         {search.trim() ? (
-          <button className="search-mode" onClick={() => props.onOpenSearch(search.trim())}>
+          <Button variant="ghost" size="sm" className="justify-start" onClick={() => props.onOpenSearch(search.trim())}>
             <Icon.search size={ICON_SM} aria-hidden /> البحث في المنصة
-          </button>
+          </Button>
         ) : null}
       </div>
 
-      <button className="tools-link" onClick={props.onOpenTools}><Icon.tools size={ICON_SM} aria-hidden /> الأدوات القانونية</button>
-      <button className="tools-link" onClick={props.onOpenDeadlines}><Icon.appointment size={ICON_SM} aria-hidden /> المواعيد النظامية</button>
-      <button className="tools-link" onClick={props.onOpenCase}><Icon.matter size={ICON_SM} aria-hidden /> ملف القضية</button>
-      <button className="tools-link" onClick={props.onOpenSupport}><Icon.support size={ICON_SM} aria-hidden /> الدعم</button>
+      <SidebarNav aria-label="الأقسام">
+        {/* الأقسام روابطُ تنقّل لا أزرار: كلٌّ بـ navLinkClassName، والحاليّ
+            معلَّمٌ بـ aria-current. وهي أربعة، فتُسرد بلا عنوان مجموعة. */}
+        {SECTIONS.map(([key, label, glyph, open]) => {
+          const Glyph = Icon[glyph];
+          const active = props.view === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={navLinkClassName(active)}
+              aria-current={active ? 'page' : undefined}
+              onClick={props[open]}
+            >
+              <Glyph size={ICON_SM} aria-hidden />
+              <span>{label}</span>
+            </button>
+          );
+        })}
 
-      {/* شاشتا الإدارة تنقّلٌ لا أوامرُ حساب، فموضعهما الشريط مع بقية
-          الوجهات — كانتا في أسفل الشريط مع الخروج والمظهر، فيبحث عنهما
-          المسؤول حيث لا تكونان. والقائمة في الترويسة للهوية والمظهر
-          والخروج وحدها، في المنصات الخمس. */}
-      {props.user.role === 'admin' && (
-        <>
-          <button className="tools-link" onClick={props.onOpenAdmin}>
-            <Icon.adminPanel size={ICON_SM} aria-hidden /> لوحة الإدارة
-          </button>
-          <button className="tools-link" onClick={props.onOpenMembers}>
-            <Icon.permissions size={ICON_SM} aria-hidden /> المستخدمون والصلاحيات
-          </button>
-        </>
-      )}
+        {/* «النظام» للمسؤول وحده، ويسقط عنوانه مع عنصريه لغيره. */}
+        {props.user.role === 'admin' && (
+          <>
+            <SidebarGroupLabel>النظام</SidebarGroupLabel>
+            {ADMIN_SECTIONS.map(([key, label, glyph, open]) => {
+              const Glyph = Icon[glyph];
+              const active = props.view === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={navLinkClassName(active)}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={props[open]}
+                >
+                  <Glyph size={ICON_SM} aria-hidden />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </>
+        )}
+
+        {/* قائمة السجلّات تحت التنقّل، بعنوانٍ يسمّيها. */}
+        <SidebarGroupLabel>المحادثات</SidebarGroupLabel>
 
       {/* ══ الشارة غلافٌ لا زرّ ══
           كان زرّ الحذف `<span onClick>` داخل زرّ الشارة: زرٌّ داخل زرّ لا
@@ -235,36 +285,34 @@ export default function Sidebar(props: Props) {
           بالفأرة وحدها. والآن زرّان متجاوران في غلافٍ محايد، ولكلٍّ اسمٌ
           مقروء وحلقةُ تركيز. */}
       <div className="folder-bar">
-        <button type="button" className={`folder-chip ${!activeFolder ? 'active' : ''}`} onClick={() => setActiveFolder(null)}>
+        <FilterChip pressed={!activeFolder} onClick={() => setActiveFolder(null)}>
           الكل
-        </button>
+        </FilterChip>
         {folders.map((f) => (
-          <span key={f.id} className={`folder-chip ${activeFolder === f.id ? 'active' : ''}`}>
-            <button
-              type="button"
-              className="folder-open"
+          <span key={f.id} className="inline-flex items-center gap-1">
+            <FilterChip
+              pressed={activeFolder === f.id}
               onClick={() => setActiveFolder(f.id)}
-              aria-pressed={activeFolder === f.id}
               /* العدد معزولٌ اتجاهياً: رقمٌ عارٍ في نصٍّ عربي ينقلب ترتيبه،
                  و`<bdi>` لا تصلح في سمة — و`isolate` من `naf-format` لها. */
               title={`${isolate(f.count)} محادثة`}
             >
               <span className={`folder-dot ${folderTone(f.color)}`} />
               {f.name}
-            </button>
-            <button
-              type="button"
-              className="folder-del"
+            </FilterChip>
+            <Button
+              variant="ghost"
+              size="icon-sm"
               onClick={(e) => removeFolder(e, f.id)}
               aria-label={`حذف القضية ${f.name}`}
             >
               <Icon.close size={ICON_SM} aria-hidden />
-            </button>
+            </Button>
           </span>
         ))}
-        <button type="button" className="folder-chip add" onClick={createFolder}>
+        <Button variant="outline" size="sm" onClick={createFolder}>
           <Icon.add size={ICON_SM} aria-hidden /> قضية جديدة
-        </button>
+        </Button>
       </div>
 
       <div className="conv-list">
@@ -323,6 +371,7 @@ export default function Sidebar(props: Props) {
           </Fragment>
         ))}
       </div>
+      </SidebarNav>
 
       {/* الهوية والمظهر والإشعارات وتسجيل الخروج انتقلت إلى قائمة الحساب
           في الترويسة — الموضع نفسه في المنصات الخمس. وكانت هنا في أسفل
