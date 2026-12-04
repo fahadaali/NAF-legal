@@ -50,6 +50,8 @@ app.get('/me', requireAuth, (c) => {
   return c.json({
     user: { ...c.get('user'), must_change_password: false },
     center: c.env.AUTH_ISSUER ?? null,
+    // سجلّ المظهر من رمز المركز، أو null فيقرؤه المتصفّح من الحساب عبر /api/hub.
+    appearance: c.get('appearance') ?? null,
   });
 });
 
