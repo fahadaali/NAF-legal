@@ -4,6 +4,7 @@ import { formatDate } from '../lib/format';
 import RegulationRequestModal from './RegulationRequestModal';
 import { Icon, ICON_SM, ICON_LG } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 // شارة حالة الطلب: لون + أيقونة + نص — لا لون وحده (CLAUDE.md §6)
 export function RequestStatusPill({ status }: { status: RegulationRequestStatus }) {
@@ -58,20 +59,20 @@ export default function Support() {
           <div className="empty-state">لم ترفع أي طلب بعد. ابدأ بطلب إضافة أول نظام.</div>
         ) : (
           <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>النظام</th>
-                <th>اللائحة التنفيذية</th>
-                <th>الحالة</th>
-                <th>ملاحظة مسؤول النظام</th>
-                <th>تاريخ الطلب</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>النظام</TableHead>
+                <TableHead>اللائحة التنفيذية</TableHead>
+                <TableHead>الحالة</TableHead>
+                <TableHead>ملاحظة مسؤول النظام</TableHead>
+                <TableHead>تاريخ الطلب</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {requests.map((r) => (
-                <tr key={r.id}>
-                  <td style={{ fontWeight: 600 }}>
+                <TableRow key={r.id}>
+                  <TableCell style={{ fontWeight: 600 }}>
                     {r.url ? (
                       <a href={r.url} target="_blank" rel="noopener">
                         {r.name}
@@ -79,8 +80,8 @@ export default function Support() {
                     ) : (
                       r.name
                     )}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {r.has_bylaw ? (
                       r.bylaw_url ? (
                         <a href={r.bylaw_url} target="_blank" rel="noopener">
@@ -92,18 +93,18 @@ export default function Support() {
                     ) : (
                       'لا'
                     )}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <RequestStatusPill status={r.status} />
-                  </td>
-                  <td style={{ color: 'var(--muted-foreground)' }}>{r.admin_note ?? '—'}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell style={{ color: 'var(--muted-foreground)' }}>{r.admin_note ?? '—'}</TableCell>
+                  <TableCell>
                     <bdi>{formatDate(r.created_at)}</bdi>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           </div>
         )}
       </div>

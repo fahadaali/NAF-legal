@@ -18,6 +18,7 @@ import ErrorBox from './ErrorBox';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 /** «مربوط» أو «غير مربوط» — أيقونة ونصّ، لا لونٌ وحده (§6). */
 function StatusPill({ status }: { status: 'connected' | 'not_connected' }) {
@@ -136,38 +137,38 @@ export function AiToolsMember() {
           <div className="empty-state">لم تربط أداةً بعد. انسخ رابط الربط والصقه في أداتك لتبدأ.</div>
         ) : (
           <div className="table-scroll">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>الأداة</th>
-                  <th>تاريخ الربط</th>
-                  <th>آخر نشاط</th>
-                  <th>الحالة</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>الأداة</TableHead>
+                  <TableHead>تاريخ الربط</TableHead>
+                  <TableHead>آخر نشاط</TableHead>
+                  <TableHead>الحالة</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((r) => (
-                  <tr key={r.id}>
-                    <td>
+                  <TableRow key={r.id}>
+                    <TableCell>
                       <ToolName name={r.client_name} />
-                    </td>
-                    <td>{dateCell(r.created_at)}</td>
-                    <td>{dateCell(r.last_used_at)}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell>{dateCell(r.created_at)}</TableCell>
+                    <TableCell>{dateCell(r.last_used_at)}</TableCell>
+                    <TableCell>
                       <StatusPill status={r.status} />
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {r.status === 'connected' && (
                         <button className="btn-sm" disabled={busy === r.id} onClick={() => revoke(r.id)}>
                           إلغاء الربط
                         </button>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </div>
@@ -305,34 +306,34 @@ export function AiToolsAdmin() {
         <div className="empty-state">لا ضيوف بعد. أضف بريد من تريد أن يربط أداته بالمنصة.</div>
       ) : (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>البريد الإلكتروني</th>
-                <th>تاريخ الإضافة</th>
-                <th>الحالة</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>البريد الإلكتروني</TableHead>
+                <TableHead>تاريخ الإضافة</TableHead>
+                <TableHead>الحالة</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {guests.map((g) => (
-                <tr key={g.id}>
-                  <td>
+                <TableRow key={g.id}>
+                  <TableCell>
                     <bdi>{g.email}</bdi>
-                  </td>
-                  <td>{dateCell(g.created_at)}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{dateCell(g.created_at)}</TableCell>
+                  <TableCell>
                     <StatusPill status={g.status} />
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <button className="btn-sm" disabled={busy === g.id} onClick={() => setPendingRemove(g)} title="حذف">
                       <Icon.delete size={ICON_SM} aria-hidden /> حذف
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -343,35 +344,35 @@ export function AiToolsAdmin() {
         <div className="empty-state">لم يربط أحدٌ أداةً بعد.</div>
       ) : (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>صاحب الربط</th>
-                <th>الأداة</th>
-                <th>تاريخ الربط</th>
-                <th>آخر نشاط</th>
-                <th>الحالة</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>صاحب الربط</TableHead>
+                <TableHead>الأداة</TableHead>
+                <TableHead>تاريخ الربط</TableHead>
+                <TableHead>آخر نشاط</TableHead>
+                <TableHead>الحالة</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
+                <TableRow key={r.id}>
+                  <TableCell>
                     <span className="mcp-tool-name">
                       {r.subject_kind === 'guest' && <Icon.guest size={ICON_SM} aria-label="ضيف" />}
                       <bdi>{r.owner_name ?? '—'}</bdi>
                     </span>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <ToolName name={r.client_name} />
-                  </td>
-                  <td>{dateCell(r.created_at)}</td>
-                  <td>{dateCell(r.last_used_at)}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{dateCell(r.created_at)}</TableCell>
+                  <TableCell>{dateCell(r.last_used_at)}</TableCell>
+                  <TableCell>
                     <StatusPill status={r.status} />
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     {r.status === 'connected' && (
                       <button
                         className="btn-sm"
@@ -381,11 +382,11 @@ export function AiToolsAdmin() {
                         إلغاء الربط
                       </button>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

@@ -20,6 +20,7 @@ import { useConfirm, usePrompt } from './ConfirmDialog';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { StatCard } from '../naf/ui/stat-card';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -458,23 +459,23 @@ function KbContent({
         <div className="empty-state">لم تُرفع أي وثيقة بعد. ابدأ برفع أول وثيقة.</div>
       ) : (
         <div className="table-scroll">
-          <table className="data-table kb-docs-table">
-            <thead>
-              <tr>
-                <th>النظام</th>
-                <th>التصنيف</th>
-                <th>الجهة</th>
-                <th>الحالة</th>
-                <th>التضمين</th>
-                <th>المقاطع</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="kb-docs-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>النظام</TableHead>
+                <TableHead>التصنيف</TableHead>
+                <TableHead>الجهة</TableHead>
+                <TableHead>الحالة</TableHead>
+                <TableHead>التضمين</TableHead>
+                <TableHead>المقاطع</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {docs.documents.map((d) => (
                 <Fragment key={d.id}>
-                  <tr>
-                    <td className="kb-doc-title">
+                  <TableRow>
+                    <TableCell className="kb-doc-title">
                       <bdi>{d.title}</bdi>
                       {/* محورٌ ثالث غيرُ حال النظام وغيرُ حال التضمين: التتبّع
                           اليوميّ قابل النسخة بمصدرها فوجده تغيّر. وتأخذ أيقونة
@@ -484,16 +485,16 @@ function KbContent({
                           <Icon.warning size={ICON_SM} aria-hidden /> يحتاج مراجعة
                         </Badge>
                       ) : null}
-                    </td>
-                    <td>{d.category ?? '—'}</td>
-                    <td>{d.source_authority ?? '—'}</td>
+                    </TableCell>
+                    <TableCell>{d.category ?? '—'}</TableCell>
+                    <TableCell>{d.source_authority ?? '—'}</TableCell>
                     {/* عمودان لمحورين: حالُ النظام في الواقع، وموضعُ الوثيقة
                         في الفهرس عندنا. وشارةٌ واحدة تخدمهما معاً كانت تجعل
                         «ساري» تُقرأ جواباً عن «هل تُسترجَع؟». */}
-                    <td>{docStatusPill(d.status)}</td>
-                    <td>{embedPill(d.ingest_status, docs.vectorize)}</td>
-                    <td><bdi>{formatNumber(d.chunk_count ?? 0)}</bdi></td>
-                    <td className="kb-doc-actions">
+                    <TableCell>{docStatusPill(d.status)}</TableCell>
+                    <TableCell>{embedPill(d.ingest_status, docs.vectorize)}</TableCell>
+                    <TableCell><bdi>{formatNumber(d.chunk_count ?? 0)}</bdi></TableCell>
+                    <TableCell className="kb-doc-actions">
                       <button className="btn-sm primary" onClick={() => viewDoc(d)}>عرض</button>{' '}
                       <VersionUpload docId={d.id} version={d.version} onDone={onChange} />{' '}
                       <button className="btn-sm" onClick={() => setVersionsFor(versionsFor === d.id ? null : d.id)}>
@@ -505,19 +506,19 @@ function KbContent({
                       <button className="btn-sm" onClick={() => del(d.id)}>
                         حذف
                       </button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                   {versionsFor === d.id && (
-                    <tr>
-                      <td colSpan={7} className="kb-doc-versions">
+                    <TableRow>
+                      <TableCell colSpan={7} className="kb-doc-versions">
                         <VersionsList docId={d.id} onView={setViewer} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   )}
                 </Fragment>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       {viewer && <KbViewer target={viewer} onClose={() => setViewer(null)} />}
@@ -768,23 +769,23 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
         <div className="empty-state">لا طلبات في هذه الحالة. جرّب حالة أخرى.</div>
       ) : (
         <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>النظام</th>
-              <th>اللائحة التنفيذية</th>
-              <th>مقدّم الطلب</th>
-              <th>المصدر</th>
-              <th>الملاحظة</th>
-              <th>التاريخ</th>
-              <th>الحالة</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>النظام</TableHead>
+              <TableHead>اللائحة التنفيذية</TableHead>
+              <TableHead>مقدّم الطلب</TableHead>
+              <TableHead>المصدر</TableHead>
+              <TableHead>الملاحظة</TableHead>
+              <TableHead>التاريخ</TableHead>
+              <TableHead>الحالة</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {requests.map((r) => (
-              <tr key={r.id}>
-                <td style={{ fontWeight: 600 }}>
+              <TableRow key={r.id}>
+                <TableCell style={{ fontWeight: 600 }}>
                   {r.url ? (
                     <a href={r.url} target="_blank" rel="noopener">
                       {r.name}
@@ -792,8 +793,8 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
                   ) : (
                     r.name
                   )}
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   {r.has_bylaw ? (
                     r.bylaw_url ? (
                       <a href={r.bylaw_url} target="_blank" rel="noopener">
@@ -805,19 +806,19 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
                   ) : (
                     'لا'
                   )}
-                </td>
-                <td dir="ltr" style={{ textAlign: 'end' }}>
+                </TableCell>
+                <TableCell dir="ltr" style={{ textAlign: 'end' }}>
                   {r.requester_email ?? '—'}
-                </td>
-                <td>{r.source === 'chat' ? 'من المحادثة' : 'من صفحة الدعم'}</td>
-                <td style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{r.note ?? '—'}</td>
-                <td>
+                </TableCell>
+                <TableCell>{r.source === 'chat' ? 'من المحادثة' : 'من صفحة الدعم'}</TableCell>
+                <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{r.note ?? '—'}</TableCell>
+                <TableCell>
                   <bdi>{formatDate(r.created_at)}</bdi>
-                </td>
-                <td>
+                </TableCell>
+                <TableCell>
                   <RequestStatusPill status={r.status} />
-                </td>
-                <td style={{ whiteSpace: 'nowrap' }}>
+                </TableCell>
+                <TableCell style={{ whiteSpace: 'nowrap' }}>
                   {r.status === 'pending' && (
                     <>
                       <button className="btn-sm primary" disabled={busy === r.id} onClick={() => decide(r, 'approved')}>
@@ -828,11 +829,11 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
                       </button>
                     </>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
         </div>
       )}
     </div>
@@ -877,30 +878,30 @@ function TrackingTab() {
         <div className="empty-state">لا تنبيهات جديدة. كل الأنظمة محدَّثة.</div>
       ) : (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>النظام</th>
-                <th>ملخّص التغيير المكتشَف</th>
-                <th>آخر فحص</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>النظام</TableHead>
+                <TableHead>ملخّص التغيير المكتشَف</TableHead>
+                <TableHead>آخر فحص</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.needs_update.map((t) => (
-                <tr key={t.id}>
-                  <td style={{ fontWeight: 600 }}>{t.title}</td>
-                  <td>{t.change_summary}</td>
-                  <td>{t.last_checked ? <bdi>{formatDate(t.last_checked)}</bdi> : '—'}</td>
-                  <td>
+                <TableRow key={t.id}>
+                  <TableCell style={{ fontWeight: 600 }}>{t.title}</TableCell>
+                  <TableCell>{t.change_summary}</TableCell>
+                  <TableCell>{t.last_checked ? <bdi>{formatDate(t.last_checked)}</bdi> : '—'}</TableCell>
+                  <TableCell>
                     <button className="btn-sm" onClick={() => api.resolveTracking(t.id).then(load)}>
                       اعتمدت المراجعة
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 'var(--space-4)' }}>
@@ -1026,27 +1027,27 @@ function UpdateChecksSection() {
         <div className="empty-state">لا بنود مفتوحة. ارفع تقرير الفحص الشهري بعد كل فحص ليبقى ما في المنصة مطابقاً لمصادره.</div>
       ) : (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>الأولوية</th>
-                <th>النظام</th>
-                <th>ما رُصد</th>
-                <th>منذ</th>
-                <th>مواد عليها تنبيه</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>الأولوية</TableHead>
+                <TableHead>النظام</TableHead>
+                <TableHead>ما رُصد</TableHead>
+                <TableHead>منذ</TableHead>
+                <TableHead>مواد عليها تنبيه</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {data.open.map((f) => {
                 const level = FINDING_LEVEL[f.level] ?? FINDING_LEVEL[2];
                 const LevelIcon = Icon[level.icon];
                 return (
-                  <tr key={f.id}>
-                    <td>
+                  <TableRow key={f.id}>
+                    <TableCell>
                       <Badge variant={level.variant}><LevelIcon size={ICON_SM} aria-hidden /> {level.label}</Badge>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {f.url ? (
                         <a href={f.url} target="_blank" rel="noopener noreferrer">
                           <strong>{f.law_title || f.law_id}</strong> <Icon.externalLink size={ICON_SM} aria-hidden />
@@ -1054,26 +1055,26 @@ function UpdateChecksSection() {
                       ) : (
                         <strong>{f.law_title || f.law_id}</strong>
                       )}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <strong>{FINDING_KIND[f.kind] ?? f.kind}</strong>
                       <div>{f.detail}</div>
                       {f.samples[0] ? (
                         <div className="muted-line">{f.samples[0]}</div>
                       ) : null}
-                    </td>
-                    <td><bdi>{f.first_run}</bdi></td>
-                    <td>{f.notices ? <bdi>{formatNumber(f.notices)}</bdi> : '—'}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell><bdi>{f.first_run}</bdi></TableCell>
+                    <TableCell>{f.notices ? <bdi>{formatNumber(f.notices)}</bdi> : '—'}</TableCell>
+                    <TableCell>
                       <button className="btn-sm" onClick={() => dismiss(f)}>
                         استبعاد
                       </button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
@@ -1086,38 +1087,38 @@ function UpdateChecksSection() {
           </div>
           {showClosed ? (
             <div className="table-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>النظام</th>
-                    <th>ما رُصد</th>
-                    <th>الحال</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>النظام</TableHead>
+                    <TableHead>ما رُصد</TableHead>
+                    <TableHead>الحال</TableHead>
+                    <TableHead></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {data.closed.map((f) => (
-                    <tr key={f.id}>
-                      <td>{f.law_title || f.law_id}</td>
-                      <td>
+                    <TableRow key={f.id}>
+                      <TableCell>{f.law_title || f.law_id}</TableCell>
+                      <TableCell>
                         {FINDING_KIND[f.kind] ?? f.kind}
                         {f.dismiss_note ? <div className="muted-line">{f.dismiss_note}</div> : null}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {closedLabel(f)}
                         {f.resolved_at ? <> · <bdi>{formatDate(f.resolved_at)}</bdi></> : null}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         {f.state === 'dismissed' ? (
                           <button className="btn-sm" onClick={() => reopen(f)}>
                             إلغاء الاستبعاد
                           </button>
                         ) : null}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           ) : null}
         </>
@@ -1159,28 +1160,28 @@ function UsersTab() {
       </p>
       <div className="section-title">المستخدمون</div>
       <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>الاسم</th>
-              <th>البريد</th>
-              <th>تاريخ الإنشاء</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>الاسم</TableHead>
+              <TableHead>البريد</TableHead>
+              <TableHead>تاريخ الإنشاء</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {users.map((u) => (
-              <tr key={u.id}>
-                <td>{u.name ?? '—'}</td>
-                <td dir="ltr" style={{ textAlign: 'end' }}>{u.email}</td>
-                <td><bdi>{formatDate(u.created_at)}</bdi></td>
-                <td style={{ whiteSpace: 'nowrap' }}>
+              <TableRow key={u.id}>
+                <TableCell>{u.name ?? '—'}</TableCell>
+                <TableCell dir="ltr" style={{ textAlign: 'end' }}>{u.email}</TableCell>
+                <TableCell><bdi>{formatDate(u.created_at)}</bdi></TableCell>
+                <TableCell style={{ whiteSpace: 'nowrap' }}>
                   <button className="btn-sm" onClick={() => del(u.id)}>حذف</button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </div>
   );
@@ -1272,19 +1273,19 @@ function NewsTab() {
         <div className="empty-state">لا عناصر خلاصة بعد. شغّل الرصد لجلب أحدث الأنظمة والتعديلات.</div>
       ) : (
         <div className="table-scroll">
-          <table className="data-table">
-            <thead><tr><th>العنوان</th><th>الملخّص</th><th>النوع</th><th></th></tr></thead>
-            <tbody>
+          <Table>
+            <TableHeader><TableRow><TableHead>العنوان</TableHead><TableHead>الملخّص</TableHead><TableHead>النوع</TableHead><TableHead></TableHead></TableRow></TableHeader>
+            <TableBody>
               {news.map((n) => (
-                <tr key={n.id}>
-                  <td style={{ fontWeight: 600 }}>{n.url ? <a href={n.url} target="_blank" rel="noopener">{n.title}</a> : n.title}</td>
-                  <td style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{n.summary}</td>
-                  <td>{n.kind === 'new_regulation' ? 'نظام جديد' : n.kind === 'amendment' ? 'تعديل' : 'أخرى'}</td>
-                  <td><button className="btn-sm" onClick={() => api.ingestNews(n.id).then(() => alert('تمت الإضافة إلى قاعدة المعرفة كمقترَح.'))}>استيعاب</button></td>
-                </tr>
+                <TableRow key={n.id}>
+                  <TableCell style={{ fontWeight: 600 }}>{n.url ? <a href={n.url} target="_blank" rel="noopener">{n.title}</a> : n.title}</TableCell>
+                  <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{n.summary}</TableCell>
+                  <TableCell>{n.kind === 'new_regulation' ? 'نظام جديد' : n.kind === 'amendment' ? 'تعديل' : 'أخرى'}</TableCell>
+                  <TableCell><button className="btn-sm" onClick={() => api.ingestNews(n.id).then(() => alert('تمت الإضافة إلى قاعدة المعرفة كمقترَح.'))}>استيعاب</button></TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>
@@ -1561,37 +1562,37 @@ function AnalyticsTab() {
           يُعرض بمفتاحه ليُرى فيُسجَّل — لا يُنسب إلى أقرب المسجَّل شكلاً. */}
       <div className="section-title">حسب نوع العملية</div>
       <div className="table-scroll">
-        <table className="data-table">
-          <thead><tr><th>العملية</th><th>العدد</th><th>التكلفة</th></tr></thead>
-          <tbody>{(data.by_kind ?? []).map((k: any) => (
-            <tr key={k.kind}><td>{usageKindLabel(k.kind)}</td><td><bdi>{formatNumber(Number(k.n) || 0)}</bdi></td><td><bdi>{usd(k.cost)}</bdi></td></tr>
-          ))}</tbody>
-        </table>
+        <Table>
+          <TableHeader><TableRow><TableHead>العملية</TableHead><TableHead>العدد</TableHead><TableHead>التكلفة</TableHead></TableRow></TableHeader>
+          <TableBody>{(data.by_kind ?? []).map((k: any) => (
+            <TableRow key={k.kind}><TableCell>{usageKindLabel(k.kind)}</TableCell><TableCell><bdi>{formatNumber(Number(k.n) || 0)}</bdi></TableCell><TableCell><bdi>{usd(k.cost)}</bdi></TableCell></TableRow>
+          ))}</TableBody>
+        </Table>
       </div>
 
       {/* الأدوات تُنفق على النموذج ولا تُنشئ محادثة، فتقع في هذا العمود مع
           الاستشارات — ولذلك «النوع» لا «نوع الاستشارة». */}
       <div className="section-title">أكثر أنواع الاستشارات طلباً</div>
       <div className="table-scroll">
-        <table className="data-table">
-          <thead><tr><th>النوع</th><th>العدد</th></tr></thead>
-          <tbody>{(data.by_type ?? []).map((k: any) => (
-            <tr key={k.consultation_type ?? 'none'}>
-              <td>{spendTypeLabel(k.consultation_type, labelIfKnown)}</td>
-              <td><bdi>{formatNumber(Number(k.n) || 0)}</bdi></td>
-            </tr>
-          ))}</tbody>
-        </table>
+        <Table>
+          <TableHeader><TableRow><TableHead>النوع</TableHead><TableHead>العدد</TableHead></TableRow></TableHeader>
+          <TableBody>{(data.by_type ?? []).map((k: any) => (
+            <TableRow key={k.consultation_type ?? 'none'}>
+              <TableCell>{spendTypeLabel(k.consultation_type, labelIfKnown)}</TableCell>
+              <TableCell><bdi>{formatNumber(Number(k.n) || 0)}</bdi></TableCell>
+            </TableRow>
+          ))}</TableBody>
+        </Table>
       </div>
 
       <div className="section-title">الاستهلاك حسب المستخدم</div>
       <div className="table-scroll">
-        <table className="data-table">
-          <thead><tr><th>المستخدم</th><th>العمليات</th><th>التكلفة</th></tr></thead>
-          <tbody>{(data.by_user ?? []).map((u: any, i: number) => (
-            <tr key={i}><td dir="ltr" style={{ textAlign: 'end' }}>{u.email ?? '—'}</td><td><bdi>{formatNumber(Number(u.n) || 0)}</bdi></td><td><bdi>{usd(u.cost)}</bdi></td></tr>
-          ))}</tbody>
-        </table>
+        <Table>
+          <TableHeader><TableRow><TableHead>المستخدم</TableHead><TableHead>العمليات</TableHead><TableHead>التكلفة</TableHead></TableRow></TableHeader>
+          <TableBody>{(data.by_user ?? []).map((u: any, i: number) => (
+            <TableRow key={i}><TableCell dir="ltr" style={{ textAlign: 'end' }}>{u.email ?? '—'}</TableCell><TableCell><bdi>{formatNumber(Number(u.n) || 0)}</bdi></TableCell><TableCell><bdi>{usd(u.cost)}</bdi></TableCell></TableRow>
+          ))}</TableBody>
+        </Table>
       </div>
     </div>
   );
@@ -1923,26 +1924,26 @@ function AuditTab() {
 
   return (
     <div className="table-scroll">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>الفاعل</th>
-            <th>الفعل</th>
-            <th>الهدف</th>
-            <th>الوقت</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>الفاعل</TableHead>
+            <TableHead>الفعل</TableHead>
+            <TableHead>الهدف</TableHead>
+            <TableHead>الوقت</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {entries.map((e) => (
-            <tr key={e.id}>
-              <td dir="ltr" style={{ textAlign: 'end' }}>{e.actor_email ?? e.actor_id ?? '—'}</td>
-              <td><code>{e.action}</code></td>
-              <td style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{e.target}</td>
-              <td><bdi>{formatDate(e.created_at)} {formatTime(e.created_at)}</bdi></td>
-            </tr>
+            <TableRow key={e.id}>
+              <TableCell dir="ltr" style={{ textAlign: 'end' }}>{e.actor_email ?? e.actor_id ?? '—'}</TableCell>
+              <TableCell><code>{e.action}</code></TableCell>
+              <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{e.target}</TableCell>
+              <TableCell><bdi>{formatDate(e.created_at)} {formatTime(e.created_at)}</bdi></TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }

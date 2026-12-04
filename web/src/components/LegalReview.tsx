@@ -28,6 +28,7 @@ import { docTypeLabel } from '../lib/labels';
 import { ArticleName, LawTags, ReviewStatusPill } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
+import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 
 /**
  * أسماء الطوابير بترتيب أولويتها: ما يُفسد الاسترجاع أوّلاً.
@@ -242,28 +243,28 @@ export function LegalReview() {
 
       <div className="kb-section">الطوابير</div>
       <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>الطابور</th>
-              <th>المنتظرة في الطابور</th>
-              <th>المنجز من الإجمالي</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>الطابور</TableHead>
+              <TableHead>المنتظرة في الطابور</TableHead>
+              <TableHead>المنجز من الإجمالي</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {QUEUES.map(([key, label]) => {
               const c = dash.queues.find((q) => q.key === key);
               const pending = c?.pending ?? 0;
               const done = c?.done ?? 0;
               return (
-                <tr key={key}>
-                  <td>{label}</td>
-                  <td><bdi>{formatNumber(pending)}</bdi></td>
-                  <td>
+                <TableRow key={key}>
+                  <TableCell>{label}</TableCell>
+                  <TableCell><bdi>{formatNumber(pending)}</bdi></TableCell>
+                  <TableCell>
                     <bdi>{formatNumber(done)}</bdi> / <bdi>{formatNumber(done + pending)}</bdi>
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <button
                       className={`btn-sm ${queue === key ? 'primary' : ''}`}
                       onClick={() => {
@@ -273,12 +274,12 @@ export function LegalReview() {
                     >
                       {queue === key ? 'كل الطوابير' : 'عرض'}
                     </button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       <div className="review-filters">
@@ -592,21 +593,21 @@ function QueueList({
       ) : null}
 
       <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th></th>
-              <th>النظام</th>
-              <th>المادة</th>
-              <th>سبب الإحالة للمراجعة</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead></TableHead>
+              <TableHead>النظام</TableHead>
+              <TableHead>المادة</TableHead>
+              <TableHead>سبب الإحالة للمراجعة</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {groups.map((g, i) =>
               g.map((a) => (
-                <tr key={a.id} className={i === at ? 'row-open' : undefined}>
-                  <td>
+                <TableRow key={a.id} className={i === at ? 'row-open' : undefined}>
+                  <TableCell>
                     <input
                       type="checkbox"
                       checked={picked.has(a.id)}
@@ -614,22 +615,22 @@ function QueueList({
                       onChange={() => toggle(a.id)}
                       aria-label={`تحديد المادة ${a.articleNo ?? a.id}`}
                     />
-                  </td>
-                  <td><bdi>{a.lawTitle || a.lawId}</bdi></td>
-                  <td>
+                  </TableCell>
+                  <TableCell><bdi>{a.lawTitle || a.lawId}</bdi></TableCell>
+                  <TableCell>
                     {/* الملحق بعنوانه لا برقمه الاصطلاحيّ (§3-12). */}
                     <ArticleName a={a} />
                     {a.duplicateOf ? <Badge variant="warning"><Icon.warning size={ICON_SM} aria-hidden /> رقم مكرّر</Badge> : null}
-                  </td>
-                  <td className="audit-value"><bdi>{a.amendNote ?? a.amendmentKind ?? '—'}</bdi></td>
-                  <td>
+                  </TableCell>
+                  <TableCell className="audit-value"><bdi>{a.amendNote ?? a.amendmentKind ?? '—'}</bdi></TableCell>
+                  <TableCell>
                     <button className="btn-sm" onClick={() => onOpen(i)}>عرض</button>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {/* السؤال في نافذة المنصة لا في مربّع المتصفح — §٤ من السجلّ. والعدد في
@@ -680,38 +681,38 @@ function QueueList({
 function ReviewDashboardPanel({ dash }: { dash: ReviewDashboard }) {
   return (
     <div className="table-scroll">
-      <table className="data-table">
-        <thead>
-          <tr>
-            <th>المقاطع</th>
-            <th>الداخلة في الاسترجاع</th>
-            <th>المنتظرة في الطابور</th>
-            <th>معتمدة</th>
-            <th>محرَّرة</th>
-            <th>مستبعدة</th>
-            <th>مؤجَّلة</th>
-            <th>آخر نشاط مراجعة</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><bdi>{formatNumber(dash.chunks)}</bdi></td>
-            <td><bdi>{formatNumber(dash.retrievable)}</bdi></td>
-            <td><bdi>{formatNumber(dash.in_queue)}</bdi></td>
-            <td><bdi>{formatNumber(dash.approved)}</bdi></td>
-            <td><bdi>{formatNumber(dash.edited)}</bdi></td>
-            <td><bdi>{formatNumber(dash.rejected)}</bdi></td>
-            <td><bdi>{formatNumber(dash.deferred)}</bdi></td>
-            <td>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>المقاطع</TableHead>
+            <TableHead>الداخلة في الاسترجاع</TableHead>
+            <TableHead>المنتظرة في الطابور</TableHead>
+            <TableHead>معتمدة</TableHead>
+            <TableHead>محرَّرة</TableHead>
+            <TableHead>مستبعدة</TableHead>
+            <TableHead>مؤجَّلة</TableHead>
+            <TableHead>آخر نشاط مراجعة</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell><bdi>{formatNumber(dash.chunks)}</bdi></TableCell>
+            <TableCell><bdi>{formatNumber(dash.retrievable)}</bdi></TableCell>
+            <TableCell><bdi>{formatNumber(dash.in_queue)}</bdi></TableCell>
+            <TableCell><bdi>{formatNumber(dash.approved)}</bdi></TableCell>
+            <TableCell><bdi>{formatNumber(dash.edited)}</bdi></TableCell>
+            <TableCell><bdi>{formatNumber(dash.rejected)}</bdi></TableCell>
+            <TableCell><bdi>{formatNumber(dash.deferred)}</bdi></TableCell>
+            <TableCell>
               {dash.last_activity ? (
                 <bdi>{formatDate(dash.last_activity)} {formatTime(dash.last_activity)}</bdi>
               ) : (
                 '—'
               )}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -1016,28 +1017,28 @@ function ArticleAudit({ id }: { id: string }) {
     <>
       <div className="kb-section">سجلّ التدقيق</div>
       <div className="table-scroll">
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>الحقل</th>
-              <th>قبل</th>
-              <th>بعد</th>
-              <th>المراجع</th>
-              <th>التاريخ</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>الحقل</TableHead>
+              <TableHead>قبل</TableHead>
+              <TableHead>بعد</TableHead>
+              <TableHead>المراجع</TableHead>
+              <TableHead>التاريخ</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {entries.map((e) => (
-              <tr key={e.id}>
-                <td>{AUDIT_FIELDS[e.field] ?? e.field}</td>
-                <td className="audit-value"><bdi>{auditValue(e.field, e.old_value)}</bdi></td>
-                <td className="audit-value"><bdi>{auditValue(e.field, e.new_value)}</bdi></td>
-                <td><bdi>{e.actor_id ?? '—'}</bdi></td>
-                <td><bdi>{formatDate(e.at)} {formatTime(e.at)}</bdi></td>
-              </tr>
+              <TableRow key={e.id}>
+                <TableCell>{AUDIT_FIELDS[e.field] ?? e.field}</TableCell>
+                <TableCell className="audit-value"><bdi>{auditValue(e.field, e.old_value)}</bdi></TableCell>
+                <TableCell className="audit-value"><bdi>{auditValue(e.field, e.new_value)}</bdi></TableCell>
+                <TableCell><bdi>{e.actor_id ?? '—'}</bdi></TableCell>
+                <TableCell><bdi>{formatDate(e.at)} {formatTime(e.at)}</bdi></TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </>
   );

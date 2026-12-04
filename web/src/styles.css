@@ -580,11 +580,6 @@ a { color: var(--primary); }
   font-size: var(--text-2xl); line-height: var(--text-2xl--line-height);
   font-weight: 700; color: var(--foreground);
 }
-.data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
-.data-table th, .data-table td { padding: var(--space-3); text-align: start; border-bottom: 1px solid var(--border); }
-.data-table th { color: var(--muted-foreground); font-weight: 600; font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
-.data-table tr { transition: background 0.15s; }
-.data-table tbody tr:hover td { background: var(--muted); }
 /* تاريخٌ في وسمٍ لا ينكسر في منتصفه: «(1448/06/21» في سطرٍ و«هـ)» في آخر
    يُقرأ تاريخين. والوسمُ ينكسر قبله إن ضاق. */
 .pill-date { white-space: nowrap; }
@@ -1082,7 +1077,7 @@ button svg, .verify-badge svg, .modal-title svg,
    في اللوح فوقها. */
 .audit-value { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* الصفّ المفتوح في البطاقة أسفل القائمة — يُعرف بلونه وبزرّه معاً. */
-.data-table tr.row-open > td { background: var(--muted); }
+tr.row-open > td { background: var(--muted); }
 /* نافذة التأكيد: نصٌّ قصير وزرّان. و`.modal-card` مبنيّةٌ لعارض المستندات
    بارتفاعٍ ثابت `86vh` — فسؤالٌ من سطرين فيها بطاقةٌ فارغة تملأ الشاشة. */
 .confirm-card { width: min(32rem, 100%); height: auto; max-height: 86vh; }
