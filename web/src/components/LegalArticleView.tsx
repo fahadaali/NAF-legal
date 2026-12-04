@@ -14,6 +14,9 @@ import { formatDualDate, formatNumber, isolate } from '../lib/format';
 import { splitLegalText } from '../lib/legalText';
 import { Icon, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Badge, type BadgeProps } from '../naf/ui/badge';
+
+type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
 /**
  * تنبيهات المادة — نصُّها من السجلّ حرفاً بحرف.
@@ -133,12 +136,12 @@ export function LawTags({ repealed, pending, from }: { repealed?: boolean; pendi
   return (
     <>
       {repealed ? (
-        <span className="pill error">
+        <Badge variant="destructive">
           <Icon.repealedLaw size={ICON_SM} aria-hidden /> نظام لاغٍ
-        </span>
+        </Badge>
       ) : null}
       {pending ? (
-        <span className="pill warn">
+        <Badge variant="warning">
           {/* اللفظ وتاريخه عنصرٌ واحد في الوسم: عنصران يلتفّ كلٌّ منهما في
               عموده على الشاشة الضيّقة، فيُقرأ «من» تحت اللفظ والتاريخُ مشطوراً
               بجانبه. والتاريخ لا ينكسر في منتصفه. */}
@@ -152,7 +155,7 @@ export function LawTags({ repealed, pending, from }: { repealed?: boolean; pendi
               </>
             ) : null}
           </span>
-        </span>
+        </Badge>
       ) : null}
     </>
   );
@@ -195,9 +198,9 @@ function ArticleHeading({ a, shown }: { a: LegalArticle; shown: number }) {
           المصدر. وما يُعرض بعنوانه يُعرض بعنوانه وحده. */}
       {!byLabel(a) && a.articleLabel ? <bdi>{a.articleLabel}</bdi> : <ArticleName a={a} />}
       {partial ? (
-        <span className="pill pending">
+        <Badge variant="outline">
           جزء المادة <bdi>{a.part}</bdi> / <bdi>{formatNumber(a.partsTotal ?? 0)}</bdi>
-        </span>
+        </Badge>
       ) : null}
       {a.articleTitle ? (
         <span className="legal-article-title">
@@ -214,12 +217,12 @@ function ArticleHeading({ a, shown }: { a: LegalArticle; shown: number }) {
  * والمعتمدة والمحرَّرة تشتركان في `success` عن قصد: كلتاهما داخلةٌ في
  * الاسترجاع، واللون يقول العائلة والأيقونة تقول أيّهما.
  */
-const REVIEW_STATUS: Record<string, { label: string; cls: string; icon: keyof typeof Icon } | undefined> = {
-  pending: { label: 'بانتظار المراجعة', cls: 'warn', icon: 'pendingReview' },
-  approved: { label: 'معتمدة', cls: 'ready', icon: 'approved' },
-  edited: { label: 'محرَّرة', cls: 'ready', icon: 'reviewEdited' },
-  rejected: { label: 'مستبعدة', cls: 'error', icon: 'reviewExcluded' },
-  deferred: { label: 'مؤجَّلة', cls: 'pending', icon: 'reviewDeferred' },
+const REVIEW_STATUS: Record<string, { label: string; variant: BadgeVariant; icon: keyof typeof Icon } | undefined> = {
+  pending: { label: 'بانتظار المراجعة', variant: 'warning', icon: 'pendingReview' },
+  approved: { label: 'معتمدة', variant: 'success', icon: 'approved' },
+  edited: { label: 'محرَّرة', variant: 'success', icon: 'reviewEdited' },
+  rejected: { label: 'مستبعدة', variant: 'destructive', icon: 'reviewExcluded' },
+  deferred: { label: 'مؤجَّلة', variant: 'default', icon: 'reviewDeferred' },
 };
 
 /** شارة الحال وحدها — تُستعمل في الطابور وفي سطر المادة. */
@@ -228,9 +231,9 @@ export function ReviewStatusPill({ status }: { status: string }) {
   if (!s) return null;
   const Glyph = Icon[s.icon];
   return (
-    <span className={`pill ${s.cls}`}>
+    <Badge variant={s.variant}>
       <Glyph size={ICON_SM} aria-hidden /> {s.label}
-    </span>
+    </Badge>
   );
 }
 
@@ -248,32 +251,32 @@ export function ArticleFlags({ a }: { a: LegalArticle }) {
   return (
     <>
       {repealed ? (
-        <span className="pill error">
+        <Badge variant="destructive">
           <Icon.repealedArticle size={ICON_SM} aria-hidden /> ملغاة
-        </span>
+        </Badge>
       ) : null}
       {/* إلغاءٌ مجدول لم يحلّ يومه — وبعده تأخذ المادة «ملغاة» ويخرج الوسم. */}
       {a.scheduledRepealFrom && !repealed ? (
-        <span className="pill warn">
+        <Badge variant="warning">
           <Icon.scheduledRepeal size={ICON_SM} aria-hidden />
           <span>
             تُلغى في <bdi className="pill-date">{statutoryDate(a.scheduledRepealFrom)}</bdi>
           </span>
-        </span>
+        </Badge>
       ) : null}
       {/* ومستبقاةٌ بجانب «نظام لاغٍ» تبدو خطأً بلا وسمها — لونُه محايد: تفسيرٌ لا تحذير. */}
       {a.keptAfterRepeal && !repealed ? (
-        <span className="pill pending">
+        <Badge variant="default">
           <Icon.keptAfterRepeal size={ICON_SM} aria-hidden /> مستبقاة بعد إلغاء النظام
-        </span>
+        </Badge>
       ) : null}
       {a.needsReview ? <ReviewStatusPill status={a.reviewStatus} /> : null}
-      {a.duplicateOf ? <span className="pill pending">رقم مكرّر</span> : null}
+      {a.duplicateOf ? <Badge variant="warning"><Icon.warning size={ICON_SM} aria-hidden /> رقم مكرّر</Badge> : null}
       {/* الرقم السابق تصنيفٌ لا حالة: من بحث بالقديم يعرف لماذا ظهرت له هذه. */}
       {a.formerArticleNo ? (
-        <span className="pill outline">
+        <Badge variant="outline">
           الرقم السابق <bdi>{a.formerArticleNo}</bdi>
-        </span>
+        </Badge>
       ) : null}
     </>
   );
@@ -484,20 +487,20 @@ function AmendmentLog({ data }: { data: LegalAmendment }) {
       {data.events.map((e, i) => (
         <div key={e.seq ?? i} className="amendment-event">
           <div className="amendment-event-head">
-            <span className="amendment-seq"><bdi>{formatNumber(i + 1)}</bdi></span>
+            <Badge variant="default" className="tabular-nums"><bdi>{formatNumber(i + 1)}</bdi></Badge>
             <span>
               <bdi>{[e.instrument, e.instrument_no].filter(Boolean).join(' ') || '—'}</bdi>
               {e.date_hijri ? <> · <bdi>{e.date_hijri}هـ</bdi></> : null}
             </span>
             {/* الوسم أيقونةٌ ولفظ لا لونٌ وحده: من لا يميّز الأخضر عن الأصفر
                 يقرأ «مطبَّق» و«لم يُطبَّق» كما يقرؤهما غيره. */}
-            <span className={`pill ${e.applied ? 'ready' : 'warn'}`}>
+            <Badge variant={e.applied ? 'success' : 'warning'}>
               {e.applied ? (
                 <><Icon.approved size={ICON_SM} aria-hidden /> مطبَّق</>
               ) : (
                 <><Icon.warning size={ICON_SM} aria-hidden /> لم يُطبَّق</>
               )}
-            </span>
+            </Badge>
           </div>
 
           {e.result || e.scope ? (

@@ -27,6 +27,7 @@ import { useScrollReset } from '../lib/scrollBox';
 import { docTypeLabel } from '../lib/labels';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { ArticleName, LawTags, ReviewStatusPill } from './LegalArticleView';
+import { Badge } from '../naf/ui/badge';
 
 /**
  * أسماء الطوابير بترتيب أولويتها: ما يُفسد الاسترجاع أوّلاً.
@@ -417,18 +418,18 @@ function ReviewEvents({ events }: { events: AmendmentEvent[] }) {
       {events.map((e, i) => (
         <li key={e.seq ?? i}>
           <div className="amendment-event-head">
-            <span className="amendment-seq"><bdi>{formatNumber(i + 1)}</bdi></span>
+            <Badge variant="default" className="tabular-nums"><bdi>{formatNumber(i + 1)}</bdi></Badge>
             <span>
               <bdi>{[e.instrument, e.instrument_no].filter(Boolean).join(' ') || '—'}</bdi>
               {e.date_hijri ? <> · <bdi>{e.date_hijri}هـ</bdi></> : null}
             </span>
-            <span className={`pill ${e.applied ? 'ready' : 'warn'}`}>
+            <Badge variant={e.applied ? 'success' : 'warning'}>
               {e.applied ? (
                 <><Icon.approved size={ICON_SM} aria-hidden /> مطبَّق</>
               ) : (
                 <><Icon.warning size={ICON_SM} aria-hidden /> لم يُطبَّق</>
               )}
-            </span>
+            </Badge>
             {e.result || e.scope ? (
               <span className="audit-value">
                 <bdi>{e.result || e.scope}</bdi>
@@ -619,7 +620,7 @@ function QueueList({
                   <td>
                     {/* الملحق بعنوانه لا برقمه الاصطلاحيّ (§3-12). */}
                     <ArticleName a={a} />
-                    {a.duplicateOf ? <span className="pill pending">رقم مكرّر</span> : null}
+                    {a.duplicateOf ? <Badge variant="warning"><Icon.warning size={ICON_SM} aria-hidden /> رقم مكرّر</Badge> : null}
                   </td>
                   <td className="audit-value"><bdi>{a.amendNote ?? a.amendmentKind ?? '—'}</bdi></td>
                   <td>
@@ -946,9 +947,9 @@ function ArticlePanes({
           </button>
         ) : null}
         {changed ? (
-          <span className="pill warn">
+          <Badge variant="warning">
             <Icon.reviewEdited size={ICON_SM} aria-hidden /> محرَّرة
-          </span>
+          </Badge>
         ) : null}
       </div>
     </div>

@@ -5,6 +5,7 @@ import { labelFor } from '../lib/consultations';
 import { formatDate, formatTime } from '../lib/format';
 import { ICON_MD, ICON_SM, Icon } from '../lib/icons';
 import NafMark from './NafMark';
+import PeerReviewStatus from './PeerReviewStatus';
 
 /**
  * صفحة مراجعة مسوّدة — يفتحها المراجِع برابط الرمز، **وله حساب في المنصة**.
@@ -68,12 +69,6 @@ export default function ReviewPage({ token }: { token: string }) {
   if (error && !data) return <div className="center-load"><div className="error-box" role="alert">{error}</div></div>;
   if (!data) return <div className="center-load"><div className="spinner" style={{ width: 30, height: 30 }} /></div>;
 
-  const statusLabel: Record<string, string> = {
-    pending: 'بانتظار المراجعة',
-    approved: 'معتمد',
-    changes_requested: 'مطلوب تعديلات',
-  };
-
   return (
     <div className="review-wrap">
       <div className="review-card">
@@ -82,9 +77,7 @@ export default function ReviewPage({ token }: { token: string }) {
             <div className="brand-name">مراجعة مسودّة — مستشار ناف</div>
             <div className="brand-sub">{data.title} · {labelFor(data.consultation_type)}</div>
           </div></div>
-          <span className={`pill ${data.status === 'approved' ? 'active' : data.status === 'pending' ? 'pending' : 'warn'}`}>
-            {statusLabel[data.status]}
-          </span>
+          <PeerReviewStatus status={data.status} />
         </div>
 
         {/* خطأٌ وقع بعد أن عُرضت المسوّدة — تعليقٌ لم يُحفظ أو قرارٌ لم يصل.

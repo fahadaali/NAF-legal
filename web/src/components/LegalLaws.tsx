@@ -22,6 +22,7 @@ import {
   LegalText,
   groupWithAttachments,
 } from './LegalArticleView';
+import { Badge } from '../naf/ui/badge';
 
 /** أسماء الحقول التي تُقارَن، بالعربية — كما في نافذة إعادة الرفع. */
 const FIELD_LABELS: Record<string, string> = {
@@ -108,7 +109,7 @@ export function LegalLaws({ stats }: { stats?: LegalStats | null }) {
               <h4>
                 <bdi>{a.lawTitle ?? ''}</bdi>
                 <LawTags repealed={a.lawRepealed} pending={a.lawPending} from={a.lawEffectiveFrom} />
-                <span className="pill pending"><ArticleName a={a} /></span>
+                <Badge variant="outline"><ArticleName a={a} /></Badge>
                 <ArticleFlags a={a} />
               </h4>
               {/* نظامان باسمٍ واحد يُفرَّق بينهما هنا — بأداتهما وتاريخهما (§7-2). */}
@@ -433,12 +434,12 @@ function LawDetail({ lawId, onBack, onOpen }: { lawId: string; onBack: () => voi
               <h4>
                 المادة <bdi>{v.article_no ?? v.chunk_id}</bdi>
                 {v.changed_fields.split(',').map((f) => (
-                  <span key={f} className="pill warn">{FIELD_LABELS[f] ?? f}</span>
+                  <Badge key={f} variant="outline">{FIELD_LABELS[f] ?? f}</Badge>
                 ))}
                 {/* «تصحيح بيانات» يميّز خطأ سحبٍ ظهر اليوم عن تعديلٍ نظاميّ
                     وقع بمرسوم — وبلا تمييزهما يبدو النظام معدَّلاً هذا العام
                     وهو معدَّل قبل سنوات. */}
-                {v.change_kind === 'correction' ? <span className="pill pending">تصحيح بيانات</span> : null}
+                {v.change_kind === 'correction' ? <Badge variant="outline">تصحيح بيانات</Badge> : null}
                 {v.amendment_instrument ? (
                   <span className="compare-label">
                     أداة التعديل <bdi>{v.amendment_instrument}</bdi>

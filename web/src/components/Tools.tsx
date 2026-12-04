@@ -4,6 +4,7 @@ import { renderMarkdown } from '../lib/markdown';
 import { formatDate } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { extractPdfText, readableLocally } from '../lib/extractText';
+import PeerReviewStatus from './PeerReviewStatus';
 
 // أدوات قانونية مستقلّة: مقارنة نسختين + حاسبة المواعيد
 export default function Tools() {
@@ -36,12 +37,6 @@ function Shares() {
   const load = () => api.listShares().then((r) => setShares(r.shares)).catch(() => {});
   useEffect(() => { load(); }, []);
 
-  const statusLabel: Record<string, string> = {
-    pending: 'بانتظار المراجعة',
-    approved: 'معتمد',
-    changes_requested: 'مطلوب تعديلات',
-  };
-
   const copyLink = (token: string) => {
     navigator.clipboard.writeText(`${location.origin}/review/${token}`).catch(() => {});
     // «زميل له حساب» لا «مراجِع» مجرَّداً: مسار المراجعة خلف الدخول الموحّد،
@@ -67,9 +62,7 @@ function Shares() {
               <td style={{ fontWeight: 600 }}>{s.title}</td>
               <td>{s.reviewer_label ?? '—'}</td>
               <td>
-                <span className={`pill ${s.status === 'approved' ? 'active' : s.status === 'pending' ? 'pending' : 'warn'}`}>
-                  {statusLabel[s.status]}
-                </span>
+                <PeerReviewStatus status={s.status} />
               </td>
               <td>{s.comment_count}</td>
               <td><bdi>{formatDate(s.updated_at)}</bdi></td>

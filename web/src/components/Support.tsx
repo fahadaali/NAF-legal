@@ -3,25 +3,26 @@ import { api, RegulationRequest, RegulationRequestStatus } from '../lib/api';
 import { formatDate } from '../lib/format';
 import RegulationRequestModal from './RegulationRequestModal';
 import { Icon, ICON_SM, ICON_LG } from '../lib/icons';
+import { Badge } from '../naf/ui/badge';
 
 // شارة حالة الطلب: لون + أيقونة + نص — لا لون وحده (CLAUDE.md §6)
 export function RequestStatusPill({ status }: { status: RegulationRequestStatus }) {
   if (status === 'approved')
     return (
-      <span className="pill active">
+      <Badge variant="success">
         <Icon.approved size={ICON_SM} aria-hidden /> معتمد
-      </span>
+      </Badge>
     );
   if (status === 'rejected')
     return (
-      <span className="pill error">
+      <Badge variant="destructive">
         <Icon.rejected size={ICON_SM} aria-hidden /> مرفوض
-      </span>
+      </Badge>
     );
   return (
-    <span className="pill warn">
+    <Badge variant="warning">
       <Icon.pendingReview size={ICON_SM} aria-hidden /> بانتظار المراجعة
-    </span>
+    </Badge>
   );
 }
 

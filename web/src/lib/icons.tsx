@@ -99,6 +99,11 @@ import {
   Users,
   Wrench,
   X,
+  FilePen,
+  CircleStop,
+  SignalHigh,
+  SignalMedium,
+  SignalLow,
 } from 'lucide-react';
 
 /** المقاسات الثلاثة في naf-icons.md — لا مقاس رابع. */
@@ -197,6 +202,17 @@ export const Icon = {
   keptAfterRepeal: Pin,     // مستبقاة بعد إلغاء النظام — ثُبِّتت وقد زال ما حولها
   copy: Copy,               // نسخ
   externalLink: ExternalLink, // رابط خارجي — الوجهة خارج النظام
+  // حالات مستشار ناف — naf-icons.md «المواعيد والمسوّدات والاستيراد ورصد الأنظمة»
+  // (fahadaali/naf-ui#79، يصدر v2.11.0).
+  deadlineOverdue: CalendarX,  // فات بـ ‹N› يوم — أجلٌ انقطع
+  deadlineUpcoming: CalendarClock, // يستحق اليوم · بعد ‹N› يوم — أجلٌ قادم
+  done: CircleCheck,           // منجز
+  draft: FilePen,              // مسودة
+  importCancelled: CircleStop, // أُلغي الاستيراد — أوقفه صاحبه عمداً، وليست CircleX (مرفوض)
+  priorityHigh: SignalHigh,    // أولوية عالية
+  priorityMedium: SignalMedium, // أولوية متوسطة
+  priorityLow: SignalLow,      // للعلم
+  unknownStatus: CircleHelp,   // غير معروف — قيمةٌ لا مقابل لها، ولا تُعرض خاماً
   // التحديد داخل المحادثة — naf-icons.md: «تظليل النصّ» تحت «التنسيق داخل
   // النصّ»، و«اقتباس» تحت «كتل المحتوى». والمعنى هو المعنى وإن اختلف الموضع:
   // قلمُ التظليل يظلّل كلماتٍ بعينها هنا كما يظلّلها في المحرر.

@@ -3,8 +3,43 @@ import { api } from '../lib/api';
 import { Icon, ICON_SM } from '../lib/icons';
 import { formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
+import { Badge } from '../naf/ui/badge';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
+/* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
+   `toISOString` يعطي تاريخ غرينتش، فبين منتصف الليل والثالثة فجراً بتوقيت
+   الرياض كان اليوم السابق — فيظهر للمحامي يومٌ زائد على ميعادٍ نظاميّ.
+   وهذا حسابٌ لا عرض: `en-CA` يعطي YYYY-MM-DD كتاريخ الاستحقاق المخزَّن. */
+function daysLeft(due: string): number {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+  return Math.round((Date.parse(due + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+}
+
+/**
+ * حال الموعد النظامي — naf-terms.md «حالات مستشار ناف» وnaf-icons.md
+ * «المواعيد والمسوّدات والاستيراد ورصد الأنظمة» (fahadaali/naf-ui#79).
+ * لفظٌ واحد في جدول المواعيد وفي ملف القضية. ولا شارة «مفتوح» ولا «—»:
+ * الموعد المفتوح يقول حاله بما بقي له، والمغلق «منجز».
+ * التحذير في الأيام الثلاثة الأخيرة وحدها، والمحايد قبلها.
+ */
+export function DeadlineStatus({ status, dueDate }: { status: string; dueDate: string }) {
+  if (status !== 'open') {
+    return <Badge variant="success"><Icon.done size={ICON_SM} aria-hidden /> منجز</Badge>;
+  }
+  const left = daysLeft(dueDate);
+  if (left < 0) {
+    return <Badge variant="destructive"><Icon.deadlineOverdue size={ICON_SM} aria-hidden /> فات بـ <bdi>{formatNumber(Math.abs(left))}</bdi> يوم</Badge>;
+  }
+  if (left === 0) {
+    return <Badge variant="warning"><Icon.deadlineUpcoming size={ICON_SM} aria-hidden /> يستحق اليوم</Badge>;
+  }
+  return (
+    <Badge variant={left <= 3 ? 'warning' : 'default'}>
+      <Icon.deadlineUpcoming size={ICON_SM} aria-hidden /> بعد <bdi>{formatNumber(left)}</bdi> يوم
+    </Badge>
+  );
+}
+
 export default function Deadlines() {
   const [items, setItems] = useState<any[]>([]);
   const [status, setStatus] = useState('open');
@@ -40,15 +75,6 @@ export default function Deadlines() {
     } finally {
       setBusy(false);
     }
-  };
-
-  /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
-     `toISOString` يعطي تاريخ غرينتش، فبين منتصف الليل والثالثة فجراً بتوقيت
-     الرياض كان اليوم السابق — فيظهر للمحامي يومٌ زائد على ميعادٍ نظاميّ.
-     وهذا حسابٌ لا عرض: `en-CA` يعطي YYYY-MM-DD كتاريخ الاستحقاق المخزَّن. */
-  const daysLeft = (due: string) => {
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
-    return Math.round((Date.parse(due + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
   };
 
   return (
@@ -90,7 +116,6 @@ export default function Deadlines() {
               </thead>
               <tbody>
                 {items.map((d) => {
-                  const left = daysLeft(d.due_date);
                   return (
                     <tr key={d.id}>
                       <td style={{ fontWeight: 600 }}>{d.title}</td>
@@ -99,11 +124,7 @@ export default function Deadlines() {
                           يُحسب بأم القرى من الميلاديّ نفسه كما يحسبه الخادم في due_hijri. */}
                       <td><bdi>{statutoryDate(d.due_date)}</bdi></td>
                       <td>
-                        {d.status !== 'open' ? <span className="pill pending">—</span>
-                          : left < 0 ? <span className="pill error">فات بـ <bdi>{formatNumber(Math.abs(left))}</bdi> يوم</span>
-                          : left === 0 ? <span className="pill warn">اليوم</span>
-                          : left <= 3 ? <span className="pill warn"><bdi>{formatNumber(left)}</bdi> يوم</span>
-                          : <span className="pill ready"><bdi>{formatNumber(left)}</bdi> يوم</span>}
+                        <DeadlineStatus status={d.status} dueDate={d.due_date} />
                       </td>
                       <td>{d.folder_name ?? '—'}</td>
                       <td style={{ whiteSpace: 'nowrap' }}>

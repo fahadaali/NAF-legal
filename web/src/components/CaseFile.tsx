@@ -3,7 +3,9 @@ import { api, Folder } from '../lib/api';
 import { labelFor } from '../lib/consultations';
 import { formatDate } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
+import { DeadlineStatus } from './Deadlines';
 import { Icon, ICON_SM } from '../lib/icons';
+import { Badge } from '../naf/ui/badge';
 
 // ملف القضية: عرض مجمّع لكل ما يتعلق بقضية + تصدير حزمة
 export default function CaseFile({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
@@ -79,7 +81,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                             <td style={{ fontWeight: 600 }}>{d.title}</td>
                             <td>{d.kind ?? '—'}</td>
                             <td><bdi>{statutoryDate(d.due_date)}</bdi></td>
-                            <td><span className={`pill ${d.status === 'open' ? 'warn' : 'ready'}`}>{d.status === 'open' ? 'مفتوح' : 'منجز'}</span></td>
+                            <td><DeadlineStatus status={d.status} dueDate={d.due_date} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -118,7 +120,7 @@ export default function CaseFile({ onOpenConversation }: { onOpenConversation: (
                           <tr key={d.id}>
                             <td>{labelFor(d.consultation_type)}</td>
                             <td style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{d.excerpt}…</td>
-                            <td>{d.approved_at ? <span className="pill ready">معتمَدة</span> : <span className="pill pending">مسودّة</span>}</td>
+                            <td>{d.approved_at ? <Badge variant="success"><Icon.approved size={ICON_SM} aria-hidden /> معتمدة</Badge> : <Badge variant="default"><Icon.draft size={ICON_SM} aria-hidden /> مسودة</Badge>}</td>
                             <td><a href={api.exportUrl(d.id, 'docx')} download><button className="btn-sm">Word</button></a></td>
                           </tr>
                         ))}

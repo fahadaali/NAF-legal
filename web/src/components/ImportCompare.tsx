@@ -11,6 +11,7 @@ import { formatNumber } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import { statutoryDate } from './LegalArticleView';
+import { Badge } from '../naf/ui/badge';
 
 /** ألفاظ الحالة كما تظهر في بقيّة اللوحة — لا لفظان لمعنى واحد. */
 const STATUS_LABELS: Record<string, string> = { active: 'ساري', amended: 'معدَّل', repealed: 'ملغى' };
@@ -96,15 +97,15 @@ export function ImportCompare({
                   {ch.fields.map((f) =>
                     f === 'scheduled_repeal_from' ? (
                       ch.new_scheduled_repeal_from ? (
-                        <span key={f} className="pill warn">
+                        <Badge key={f} variant="warning">
                           <Icon.scheduledRepeal size={ICON_SM} aria-hidden />
                           <span>
                             تُلغى في <bdi className="pill-date">{statutoryDate(ch.new_scheduled_repeal_from)}</bdi>
                           </span>
-                        </span>
+                        </Badge>
                       ) : null
                     ) : (
-                      <span key={f} className="pill warn">{FIELD_LABELS[f] ?? f}</span>
+                      <Badge key={f} variant="outline">{FIELD_LABELS[f] ?? f}</Badge>
                     )
                   )}
                 </h4>

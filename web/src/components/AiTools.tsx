@@ -16,17 +16,18 @@ import { formatDate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
 import ErrorBox from './ErrorBox';
+import { Badge } from '../naf/ui/badge';
 
 /** «مربوط» أو «غير مربوط» — أيقونة ونصّ، لا لونٌ وحده (§6). */
 function StatusPill({ status }: { status: 'connected' | 'not_connected' }) {
   return status === 'connected' ? (
-    <span className="pill ready">
+    <Badge variant="success">
       <Icon.connected size={ICON_SM} aria-hidden /> مربوط
-    </span>
+    </Badge>
   ) : (
-    <span className="pill pending">
+    <Badge variant="default">
       <Icon.disconnected size={ICON_SM} aria-hidden /> غير مربوط
-    </span>
+    </Badge>
   );
 }
 

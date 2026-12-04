@@ -24,6 +24,7 @@ import { formatDate } from '../lib/format';
 import { formatNumber } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Badge } from '../naf/ui/badge';
 
 /**
  * أسطر الدفعة الواحدة.
@@ -743,9 +744,16 @@ export function LegalImport() {
                   <tr key={i}>
                     <td><bdi>{r.name}</bdi></td>
                     <td>
-                      <span className={`pill ${!r.ok ? 'error' : r.cancelled ? 'pending' : r.skipped ? 'warn' : 'ready'}`}>
-                        {!r.ok ? 'الملف مرفوض' : r.cancelled ? 'أُلغي' : r.skipped ? 'استيراد جزئي' : 'تم الاستيراد'}
-                      </span>
+                      {/* نتيجة استيراد ملف النظام — naf-icons.md «المواعيد والمسوّدات والاستيراد». */}
+                      {!r.ok ? (
+                        <Badge variant="destructive"><Icon.rejected size={ICON_SM} aria-hidden /> الملف مرفوض</Badge>
+                      ) : r.cancelled ? (
+                        <Badge variant="default"><Icon.importCancelled size={ICON_SM} aria-hidden /> أُلغي الاستيراد</Badge>
+                      ) : r.skipped ? (
+                        <Badge variant="warning"><Icon.warning size={ICON_SM} aria-hidden /> استيراد جزئي</Badge>
+                      ) : (
+                        <Badge variant="success"><Icon.approved size={ICON_SM} aria-hidden /> تم الاستيراد</Badge>
+                      )}
                     </td>
                     <td><bdi>{formatNumber(r.inserted)}</bdi></td>
                     <td><bdi>{formatNumber(r.updated)}</bdi></td>
@@ -857,7 +865,7 @@ export function LegalImport() {
                   <tr key={h.id}>
                     <td>
                       <bdi>{h.filename ?? '—'}</bdi>
-                      {h.kind === 'correction' ? <span className="pill pending">تصحيح بيانات</span> : null}
+                      {h.kind === 'correction' ? <Badge variant="outline">تصحيح بيانات</Badge> : null}
                     </td>
                     <td><bdi>{formatDate(h.created_at)}</bdi></td>
                     <td><bdi>{formatNumber(h.inserted)}</bdi></td>

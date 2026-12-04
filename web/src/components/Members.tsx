@@ -15,6 +15,7 @@ import { api, Member, PlatformRole, ROLE_LABELS } from '../lib/api';
 import { formatDate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Badge } from '../naf/ui/badge';
 
 const ROLES = Object.keys(ROLE_LABELS) as PlatformRole[];
 
@@ -232,13 +233,13 @@ export default function Members() {
                   <td>
                     {/* أيقونة ونصّ — لا حالة تُبلَّغ باللون وحده */}
                     {m.is_active ? (
-                      <span className="pill ready">
+                      <Badge variant="success">
                         <Icon.enabled size={ICON_SM} aria-hidden /> مفعّل
-                      </span>
+                      </Badge>
                     ) : (
-                      <span className="pill pending">
+                      <Badge variant="default">
                         <Icon.disabled size={ICON_SM} aria-hidden /> معطّل
-                      </span>
+                      </Badge>
                     )}
                   </td>
                   <td>{m.last_seen_at ? <bdi>{formatDate(m.last_seen_at)}</bdi> : '—'}</td>

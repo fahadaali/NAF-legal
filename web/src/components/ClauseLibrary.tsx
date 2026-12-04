@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
 import { modalCardProps, useModalDismiss } from '../lib/modal';
+import { Badge } from '../naf/ui/badge';
 
 interface Clause {
   id: string;
@@ -86,7 +87,7 @@ export default function ClauseLibrary({
           <div key={cl.id} className="version-row">
             <div>
               <strong>{cl.title}</strong>
-              {cl.category && <span className="pill pending" style={{ marginInlineStart: 'var(--space-2)' }}>{cl.category}</span>}
+              {cl.category && <Badge variant="outline" style={{ marginInlineStart: 'var(--space-2)' }}>{cl.category}</Badge>}
             </div>
             <div style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)', whiteSpace: 'pre-wrap' }}>{cl.body.slice(0, 260)}{cl.body.length > 260 ? '…' : ''}</div>
             <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
