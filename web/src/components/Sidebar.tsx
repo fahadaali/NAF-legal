@@ -7,6 +7,7 @@ import { formatDayHeading, formatTime, isolate } from '../lib/format';
 import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStream';
 import { Sidebar as NafSidebar } from '../naf/ui/app-shell';
 import NafMark from './NafMark';
+import { useConfirm, usePrompt } from './ConfirmDialog';
 
 interface Props {
   user: User;
@@ -50,6 +51,8 @@ function dayHeadingFor(conv: Conversation, previous?: Conversation): string | nu
 }
 
 export default function Sidebar(props: Props) {
+  const [confirmAction, confirmDialog] = useConfirm();
+  const [askValue, valueDialog] = usePrompt();
   const [convs, setConvs] = useState<Conversation[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
@@ -99,7 +102,7 @@ export default function Sidebar(props: Props) {
   }, [search, activeFolder]);
 
   const createFolder = async () => {
-    const name = prompt('اسم القضية الجديدة:');
+    const name = await askValue({ title: 'قضية جديدة', label: 'اسم القضية الجديدة', action: 'إنشاء' });
     if (!name?.trim()) return;
     await api.createFolder(name.trim());
     loadFolders();
@@ -107,7 +110,7 @@ export default function Sidebar(props: Props) {
 
   const removeFolder = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm('حذف هذه القضية؟ (لن تُحذف محادثاتها)')) return;
+    if (!(await confirmAction({ title: 'حذف القضية', description: 'لن تُحذف محادثاتها', action: 'حذف' }))) return;
     await api.deleteFolder(id);
     if (activeFolder === id) setActiveFolder(null);
     loadFolders();
@@ -146,7 +149,7 @@ export default function Sidebar(props: Props) {
 
   const del = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (!confirm('حذف هذه المحادثة؟')) return;
+    if (!(await confirmAction({ title: 'حذف هذه المحادثة', action: 'حذف' }))) return;
     await api.deleteConversation(id);
     load();
     if (props.activeConv === id) props.onNewChat();
@@ -154,7 +157,7 @@ export default function Sidebar(props: Props) {
 
   const rename = async (e: React.MouseEvent, c: Conversation) => {
     e.stopPropagation();
-    const title = prompt('اسم المحادثة:', c.title || '');
+    const title = await askValue({ title: 'إعادة تسمية', label: 'اسم المحادثة', defaultValue: c.title || '', action: 'حفظ' });
     if (title == null || title.trim() === '' || title === c.title) return;
     await api.renameConversation(c.id, title.trim()).catch(() => {});
     load();
@@ -164,6 +167,8 @@ export default function Sidebar(props: Props) {
     /* العنصر من السجلّ: يحمل `id` و`naf-sidebar` وحالةَ الفتح من `useShell`.
        كانت هذه الشجرة تكتبها بيدها وتأخذ الفتحَ مَعلَماً — نسختان لعقدٍ واحد. */
     <NafSidebar>
+      {confirmDialog}
+      {valueDialog}
       <div className="naf-sidebar-header">
         <NafMark />
         <div>
@@ -296,7 +301,7 @@ export default function Sidebar(props: Props) {
                   أيقونةٌ ونصّ، والاسم بياناتٌ معزولة. */}
               {c.origin === 'mcp' && <OriginTag client={c.origin_client ?? null} />}
               {busyConvs.includes(c.id) && (
-                <span className="conv-busy" title="يجري توليد ردّ">
+                <span className="conv-busy" title="جارٍ التوليد">
                   <Icon.embedding size={ICON_SM} className="icon-spin" aria-hidden /> جارٍ
                 </span>
               )}

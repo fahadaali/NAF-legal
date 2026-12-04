@@ -21,7 +21,7 @@ export const CONSULTATIONS: ConsultationOption[] = [
   {
     type: 'litigation.reply_memo',
     label: 'مذكرة رد',
-    description: 'تفنيد ادّعاءات الخصم دفعًا شكليًا وموضوعيًا.',
+    description: 'تفنيد ادّعاءات الخصم دفعاً شكلياً وموضوعياً.',
     iconKey: 'memo',
     group: 'التقاضي',
   },
@@ -60,7 +60,7 @@ export const CONSULTATIONS: ConsultationOption[] = [
   {
     type: 'document_review',
     label: 'مراجعة وتدقيق مستند',
-    description: 'رفع عقد/مذكرة والحصول على تحليل مخاطر بندًا ببند مع مقترحات.',
+    description: 'رفع عقد/مذكرة والحصول على تحليل مخاطر بنداً ببند مع مقترحات.',
     iconKey: 'documentReview',
   },
   {

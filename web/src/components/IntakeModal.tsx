@@ -89,7 +89,7 @@ export default function IntakeModal({
       }
       onStart(conv.id, composeMessage(config, values, files, pastedText), ids);
     } catch (e: any) {
-      setError(e.message ?? 'تعذّر البدء');
+      setError(e.message ?? 'تعذّر بدء الاستشارة. أعد المحاولة بعد قليل');
       setBusy(false);
     }
   };
@@ -206,7 +206,7 @@ export default function IntakeModal({
         <div className="modal-foot">
           <button className="btn-sm" onClick={onClose}>إلغاء</button>
           <button className="btn-primary" style={{ width: 'auto', padding: '11px 26px' }} onClick={submit} disabled={busy}>
-            {busy ? 'جارٍ البدء…' : <>بدء الاستشارة <Icon.next size={ICON_SM} aria-hidden /></>}
+            {busy ? 'جارٍ بدء الاستشارة' : <>بدء الاستشارة <Icon.next size={ICON_SM} aria-hidden /></>}
           </button>
         </div>
       </div>

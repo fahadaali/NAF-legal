@@ -127,7 +127,7 @@ export default function RegulationRequestModal({
               style={{ minHeight: 90 }}
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="سبب الحاجة إليه أو المادة المطلوبة تحديدًا…"
+              placeholder="سبب الحاجة إليه أو المادة المطلوبة تحديداً…"
             />
           </div>
         </div>
@@ -142,7 +142,7 @@ export default function RegulationRequestModal({
             onClick={submit}
             disabled={busy}
           >
-            {busy ? 'جارٍ الإرسال…' : 'إرسال الطلب'}
+            {busy ? 'جارٍ الإرسال' : 'إرسال الطلب'}
           </button>
         </div>
       </div>

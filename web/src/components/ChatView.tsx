@@ -26,6 +26,7 @@ import { ConsultationIcon, Icon, ICON_SM, ICON_MD, ICON_LG } from '../lib/icons'
 import OriginTag from './OriginTag';
 import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
+import { usePrompt } from './ConfirmDialog';
 
 interface Props {
   conversationId: string | null;
@@ -103,6 +104,7 @@ function hostOf(node: Node | null): HTMLElement | null {
 }
 
 export default function ChatView({ conversationId, initialMessage, onInitialConsumed, onStartConversation, onConversationChange, readOnly = false }: Props) {
+  const [askValue, valueDialog] = usePrompt();
   const [convType, setConvType] = useState<string | null>(null);
   // عنوان المحادثة كما هو مخزَّن — يُصاغ من موضوعها عند أول ردّ (§٦ من مسار
   // المحادثة). وكانت الترويسة تعرض أول خمسين حرفاً من رسالة المستخدم، وهي في
@@ -652,7 +654,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
           // شارةٌ لملفٍّ لم يصل تُزال: بقاؤها يَعِد بمرفقٍ لا وجود له، ويُعطّل
           // الإرسال إلى الأبد لأنها لا تستقرّ أبداً.
           setAttachments((a) => a.filter((x) => x.id !== localId));
-          alert(e.message ?? 'فشل رفع الملف');
+          alert(e.message ?? 'تعذّر رفع الملف. أعد المحاولة بعد قليل');
         }
       });
     } finally {
@@ -772,7 +774,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
           const r = await api.transcribe(blob);
           if (r.text) setInput((v) => (v ? v + ' ' : '') + r.text);
         } catch (e: any) {
-          alert(e.message ?? 'تعذّر التفريغ الصوتي');
+          alert(e.message ?? 'تعذّر التفريغ الصوتي. أعد المحاولة بعد قليل');
         }
       };
       mr.start();
@@ -813,7 +815,9 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
      فمن لا حساب له يبلغ صفحة الرفض لا المسوّدة. والرسالة تقول ذلك صراحةً —
      كانت تقول «رابط المراجعة» مجرَّداً، فيُرسَل إلى عميلٍ خارجيّ لا يفتحه. */
   const shareDraft = async (m: UiMessage) => {
-    const label = prompt('اسم/صفة المراجِع (اختياري):') ?? undefined;
+    const answer = await askValue({ title: 'مشاركة للمراجعة', label: 'اسم/صفة المراجِع (اختياري)', action: 'مشاركة', optional: true });
+    if (answer === null) return;
+    const label = answer.trim() || undefined;
     try {
       const r = await api.createShare(m.id, label);
       const url = `${location.origin}${r.url}`;
@@ -821,7 +825,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
       // الرابط معزولٌ اتجاهياً داخل نصٍّ عربي — وهو أشدّ الحالات خطراً (§2).
       alert(`تم نسخ رابط المراجعة. يفتحه زميلٌ له حساب في المنصة:\n${isolate(url)}`);
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر إنشاء الرابط');
+      alert(e.message ?? 'تعذّر إنشاء الرابط. أعد المحاولة بعد قليل');
     }
   };
 
@@ -891,6 +895,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
   // ── نافذة المحادثة ──
   return (
     <>
+      {valueDialog}
       <div className="chat-header">
         <span className="ch-title">{convTitle || 'محادثة جديدة'}</span>
         {convOrigin && <OriginTag client={convOrigin.client} />}
@@ -933,7 +938,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
                 <div className="msg-content">
                   {m.streaming && !m.content ? (
                     <div className="typing-dots">
-                      {searching && <span className="typing-note"><Icon.search size={ICON_SM} aria-hidden /> يبحث في المصادر…</span>}
+                      {searching && <span className="typing-note"><Icon.search size={ICON_SM} aria-hidden /> جارٍ البحث في المصادر</span>}
                       <span></span>
                       <span></span>
                       <span></span>

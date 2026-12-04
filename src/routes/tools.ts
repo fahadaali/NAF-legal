@@ -128,7 +128,7 @@ app.post('/transcribe', async (c) => {
   } catch (e: any) {
     console.error('transcribe failed:', e?.message ?? e);
     // السبب في السجلّ لا في الردّ: نصُّ استثناءٍ من وقت التشغيل لا يقول للقارئ شيئاً يفعله.
-    return c.json({ error: 'تعذّر التفريغ الصوتي' }, 502);
+    return c.json({ error: 'تعذّر التفريغ الصوتي. أعد المحاولة بعد قليل' }, 502);
   }
 });
 
