@@ -13,13 +13,13 @@
  */
 
 // قيم الوضع الفاتح من `naf-theme.css` (oklch → hex).
-const BG = '#E8EBED'; // --background
-const CARD = '#FFFFFF'; // --card
-const FG = '#333333'; // --foreground
-const MUTED_FG = '#646A78'; // --muted-foreground
-const MUTED = '#F9FAFB'; // --muted
-const BORDER = '#D9D9D9'; // --border
-const PRIMARY = '#937133'; // --primary
+const BG = '#E4E6E9'; // --background
+const CARD = '#FDFDFE'; // --card
+const FG = '#1B1E24'; // --foreground
+const MUTED_FG = '#5F636A'; // --muted-foreground
+const MUTED = '#EFF0F2'; // --muted
+const BORDER = '#D2D4D7'; // --border
+const PRIMARY = '#222F3F'; // --primary
 const FONT = "'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif"; // --font-sans، وبدائلُ تعرفها عملاء البريد
 
 const SUBJECT = (code: string) => `${code} — رمز التحقق لربط مستشار ناف`;
