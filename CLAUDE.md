@@ -272,6 +272,7 @@ Before reporting any UI work complete:
 ## 11. Working style
 
 - One platform per session. Never two repos in one task.
+- **Finished platforms wait.** While one platform is being migrated, the registry keeps changing; a platform already migrated is not updated release by release. When the current migration is complete, every finished platform is brought to the latest registry release once, in a single catch-up batch, and then waits again for the next migration to finish. Open update PRs on a finished platform stay unmerged until that catch-up.
 - Migrations run in reviewable batches: propose the mapping table, get approval, then apply.
 - Commit per batch so any batch can be reverted alone.
 - Never delete a file.
