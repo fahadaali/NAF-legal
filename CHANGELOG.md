@@ -2,6 +2,16 @@
 
 يُولَّد آلياً من أوصاف الالتزامات. لا يُحرَّر يدوياً.
 
+## 4.3.0 — 2026-12-05
+
+### ميزات
+
+- notifications follow the registered placement (naf-ui v2.17.0) (`e81d8f1`)
+
+### إصلاحات
+
+- counted nouns agree with their number (naf-ui v2.19.0) (`3fc25a2`)
+
 ## 4.2.3 — 2026-12-05
 
 ### إصلاحات
