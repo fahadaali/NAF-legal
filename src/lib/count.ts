@@ -1,6 +1,6 @@
 /* ============================================================
    العدد ومعدوده لنصوص الخادم — نسخةٌ من naf-format في السجل
-   (fahadaali/naf-ui#v2.19.0، registry/naf/lib/format.ts) حرفاً بحرف:
+   (fahadaali/naf-ui#v2.20.0، registry/naf/lib/format.ts) حرفاً بحرف:
    formatNumber وisolate وformatCount وCOUNT_FORMS وحدها.
 
    الخادم لا يقرأ مكتبة الواجهة (`web/src/lib/format.ts`)، وما يكتبه —
@@ -77,4 +77,7 @@ export const COUNT_FORMS = {
   tweet: { one: "تغريدة واحدة", two: "تغريدتان", few: "{n} تغريدات", many: "{n} تغريدةً", other: "{n} تغريدة" },
   metric: { one: "مؤشر واحد", two: "مؤشران", few: "{n} مؤشرات", many: "{n} مؤشراً", other: "{n} مؤشر" },
   second: { one: "ثانية واحدة", two: "ثانيتان", few: "{n} ثوانٍ", many: "{n} ثانيةً", other: "{n} ثانية" },
+  draft: { one: "مسودة واحدة", two: "مسودتان", few: "{n} مسودات", many: "{n} مسودةً", other: "{n} مسودة" },
+  field: { one: "حقل واحد", two: "حقلان", few: "{n} حقول", many: "{n} حقلاً", other: "{n} حقل" },
+  page: { one: "صفحة واحدة", two: "صفحتان", few: "{n} صفحات", many: "{n} صفحةً", other: "{n} صفحة" },
 } satisfies Record<string, CountForms>
