@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.15.2 — العنصر «naf-app-shell».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.16.0 — العنصر «naf-app-shell».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
    أنماطه في ../naf-app-shell.css، وهي مستوردة من main.tsx. */
@@ -302,7 +302,7 @@ export const Rail = React.forwardRef<HTMLElement, RailProps>(
           <RailItem
             href={homeHref}
             label={TERMS.allPlatforms}
-            icon={<House size={22} aria-hidden="true" />}
+            icon={<House size={24} aria-hidden="true" />}
           />
         ) : null}
       </div>

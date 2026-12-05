@@ -334,8 +334,8 @@ function AppBody({
           <RailItem
             href="?v=admin"
             label="الإعدادات"
-            /* بمقاس خانة «كل المنصات» في Rail نفسه (22) — خانات الشريط بمقاسٍ واحد. */
-            icon={<Icon.settings size={22} aria-hidden />}
+            /* أيقونات الشريط 24 (naf-icons.md «المقاسات»، v2.16.0) — بمقاس «كل المنصات». */
+            icon={<Icon.settings size={ICON_LG} aria-hidden />}
             current={view === 'admin' && adminTab === 'settings'}
             onClick={(e) => {
               e.preventDefault();

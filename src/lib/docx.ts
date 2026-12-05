@@ -206,12 +206,14 @@ function stylesXml(t: DocTemplate): string {
 </w:styles>`;
 }
 
+/* القيم تطابق قالب الطباعة (`web/src/lib/print.ts`) وهي قيم الوضع الفاتح في
+   ثيم 2.0 (naf-ui v2.16.0). كانت من ثيم 1.x. */
 /** رماديّ المتن الثانوي — يطابق `--muted-foreground` في الوضع الفاتح (§الطباعة). */
-const MUTED = '646A78';
+const MUTED = '5F636A';
 /** رماديّ الفواصل — يطابق `--border` في الوضع الفاتح. */
-const RULE = 'D9D9D9';
-/** خلفية صفّ رأس الجدول — تطابق `th` في قالب الطباعة (`web/src/lib/print.ts`). */
-const HEADER_FILL = 'F2F2F2';
+const RULE = 'D2D4D7';
+/** خلفية صفّ رأس الجدول — تطابق `--muted` و`th` في قالب الطباعة. */
+const HEADER_FILL = 'EFF0F2';
 
 // الترقيم القانوني العربي للعناوين من المستوى الثاني: أولًا، ثانيًا…
 const ORDINALS = [

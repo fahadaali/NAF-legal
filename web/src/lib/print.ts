@@ -18,12 +18,16 @@ import latin400 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabi
 import latin600 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-600-normal.woff2?url';
 import latin700 from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2?url';
 
-/* قيم الوضع الفاتح، محسوبة من oklch في `naf-theme.css`:
-   --foreground · --muted-foreground · --border · --primary */
-const INK = '#333333';
-const MUTED = '#646A78';
-const RULE = '#D9D9D9';
-const ACCENT = '#937133';
+/* قيم الوضع الفاتح، محسوبة من oklch في `naf-theme.css` (ثيم 2.0، naf-ui v2.16.0):
+   --foreground · --muted-foreground · --border · --primary · --muted.
+   ولمسة المستند — الروابط ورأس الجدول — من --primary وحدها، لا --emphasis
+   ولا --mark-* (CLAUDE.md §1، استثناء الطباعة). كانت القيم من ثيم 1.x: ذهبيّ
+   #937133 للمسة ورماديّ #333333 للحبر، فخرج المطبوع بلونٍ لم يعد في الثيم. */
+const INK = '#1B1E24';
+const MUTED = '#5F636A';
+const RULE = '#D2D4D7';
+const ACCENT = '#222F3F';
+const HEAD_FILL = '#EFF0F2';
 
 /** مقاس الورقة — الرأسية صورةٌ بهذا المقاس، والصفحة كذلك. */
 const A4_WIDTH_MM = 210;
@@ -228,7 +232,7 @@ th, td {
   text-align: start;
   vertical-align: top;
 }
-th { font-weight: 600; background: #F2F2F2; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+th { font-weight: 600; background: ${HEAD_FILL}; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 bdi { unicode-bidi: isolate; }
 .disclaimer {
   margin-top: 2em;

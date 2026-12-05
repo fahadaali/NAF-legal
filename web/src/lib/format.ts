@@ -78,6 +78,29 @@ export function formatUsd(value: number): string {
   return `${AMOUNT_FORMAT.format(value)}\u00A0$`
 }
 
+/**
+ * مبلغ بالريال نصّاً: 12400 -> "12,400.00 ر.س".
+ *
+ * لكل سطحٍ لا يُحمَّل فيه خط الرمز U+20C1 ولا يُرسم فيه Money: المستند
+ * المطبوع وPDF، ورسائل تليجرام وبيسكامب والبريد، ونصٌّ لا يقبل عنصراً
+ * كـ<title> داخل SVG. في الواجهة يبقى Money وحده. والمسافة غير قابلة للكسر
+ * حتى لا ينفصل «ر.س» عن رقمه في آخر السطر.
+ */
+export function formatSar(value: number): string {
+  return `${AMOUNT_FORMAT.format(value)}\u00A0ر.س`
+}
+
+/**
+ * مبلغ بعملةٍ أجنبية غير الدولار برمزها الدولي: (12.4, "eur") -> "12.40 EUR".
+ *
+ * الرمز الدولي (ISO 4217) لا رمز العملة: الرموز تلتبس — $ لأكثر من عملة —
+ * وبعضها يحتاج خطاً. خانتان عشريتان والرمز بعد المبلغ كالريال والدولار.
+ * الريال بـMoney أو formatSar، والدولار بـformatUsd؛ لا يمرّان من هنا.
+ */
+export function formatCurrency(value: number, code: string): string {
+  return `${AMOUNT_FORMAT.format(value)}\u00A0${code.toUpperCase()}`
+}
+
 /** عدد صحيح بفاصل آلاف: 12400 -> "12,400" */
 export function formatNumber(value: number): string {
   return NUMBER_FORMAT.format(value)
