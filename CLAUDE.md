@@ -43,7 +43,7 @@ If a value you need does not exist in the token set, **stop and ask**. Adding a 
 
 *External brand colours.* Platform marks — LinkedIn, X, Instagram, YouTube, Facebook, TikTok, Snapchat, Threads, Google — are identities owned by other parties. Recolouring them to fit our theme makes them unrecognisable, which defeats the icon. They are registered as `--brand-*` tokens in `naf-theme.css`; consume those. Never type the hex, and never use a `--brand-*` token for anything but that platform's own mark.
 
-*Print and PDF documents.* A document generated into its own window — `document.write`, a print stylesheet, a server-rendered PDF — does not inherit the app's stylesheet and cannot resolve `var(--…)`. It also must stay light regardless of the reader's theme: a dark-themed invoice wastes toner and a dark-themed pleading is not filed. Keep those values in the one function that builds the document, comment why, and never let them leak back into the interface. Substituting tokens there does not degrade the output — it breaks the export.
+*Print and PDF documents.* A document generated into its own window — `document.write`, a print stylesheet, a server-rendered PDF — does not inherit the app's stylesheet and cannot resolve `var(--…)`. It also must stay light regardless of the reader's theme: a dark-themed invoice wastes toner and a dark-themed pleading is not filed. Keep those values in the one function that builds the document, comment why, and never let them leak back into the interface. Substituting tokens there does not degrade the output — it breaks the export. Those literals mirror the light values of semantic tokens, and a document's accent — a header rule, a table head — mirrors `--primary`: never `--emphasis`, which is one improving indicator per screen, and never a `--mark-*` colour.
 
 *`<meta name="theme-color">`.* The tag takes a literal colour and nothing else; no browser resolves `var()` inside it. Mirror `--background` for both modes and update the two literals whenever the theme changes. This is the only place in an app shell where a background colour is written by hand.
 
@@ -93,6 +93,8 @@ The reasons are technical, not aesthetic:
 
 The technical reasons for the ban still hold on those surfaces; they are simply unavoidable there. So keep the set small and conventional, never carry meaning by emoji alone, and make sure the sentence reads correctly with every emoji stripped out. A message that becomes ambiguous without its icons is written wrong.
 
+The set is five, and only these five, each with one meaning: `✅` succeeded, `❌` failed, `⚠️` warning or partial success, `❓` a question to the reader, `💡` a tip. One per message, at the start of its first line. No emoji in front of a data line — «الإجمالي:» already says what the line is, and a `💰` before it is decoration that escapes the theme. The table is in `naf-icons.md` under «أسطح الرسائل».
+
 **One named exception inside an interface, and it is the only one: `👋` in the home greeting of `naf-id`.** It was chosen deliberately over `HandHeart` — an aesthetic call, made with the technical costs above in view, not in ignorance of them. It is registered in `naf-icons.md` with its limits, and those limits are the point: one screen, no skin-tone modifier, no meaning carried, end of the line rather than the start. It does not license a second emoji anywhere. A new one is a new decision, registered the same way, with its own written limits — and the burden is on the case for it, not against the ban.
 
 **Meaning comes from `naf-icons.md`.** One meaning, one icon, across all five platforms. Never pick an icon for a concept already mapped there.
@@ -103,6 +105,8 @@ When you meet an emoji or a concept whose meaning is not in the map: do not inve
 Do not mirror: logos, brand marks, clocks, checkmarks, search, user, media play, photographs.
 
 **Version pinning.** `lucide-react` is pinned to an exact version — no `^`, no `~` — in two places: `package.json` and `registry.json`. Lucide renames icons between major versions, keeps the old name as a deprecated alias, then removes it. An open range means an icon disappears at build time with no warning.
+
+A page the server renders without React takes its icons from `lucide-static`, pinned to the same exact version as `lucide-react`, by name — never an SVG copied by hand, which escapes `/verify-icons` and the version pin alike.
 
 The version appears in two files. Changing one without the other makes the preview page show one version while platforms run another, which destroys the preview's value as a reference.
 
@@ -202,7 +206,8 @@ Use the shared formatting library. Never format inline.
 
 - Western digits always
 - Currency in interfaces: the official Saudi Riyal symbol `U+20C1`, rendered by `Money` from `naf-currency`. Never the private-use `U+E900`, never the old `﷼` (U+FDFC), never typed into a string by hand.
-- Currency in print and PDF: `12,400.00 ر.س`. Those files may be opened by software that does not load the symbol font, and an empty box is worse than an abbreviation. The same fallback appears automatically in the interface if the font fails to load.
+- Currency in print, PDF and messaging surfaces (the channels §3 lists): `12,400.00 ر.س`, from `formatSar` in `naf-format`. Those surfaces may be opened by software that does not load the symbol font, and an empty box is worse than an abbreviation. The same fallback appears automatically in the interface if the font fails to load.
+- Foreign currencies other than the dollar: the ISO code after the amount, `12.40 EUR`, from `formatCurrency`. The dollar keeps `formatUsd`.
 - The symbol's height matches the height of the digits beside it, its clear space is a third of that height, and its direction follows the text. All three come from `naf-currency` — do not restyle it locally.
 - The symbol font is pinned exactly, like Lucide. The height correction factor in `naf-currency.css` is measured against a specific release — ink height 62 against 73 for a digit in `@emran-alhaddad/saudi-riyal-font@1.1.0`. **Upgrading the package requires re-measuring and updating the factor. Never raise the pin without it.**
 - Time: 24-hour
