@@ -210,6 +210,7 @@ Use the shared formatting library. Never format inline.
 - Foreign currencies other than the dollar: the ISO code after the amount, `12.40 EUR`, from `formatCurrency`. The dollar keeps `formatUsd`.
 - The symbol's height matches the height of the digits beside it, its clear space is a third of that height, and its direction follows the text. All three come from `naf-currency` — do not restyle it locally.
 - The symbol font is pinned exactly, like Lucide. The height correction factor in `naf-currency.css` is measured against a specific release — ink height 62 against 73 for a digit in `@emran-alhaddad/saudi-riyal-font@1.1.0`. **Upgrading the package requires re-measuring and updating the factor. Never raise the pin without it.**
+- A count before its noun goes through `formatCount` with the noun's forms from `COUNT_FORMS` — Arabic changes the noun with the number (يومان، 3 أيام، 11 يوماً), so one fixed form after `‹N›` is wrong for most numbers. Where the phrase cannot stand in the nominative, the count stands alone: «‹الجمع›: ‹N›».
 - Time: 24-hour
 - Judicial dates — hearings, deadlines, statutory periods — show Gregorian followed by Hijri in parentheses. Invoices and internal timestamps stay Gregorian.
 - Every number, date and amount wrapped in a direction-isolating element

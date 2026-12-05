@@ -40,6 +40,7 @@ import { embed, embedBatch } from './embed';
 import { uuid } from './crypto';
 import { resolveOnImport, reopenForBatch } from './updateChecks';
 import type { Env } from '../types';
+import { formatNumber, isolate } from './count';
 
 // ── ثوابت العقد ──
 
@@ -1210,7 +1211,7 @@ function parseTextVersions(v: unknown, text: string): TextVersion[] {
   if (current.length !== 1) {
     throw new ChunkError(
       'bad_text_versions',
-      `\`text_versions\` بها ${current.length} نسخة معتمدة — والمطلوب واحدة`
+      `النسخ المعتمدة في ${isolate('text_versions')}: ${isolate(formatNumber(current.length))}، والمطلوب نسخة واحدة`
     );
   }
   if (current[0].text.trim() !== text.trim()) {

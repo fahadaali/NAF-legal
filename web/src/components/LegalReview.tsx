@@ -21,7 +21,7 @@ import {
   type ReviewFilters,
 } from '../lib/api';
 import { DiffText } from '../lib/diff';
-import { formatDate, formatNumber, formatTime } from '../lib/format';
+import { COUNT_FORMS, formatCount, formatDate, formatNumber, formatTime } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { useScrollReset } from '../lib/scrollBox';
 import { docTypeLabel } from '../lib/labels';
@@ -593,7 +593,7 @@ function QueueList({
           قرارٍ ولا خبر. */}
       {wide && wide.truncated ? (
         <p className="review-keys">
-          حُدِّد أوّل <bdi>{formatNumber(wide.ids.length)}</bdi> مادة، والباقي يبقى في الطابور
+          حُدِّد من أوّل الطابور {formatCount(wide.ids.length, COUNT_FORMS.article)}، والباقي يبقى فيه
         </p>
       ) : null}
 
@@ -648,8 +648,8 @@ function QueueList({
             </div>
             <div className="modal-body confirm-body">
               <p>
-                ستدخل <bdi>{formatNumber(chosen.length)}</bdi> مادةً الاسترجاع ويُستشهد بها. ويُقيَّد في سجلّ
-                التدقيق أنها اعتُمدت جملةً.
+                تدخل المواد المحدّدة الاسترجاع ويُستشهد بها. ويُقيَّد في سجلّ التدقيق أنها اعتُمدت
+                جملةً. عددها: <bdi>{formatNumber(chosen.length)}</bdi>.
               </p>
               {/* وما لم يُعرض يُقال حين يوجد وحده: تنبيهٌ عن خطرٍ غير قائم
                   يُعلّم القارئ تجاهل التنبيهات. */}

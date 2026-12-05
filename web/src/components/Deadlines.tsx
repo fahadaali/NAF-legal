@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_SM } from '../lib/icons';
-import { formatNumber } from '../lib/format';
+import { COUNT_FORMS, formatCount, formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
@@ -34,14 +34,14 @@ export function DeadlineStatus({ status, dueDate }: { status: string; dueDate: s
   }
   const left = daysLeft(dueDate);
   if (left < 0) {
-    return <Badge variant="destructive"><Icon.deadlineOverdue size={ICON_SM} aria-hidden /> فات بـ <bdi>{formatNumber(Math.abs(left))}</bdi> يوم</Badge>;
+    return <Badge variant="destructive"><Icon.deadlineOverdue size={ICON_SM} aria-hidden /> مضى {formatCount(Math.abs(left), COUNT_FORMS.day)}</Badge>;
   }
   if (left === 0) {
     return <Badge variant="warning"><Icon.deadlineUpcoming size={ICON_SM} aria-hidden /> يستحق اليوم</Badge>;
   }
   return (
     <Badge variant={left <= 3 ? 'warning' : 'default'}>
-      <Icon.deadlineUpcoming size={ICON_SM} aria-hidden /> بعد <bdi>{formatNumber(left)}</bdi> يوم
+      <Icon.deadlineUpcoming size={ICON_SM} aria-hidden /> بقي {formatCount(left, COUNT_FORMS.day)}
     </Badge>
   );
 }

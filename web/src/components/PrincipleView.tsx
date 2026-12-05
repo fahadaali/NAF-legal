@@ -8,7 +8,7 @@
 // الاستيراد في §٤، والأيقونات في `naf-icons.md` تحت «المبادئ القضائية».
 import { useEffect, useState } from 'react';
 import { api, type Principle, type PrincipleBook, type PrincipleCollection, type PrincipleStatus } from '../lib/api';
-import { formatNumber, isolate } from '../lib/format';
+import { COUNT_FORMS, formatCount, formatNumber, isolate } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { useScrollReset } from '../lib/scrollBox';
 import { Badge } from '../naf/ui/badge';
@@ -239,7 +239,7 @@ function CollectionDetail({ c, onBack }: { c: PrincipleCollection; onBack: () =>
       <div className="law-head">
         <h3><bdi>{c.collection_title}</bdi></h3>
         <p>
-          <bdi>{formatNumber(c.principles)}</bdi> مبدأً
+          {formatCount(c.principles, COUNT_FORMS.principle)}
         </p>
       </div>
 
@@ -385,7 +385,7 @@ export function PrinciplesImport({ onDone }: { onDone?: () => void }) {
         <p className="kb-index">
           <Icon.approved size={ICON_SM} aria-hidden />
           <span>
-            تم الاستيراد — <bdi>{formatNumber(state.written)}</bdi> مبدأً في{' '}
+            تم الاستيراد — {formatCount(state.written, COUNT_FORMS.principle)} في{' '}
             {state.collections.map((c, i) => (
               <span key={c}>
                 {i > 0 ? '، ' : ''}
