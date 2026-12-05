@@ -4,7 +4,7 @@ import Sidebar from './components/Sidebar';
 import ChatView from './components/ChatView';
 import Denied from './components/Denied';
 import AccountMenu from './components/AccountMenu';
-import NotificationBell from './components/NotificationBell';
+import NotificationBell, { NotificationRailItem, useNotifications } from './components/NotificationBell';
 import SessionBar from './components/SessionBar';
 import {
   AppShell,
@@ -311,6 +311,8 @@ function AppBody({
      اللوحة (naf-ui v2.13.0). كلاهما يفتح الشاشة على التبويب مباشرة. والتبويب
      هنا لا في الشاشة ليُعلَّم الرابط الحاليّ بحسبه. */
   const [adminTab, setAdminTab] = useState<AdminTab>('kb');
+  // حال الإشعارات مرّةً واحدة: زرّ الترويسة وزرّ الشريط يفتحان اللوحة نفسها.
+  const notifications = useNotifications();
   const openSettings = () => {
     setAdminTab('settings');
     openView('admin');
@@ -330,6 +332,9 @@ function AppBody({
         currentId={platform ?? undefined}
         mark={<NafLogo variant="mark" onSurface="deep" alt="ناف" className="h-full" />}
       >
+        {/* الإشعارات على الجوال هنا قبل «الإعدادات»، وعلى الشاشة الواسعة في
+            الترويسة — زرٌّ واحد في كل عرض (naf-terms.md «موضع الإشعارات»). */}
+        <NotificationRailItem state={notifications} />
         {user.role === 'admin' && (
           <RailItem
             href="?v=admin"
@@ -391,7 +396,7 @@ function AppBody({
             <PanelToggle />
           </HeaderStart>
           <HeaderEnd>
-            <NotificationBell />
+            <NotificationBell state={notifications} />
             <AccountMenu
               user={user}
               theme={theme}

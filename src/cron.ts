@@ -14,6 +14,7 @@ import { tagPendingArticles } from './lib/research/issues';
 import { ingestDocument } from './ingest';
 import { markStalled } from './lib/attachmentExtraction';
 import type { Env } from './types';
+import { COUNT_FORMS, formatCount } from './lib/count';
 
 /**
  * مراحل التنبيه عن موعد — والتنبيه يقع عند تبدّلها وحده.
@@ -85,7 +86,7 @@ export async function runDeadlineReminders(env: Env): Promise<{ notified: number
           ? `فات الميعاد: ${d.title}`
           : stage === 'due'
             ? `ينتهي اليوم: ${d.title}`
-            : `متبقٍّ ${daysLeft} يوم: ${d.title}`;
+            : `بقي ${formatCount(daysLeft, COUNT_FORMS.day)}: ${d.title}`;
 
       await notify(env, {
         userId: d.user_id,

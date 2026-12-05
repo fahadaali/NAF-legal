@@ -9,7 +9,7 @@ import { PrincipleCollections, PrinciplesImport } from './PrincipleView';
 import { LegalReview } from './LegalReview';
 import ClauseLibrary from './ClauseLibrary';
 import { RequestStatusPill } from './Support';
-import { formatDate, formatNumber, formatTime, formatUsd, isolate } from '../lib/format';
+import { COUNT_FORMS, formatCount, formatDate, formatNumber, formatTime, formatUsd, isolate } from '../lib/format';
 import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
 import { ScrollBoxProvider, useScrollReset } from '../lib/scrollBox';
 import { spendTypeLabel, usageKindLabel } from '../lib/labels';
@@ -871,7 +871,7 @@ function TrackingTab() {
     setScanning(true);
     try {
       const r = await api.scanTracking();
-      alert(`تم الفحص — فُحص ${isolate(r.checked)} نظاماً، ${isolate(r.flagged)} منها تحتاج تحديثاً`);
+      alert(`تم الفحص — فُحص ${formatCount(r.checked, COUNT_FORMS.law)}. تحتاج تحديثاً: ${isolate(formatNumber(r.flagged))}`);
       load();
     } catch (e: any) {
       alert(e.message ?? 'تعذّر الفحص. أعد المحاولة بعد قليل');
@@ -979,7 +979,7 @@ function UpdateChecksSection() {
       alert(
         r.duplicate
           ? `هذا التقرير مرفوعٌ من قبل (${isolate(r.run)}).`
-          : `تم رفع التقرير — ${isolate(r.added)} بنود جديدة، ${isolate(r.updated)} محدَّثة، ${isolate(r.resolved)} أُغلقت، ${isolate(r.notices)} مواد عليها تنبيه`
+          : `تم رفع التقرير — جديدة: ${isolate(formatNumber(r.added))} · محدَّثة: ${isolate(formatNumber(r.updated))} · مغلقة: ${isolate(formatNumber(r.resolved))}`
       );
       load();
     } catch (e: any) {
@@ -1276,7 +1276,7 @@ function NewsTab() {
   useEffect(() => { load(); }, []);
   const scan = async () => {
     setScanning(true);
-    try { const r = await api.scanNews(); alert(`تم الرصد — ${isolate(r.found)} عنصراً جديداً`); load(); }
+    try { const r = await api.scanNews(); alert(`تم الرصد — العناصر الجديدة: ${isolate(formatNumber(r.found))}`); load(); }
     catch (e: any) { alert(e.message ?? 'فشل'); } finally { setScanning(false); }
   };
   return (
@@ -2079,7 +2079,7 @@ function SourcesTab() {
     setBusy(r.id); setMsg('');
     try {
       const res = await api.testSource(r.id);
-      setMsg(res.ok ? `${r.label}: مربوط — ${res.hits} نتيجة` : `${r.label}: ${res.error ?? 'تعذّر الوصول إلى المصدر'}`);
+      setMsg(res.ok ? `${r.label}: مربوط — النتائج: ${isolate(formatNumber(res.hits ?? 0))}` : `${r.label}: ${res.error ?? 'تعذّر الوصول إلى المصدر'}`);
       setProbe((p) => {
         const next = { ...p };
         if (res.discovered) next[r.id] = res.discovered;

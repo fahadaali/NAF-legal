@@ -36,6 +36,7 @@ import { arabicMatchSql } from '../lib/arabic';
 import { isGenerating } from '../lib/generating';
 import { argInt, argString } from './protocol';
 import type { McpPrincipal, McpTool, McpToolResult } from './protocol';
+import { COUNT_FORMS, formatCount } from '../lib/count';
 
 const QUESTION_MAX = 20_000;
 const ANSWER_MAX = 200_000;
@@ -334,7 +335,7 @@ export function conversationTools(env: Env): McpTool[] {
         const kept: string[] = [];
         let used = 0;
         const last = msgs.length - 1 - skip;
-        if (last < 0) return ok(`# ${conv.title ?? 'محادثة'}\nconversation_id: ${id}\nلا رسائل قبل هذا الموضع — في المحادثة ${msgs.length} رسالة.`);
+        if (last < 0) return ok(`# ${conv.title ?? 'محادثة'}\nconversation_id: ${id}\nلا رسائل قبل هذا الموضع — في المحادثة ${formatCount(msgs.length, COUNT_FORMS.message)}.`);
         for (let i = last; i >= 0; i--) {
           const block = `### ${msgs[i].role === 'user' ? 'المستخدم' : 'المساعد'}\n${msgs[i].content}`;
           if (used + block.length > READ_CHARS_MAX && kept.length) break;

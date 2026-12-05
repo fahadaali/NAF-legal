@@ -210,6 +210,7 @@ Use the shared formatting library. Never format inline.
 - Foreign currencies other than the dollar: the ISO code after the amount, `12.40 EUR`, from `formatCurrency`. The dollar keeps `formatUsd`.
 - The symbol's height matches the height of the digits beside it, its clear space is a third of that height, and its direction follows the text. All three come from `naf-currency` — do not restyle it locally.
 - The symbol font is pinned exactly, like Lucide. The height correction factor in `naf-currency.css` is measured against a specific release — ink height 62 against 73 for a digit in `@emran-alhaddad/saudi-riyal-font@1.1.0`. **Upgrading the package requires re-measuring and updating the factor. Never raise the pin without it.**
+- A count before its noun goes through `formatCount` with the noun's forms from `COUNT_FORMS` — Arabic changes the noun with the number (يومان، 3 أيام، 11 يوماً), so one fixed form after `‹N›` is wrong for most numbers. Where the phrase cannot stand in the nominative, the count stands alone: «‹الجمع›: ‹N›».
 - Time: 24-hour
 - Judicial dates — hearings, deadlines, statutory periods — show Gregorian followed by Hijri in parentheses. Invoices and internal timestamps stay Gregorian.
 - Every number, date and amount wrapped in a direction-isolating element
@@ -272,6 +273,7 @@ Before reporting any UI work complete:
 ## 11. Working style
 
 - One platform per session. Never two repos in one task.
+- **Finished platforms wait.** While one platform is being migrated, the registry keeps changing; a platform already migrated is not updated release by release. When the current migration is complete, every finished platform is brought to the latest registry release once, in a single catch-up batch, and then waits again for the next migration to finish. Open update PRs on a finished platform stay unmerged until that catch-up.
 - Migrations run in reviewable batches: propose the mapping table, get approval, then apply.
 - Commit per batch so any batch can be reverted alone.
 - Never delete a file.

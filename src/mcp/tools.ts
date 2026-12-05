@@ -55,6 +55,7 @@ import { arabicGlobPatterns, arabicMatchSql, canonicalKey } from '../lib/arabic'
 import { dualDate } from '../lib/hijri';
 import { argBool, argInt, argString } from './protocol';
 import type { McpTool, McpToolResult } from './protocol';
+import { COUNT_FORMS, formatCount } from '../lib/count';
 
 /**
  * صفحةُ البحث الواحدة — حجمُ ردٍّ لا حدُّ وصول.
@@ -682,7 +683,7 @@ export function readTools(env: Env): McpTool[] {
           )
           .join('\n');
         const next = offset + changes.length < total ? `\n\nالتالي: offset ${offset + changes.length}` : '';
-        return ok(`${total} تغييراً\n\n${body}${next}`);
+        return ok(`${formatCount(total, COUNT_FORMS.change)}\n\n${body}${next}`);
       },
     },
 

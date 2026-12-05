@@ -88,17 +88,6 @@ a { color: var(--primary); }
 .appearance-toggle button.on { background: var(--primary); color: var(--primary-foreground); }
 .appearance-toggle.floating { position: fixed; top: 18px; inset-inline-start: 18px; z-index: 50; }
 
-/* زرّ أيقونة مفرد في الترويسة (جرس الإشعارات). `position: relative` له لا
-   لحاضنه: شارة العدّ تُثبَّت إليه، وحاضنه يبقى بلا position لتُثبَّت لوحة
-   الإشعارات إلى الترويسة (`.naf-header-panel`). */
-.theme-toggle {
-  position: relative;
-  width: 32px; height: 32px; border-radius: var(--radius-control); border: 1px solid var(--border);
-  background: var(--muted); color: var(--foreground); display: grid; place-items: center;
-  font-size: var(--text-base); line-height: var(--text-base--line-height); transition: 0.2s ease-out;
-}
-.theme-toggle:hover { border-color: var(--primary); transform: rotate(-15deg); }
-.theme-toggle.floating { position: fixed; top: 18px; inset-inline-start: 18px; z-index: 50; }
 
 /* ── المنطقة الرئيسية ── */
 /* .main كانت هنا — صارت .naf-main في السجلّ. */

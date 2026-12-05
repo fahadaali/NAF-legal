@@ -21,7 +21,7 @@ import {
 import { renewSessionInWindow } from '../lib/session';
 import { ImportCompare } from './ImportCompare';
 import { formatDate } from '../lib/format';
-import { formatNumber } from '../lib/format';
+import { COUNT_FORMS, formatCount, formatNumber } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
 import { Spinner } from '../naf/ui/spinner';
@@ -233,7 +233,7 @@ function FinalizeConfirm({
         </div>
         <div className="modal-body confirm-body">
           <p>
-            <bdi>{formatNumber(count)}</bdi> مادةً في القاعدة من أنظمة هذا الملف لم ترد فيه. تُحذف مع متجهاتها،
+            موادّ في القاعدة من أنظمة هذا الملف لم ترد فيه: <bdi>{formatNumber(count)}</bdi>. تُحذف مع متجهاتها،
             ويبقى نصُّها في سجل التحديث.
           </p>
         </div>
@@ -648,8 +648,8 @@ export function LegalImport() {
         <div className="import-held" role="status">
           <Icon.importPaused size={ICON_SM} aria-hidden />
           <span>
-            لم يكتمل استيراد <bdi>{pendingImport.name}</bdi>: رُفع <bdi>{formatNumber(pendingImport.partsDone)}</bdi> من{' '}
-            <bdi>{formatNumber(pendingImport.parts)}</bdi> جزءاً. اختر الملف نفسه ليكمل من حيث توقف.
+            لم يكتمل استيراد <bdi>{pendingImport.name}</bdi>. الأجزاء المرفوعة: <bdi>{formatNumber(pendingImport.partsDone)}</bdi> من{' '}
+            <bdi>{formatNumber(pendingImport.parts)}</bdi>. اختر الملف نفسه ليكمل من حيث توقف.
           </span>
           <Button variant="outline" size="sm" onClick={() => resumeInput.current?.click()}>إكمال الاستيراد</Button>
           <Button variant="outline" size="sm" onClick={discardPending}>إلغاء</Button>
@@ -802,7 +802,7 @@ export function LegalImport() {
                   لاستيرادٍ جزئيّ لم يُرفض: «قبل الرفض» عن ملفٍّ لم يُرفض خبرٌ كاذب. */}
               {!r.ok && r.inserted + r.updated > 0 ? (
                 <p>
-                  وما استُورد من هذا الملف قبل الرفض محفوظ: <bdi>{formatNumber(r.inserted + r.updated)}</bdi> مادة.
+                  وما استُورد من هذا الملف قبل الرفض محفوظ: {formatCount(r.inserted + r.updated, COUNT_FORMS.article)}.
                 </p>
               ) : null}
 
