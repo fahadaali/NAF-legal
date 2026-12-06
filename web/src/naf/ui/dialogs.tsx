@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.36.0 — العنصر «naf-dialogs».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.43.1 — العنصر «naf-dialogs».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
    يُركَّب DialogHost مرّةً في جذر التطبيق (main.tsx). */
@@ -9,6 +9,7 @@ import * as React from "react"
 
 import { Button } from "./button"
 import { Input } from "./input"
+import { FieldMessage } from "./field"
 import { RiyalSymbol } from "../currency/money"
 import {
   Dialog,
@@ -63,6 +64,12 @@ interface PromptRequest extends BaseRequest {
   required?: boolean
   /** فعلٌ هدّام: زرّ الفعل بلون `destructive` كما في التأكيد. */
   destructive?: boolean
+  /**
+   * يتحقّق من القيمة عند الإرسال: يعيد نصّ الخطأ المسجّل («أدخل بريداً
+   * إلكترونياً صحيحاً») أو null. الخطأ تحت الحقل بـ`FieldMessage`، والنافذة
+   * تبقى مفتوحة، ويزول الخطأ حين تتغيّر القيمة.
+   */
+  validate?: (value: string) => string | null
   resolve: (value: string | null) => void
 }
 type DialogRequest = ConfirmRequest | AlertRequest | PromptRequest
@@ -101,9 +108,12 @@ function DialogHost() {
   // القيمة تُعاد عند تبدّل الطلب أثناء الرسم لا في أثرٍ بعده،
   // فلا يُرسم الحقل لحظةً بقيمة الطلب السابق.
   const [shown, setShown] = React.useState<DialogRequest | null>(null)
+  const [error, setError] = React.useState<string | null>(null)
+  const errorId = React.useId()
   if (current !== shown) {
     setShown(current)
     setValue(current?.kind === "prompt" ? (current.defaultValue ?? "") : "")
+    setError(null)
   }
 
   React.useEffect(() => {
@@ -118,6 +128,13 @@ function DialogHost() {
   const finish = (answer: boolean) => {
     if (!current) return
     if (answer && blocked) return
+    if (answer && current.kind === "prompt" && current.validate) {
+      const problem = current.validate(value)
+      if (problem) {
+        setError(problem)
+        return
+      }
+    }
     if (current.kind === "confirm") current.resolve(answer)
     else if (current.kind === "alert") current.resolve()
     else current.resolve(answer ? value : null)
@@ -141,6 +158,7 @@ function DialogHost() {
             </DialogHeader>
 
             {current.kind === "prompt" && (
+              <div className="space-y-2">
               <label className="block space-y-2">
                 <span className="block text-sm font-medium text-foreground">{current.fieldLabel}</span>
                 <span className="relative block">
@@ -149,7 +167,12 @@ function DialogHost() {
                     required={current.required}
                     inputMode={current.amount ? "decimal" : undefined}
                     value={value}
-                    onChange={(event) => setValue(event.target.value)}
+                    onChange={(event) => {
+                      setValue(event.target.value)
+                      setError(null)
+                    }}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
                     className={current.amount ? "pe-10 tabular-nums" : undefined}
                   />
                   {current.amount && (
@@ -157,6 +180,12 @@ function DialogHost() {
                   )}
                 </span>
               </label>
+              {error && (
+                <FieldMessage id={errorId} tone="error">
+                  {error}
+                </FieldMessage>
+              )}
+              </div>
             )}
 
             <DialogFooter>

@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.28.0 — العنصر «naf-app-shell».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.43.1 — العنصر «naf-app-shell».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
    أنماطه في ../naf-app-shell.css و../naf-platform-switch.css، وهي مستوردة من main.tsx. */
@@ -47,6 +47,8 @@ const TERMS = {
   expandPanel: "إظهار اللوحة",
   /** حسابٌ بلا اسم مسجَّل. لا البريد مكانه — naf-terms.md §١٠. */
   noName: "مستخدم",
+  /** رابط التخطّي، أوّل ما يبلغه المفتاح Tab — naf-terms.md. */
+  skipToContent: "تخطٍّ إلى المحتوى",
 }
 
 /* ── حالة الدرج ── */
@@ -99,6 +101,9 @@ export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
 // على الخادم لا رسم يُسبق، وuseLayoutEffect فيه يُنذر بلا فائدة.
 const useIsomorphicLayoutEffect =
   typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
+/** هدف رابط التخطّي. منصةٌ تعطي `AppContent` معرّفاً آخر تفقد الرابط. */
+const CONTENT_ID = "naf-content"
 
 export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
   ({ fixed = false, defaultCollapsed, className, children, ...props }, ref) => {
@@ -205,6 +210,11 @@ export const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
           )}
           {...props}
         >
+          {/* أوّل ما يبلغه المفتاح Tab: يتجاوز الشريط واللوحة إلى المحتوى.
+              مخفيّ حتى يُركَّز، وهدفه `AppContent` بمعرّفه. */}
+          <a href={`#${CONTENT_ID}`} className="naf-skip-link">
+            {TERMS.skipToContent}
+          </a>
           {children}
         </div>
       </ShellContext.Provider>
@@ -908,9 +918,11 @@ export interface AppContentProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 export const AppContent = React.forwardRef<HTMLElement, AppContentProps>(
-  ({ flush = false, className, ...props }, ref) => (
+  ({ flush = false, className, id = CONTENT_ID, ...props }, ref) => (
     <main
       ref={ref}
+      id={id}
+      tabIndex={-1}
       className={cn("naf-content", flush && "naf-content--flush", className)}
       {...props}
     />
