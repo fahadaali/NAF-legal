@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.27.0 — العنصر «dialog».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.29.0 — العنصر «dialog».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -33,7 +33,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 // ‎--space-4‎ من الحافتين وتُمرَّر داخلها. والحاوية لا تلتقط النقر، فالنقر
 // خارج النافذة يصل الغطاء ويغلقها.
 // والعرض ‎max-w-dialog-narrow‎ افتراضياً؛ ونافذة النموذج تمرّر
-// ‎max-w-dialog-default‎ وقارئ المستند ‎max-w-dialog-wide‎ في className. ولا
+// ‎max-w-dialog-default‎، وقارئ المستند أو النموذج ذو المعاينة الحيّة ‎max-w-dialog-wide‎. ولا
 // ‎max-h-[…vh]‎: الحاوية تحدّها.
 const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
