@@ -217,7 +217,7 @@ console.log('التفويض والمحادثات');
   check('ونظامٌ فيه موادُّ مستبقاة لاغٍ وإن لم يُرفع علمُ إلغائه', /if \(l\.kept_after_repeal\) return 'نظام لاغٍ/.test(lawStateFn));
   const legalSrc = readFileSync(new URL('../src/lib/legal.ts', import.meta.url), 'utf8');
   check('وعلمُ إلغاء النظام يُرفع بعد كل استيرادٍ فيه مستبقاة', /await markLawsWithKeptRepealed\(env, rows\.map/.test(legalSrc));
-  check('وشرطُ السريان لا يقرأ علمَ إلغاء النظام — المستبقاة نافذة', !/law_repealed/.test(legalSrc.slice(legalSrc.indexOf('const EFFECTIVE_SQL'), legalSrc.indexOf('const EFFECTIVE_SQL') + 220)));
+  check('وشرطُ السريان لا يقرأ علمَ إلغاء النظام — المستبقاة نافذة', legalSrc.includes('const effectiveSql') && !/law_repealed/.test(legalSrc.slice(legalSrc.indexOf('const effectiveSql'), legalSrc.indexOf('const effectiveSql') + 220)));
   const srv = readFileSync(new URL('../src/routes/mcpServer.ts', import.meta.url), 'utf8');
   check('شعارُ ناف في هويّة الخادم', /icons: \[/.test(srv) && /icon-512\.png/.test(srv) && /websiteUrl/.test(srv));
   const idx2 = readFileSync(new URL('../src/index.ts', import.meta.url), 'utf8');

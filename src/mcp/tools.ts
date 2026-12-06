@@ -101,7 +101,7 @@ function lawState(l: LawSummary): string {
 }
 
 /**
- * المادةُ ملغاة؟ بالشروط الثلاثة التي تحجبها بها المنصة (`EFFECTIVE_SQL`):
+ * المادةُ ملغاة؟ بالشروط الثلاثة التي تحجبها بها المنصة (`effectiveSql`):
  * حالُ الاسترجاع، أو أحد الحقلين القديمين. والأوّل يشمل إلغاءَ النظام كلِّه
  * والإلغاءَ المجدول الذي حلّ يومه — وكانت الأداة تقرأ `isRepealed` وحده، فتصل
  * مادةُ نظامٍ لاغٍ بلا وسمٍ يقول إنها ملغاة.
@@ -351,7 +351,7 @@ export function readTools(env: Env): McpTool[] {
         if (id) {
           const hit = await getChunkById(env, id, includeRepealed);
           if (hit) {
-            const scope = { lawId: hit.lawId, withRegulations: false, includeRepealed };
+            const scope = { lawId: hit.lawId, withRegulations: false, includeRepealed, today: riyadhToday() };
             return ok(formatHits(await withAttachments(env, await withParts(env, [hit], scope), scope)));
           }
           // يُقال لماذا غابت — كما في `/api/legal/article`.

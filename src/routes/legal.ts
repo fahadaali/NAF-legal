@@ -62,6 +62,7 @@ import {
   type ReviewQueueKey,
 } from '../lib/legal';
 import type { Env, Variables } from '../types';
+import { riyadhToday } from '../lib/today';
 
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 app.use('*', requireAuth);
@@ -878,7 +879,7 @@ app.get('/article', async (c) => {
       // ومرفقاتُها معها بعدها (§5-6): الاستشهاد يفتح المادة، والجدول الذي تحيل
       // إليه في مرفقها — والتصفية نفسها تسري على المرفق. واستشهادٌ بجزءٍ من
       // مادةٍ مقسّمة يفتحها بأجزائها كلِّها (§5-8).
-      const scope = { lawId: hit.lawId, withRegulations: false, includeRepealed };
+      const scope = { lawId: hit.lawId, withRegulations: false, includeRepealed, today: riyadhToday() };
       const results = await withAttachments(c.env, await withParts(c.env, [hit], scope), scope);
       return c.json({ results, count: results.length });
     }

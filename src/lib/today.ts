@@ -38,3 +38,16 @@ export function riyadhDayPlus(days: number, now: Date = new Date()): string {
   const [y, m, d] = riyadhToday(now).split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
+
+/**
+ * تاريخٌ `YYYY-MM-DD` حرفاً جاهزاً لـSQL: `'2026-12-06'`.
+ *
+ * أجزاء SQL التي تقارن باليوم (حال الإلغاء والسريان) تأخذ التاريخ معاملاً ولا
+ * تحسبه، والعمليةُ الواحدة تحسبه مرّةً بـ`riyadhToday()` وتمرّره إليها كلِّها،
+ * فلا يقع استعلامان من عمليةٍ واحدة على جانبَي منتصف الليل. ويُفحص بالصيغة قبل
+ * كل إدراج: ليس مُدخلاً من مستخدم، والفحص يمنع أن يدخل الاستعلامَ غيرُ تاريخ.
+ */
+export function sqlDay(day: string): string {
+  if (!ISO_DAY.test(day)) throw new Error(`sqlDay: not a YYYY-MM-DD date: ${day}`);
+  return `'${day}'`;
+}

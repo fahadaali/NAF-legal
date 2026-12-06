@@ -35,7 +35,7 @@
 //    مرتّبةً بـ`duplicate_index`، لا الأولى وحدها: المرسوم المعدِّل يُدخل
 //    مادةً جديدة برقم مادةٍ قائمة، وردُّ الأولى يُخفي الثانية بلا أثر.
 import { canonicalKey, normalizeArabic, normalizeArticleNo, extractArticleNo, ftsMatchExpression, stemMatchExpression } from './arabic';
-import { riyadhToday, riyadhHijriToday } from './today';
+import { riyadhToday, riyadhHijriToday, sqlDay } from './today';
 import { embed, embedBatch } from './embed';
 import { uuid } from './crypto';
 import { resolveOnImport, reopenForBatch } from './updateChecks';
@@ -210,7 +210,8 @@ const RETRIEVAL_ALIASES = new Map<string, string>(
  * بتاريخ الخادم مباشرةً — والاستيراد يرفض غير هذه الصيغة، فلا يُقارَن هنا
  * هجريٌّ بميلاديّ.
  */
-const REPEAL_DUE_SQL = `(c.scheduled_repeal_from IS NOT NULL AND c.scheduled_repeal_from <= date('now'))`;
+const repealDueSql = (today: string) =>
+  `(c.scheduled_repeal_from IS NOT NULL AND c.scheduled_repeal_from <= ${sqlDay(today)})`;
 
 /**
  * التصفية الافتراضية الإلزامية.
@@ -224,9 +225,9 @@ const REPEAL_DUE_SQL = `(c.scheduled_repeal_from IS NOT NULL AND c.scheduled_rep
  * مطويّةً في `retrieval_status`، والمستبقاةُ منها تصل «نافذ» — وشرطٌ على
  * `law_repealed` يُخرج المستبقاة وهي نافذة (§5-5).
  */
-const EFFECTIVE_SQL = `c.retrieval_status <> '${RETRIEVAL_REPEALED}'
+const effectiveSql = (today: string) => `c.retrieval_status <> '${RETRIEVAL_REPEALED}'
                        AND c.is_repealed = 0 AND c.status IN ('active','amended')
-                       AND NOT ${REPEAL_DUE_SQL}`;
+                       AND NOT ${repealDueSql(today)}`;
 
 /**
  * الحالات التي تُدخل المادة الاسترجاع.
@@ -2031,7 +2032,7 @@ export async function upsertLegalChunks(
  * نظام التنفيذ (م/53) يُعرض في المنصة بلا وسم «نظام لاغٍ» وموادُّه تقول إنه أُلغي.
  * فيُرفع العلمُ هنا بعد كل كتابة، على كل نظامٍ مسّته، فلا يعود بإعادة استيراد.
  *
- * **ولا يمسّ حالَ مادة.** `EFFECTIVE_SQL` لا يقرأ `law_repealed` عمداً، فالمستبقاةُ
+ * **ولا يمسّ حالَ مادة.** `effectiveSql` لا يقرأ `law_repealed` عمداً، فالمستبقاةُ
  * تبقى نافذة في البحث والاستشهاد — والعلمُ وسمُ النظام وحده.
  */
 export async function markLawsWithKeptRepealed(env: Env, lawIds: (string | null)[]): Promise<void> {
@@ -3372,18 +3373,19 @@ export async function stepVectorSweep(
   now = Date.now(),
   span = VECTOR_SWEEP_STEP
 ): Promise<{ active: boolean; sent: number; done: boolean }> {
+  const today = riyadhToday(new Date(now));
   const row = await env.DB.prepare('SELECT cursor, until, sent FROM legal_vector_sweep WHERE id = 1').first<{
     cursor: number | null; until: number | null; sent: number;
   }>();
   if (!row || row.cursor === null || row.until === null || !env.VECTORIZE) return { active: false, sent: 0, done: false };
-  if ((await pendingEmbeddings(env)) > 0) return { active: true, sent: 0, done: false };
+  if ((await pendingEmbeddings(env, today)) > 0) return { active: true, sent: 0, done: false };
 
   const from = row.cursor + 1;
   const to = Math.min(row.cursor + Math.max(1, span), row.until);
   let sent = 0;
   if (from <= to) {
     const keep = await env.DB.prepare(
-      `SELECT seq FROM legal_chunks WHERE seq BETWEEN ? AND ? AND (embedded_at IS NOT NULL OR (${EMBEDDABLE_SQL}))`
+      `SELECT seq FROM legal_chunks WHERE seq BETWEEN ? AND ? AND (embedded_at IS NOT NULL OR (${embeddableSql(today)}))`
     )
       .bind(from, to)
       .all<{ seq: number }>();
@@ -3436,8 +3438,8 @@ export interface EmbedResult {
  * والملغاة لا تُفهرَس أصلاً — لا تُفهرَس ثم تُصفّى. فهرستُها تُنفق حصّة
  * التضمين على ما لا يُسترجَع، وتُبقي متجهاً يطابق نصّاً خرج من النظام.
  */
-const EMBEDDABLE_SQL = `retrieval_status <> '${RETRIEVAL_REPEALED}' AND is_repealed = 0
-  AND NOT (scheduled_repeal_from IS NOT NULL AND scheduled_repeal_from <= date('now'))`;
+const embeddableSql = (today: string) => `retrieval_status <> '${RETRIEVAL_REPEALED}' AND is_repealed = 0
+  AND NOT (scheduled_repeal_from IS NOT NULL AND scheduled_repeal_from <= ${sqlDay(today)})`;
 
 /**
  * الشرط نفسه مؤهَّلاً باسم الجدول — لاستعلامٍ يجمع أعمدةً من `c`.
@@ -3445,7 +3447,8 @@ const EMBEDDABLE_SQL = `retrieval_status <> '${RETRIEVAL_REPEALED}' AND is_repea
  * والإلغاء المجدول الذي حلّ يومه منه: مادةٌ صارت ملغاةً بتاريخها لا تستحقّ
  * متجهاً، فيحذفه التنظيف في أوّل دورة بعد يومها ولا ينتظر دفعةً تقول ذلك.
  */
-const EMBEDDABLE_SQL_C = `c.retrieval_status <> '${RETRIEVAL_REPEALED}' AND c.is_repealed = 0 AND NOT ${REPEAL_DUE_SQL}`;
+const embeddableSqlC = (today: string) =>
+  `c.retrieval_status <> '${RETRIEVAL_REPEALED}' AND c.is_repealed = 0 AND NOT ${repealDueSql(today)}`;
 
 /**
  * يحوّل `embed_text` للمقاطع التي تنتظر، دفعةً بعد دفعة.
@@ -3458,9 +3461,10 @@ const EMBEDDABLE_SQL_C = `c.retrieval_status <> '${RETRIEVAL_REPEALED}' AND c.is
  * لا تُعرض — وكلَّما كثرت الملغاة ضعف البحث بلا سبب ظاهر.
  */
 export async function embedPending(env: Env, limit = 200): Promise<EmbedResult> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const pendingCount = async () => {
     const row = await env.DB.prepare(
-      `SELECT COUNT(*) AS n FROM legal_chunks WHERE embedded_at IS NULL AND ${EMBEDDABLE_SQL}`
+      `SELECT COUNT(*) AS n FROM legal_chunks WHERE embedded_at IS NULL AND ${embeddableSql(today)}`
     ).first<{ n: number }>();
     return row?.n ?? 0;
   };
@@ -3470,11 +3474,11 @@ export async function embedPending(env: Env, limit = 200): Promise<EmbedResult> 
     return { embedded: 0, remaining: await pendingCount(), skipped: 'الفهرس المتجهي غير مهيّأ' };
   }
 
-  const purged = await purgeRepealedVectors(env, limit);
+  const purged = await purgeRepealedVectors(env, limit, today);
 
   const rows = await env.DB.prepare(
     `SELECT seq, embed_text, law_id, doc_type, status, is_repealed, article_no_norm
-     FROM legal_chunks WHERE embedded_at IS NULL AND ${EMBEDDABLE_SQL} ORDER BY seq LIMIT ?`
+     FROM legal_chunks WHERE embedded_at IS NULL AND ${embeddableSql(today)} ORDER BY seq LIMIT ?`
   )
     .bind(limit)
     .all<{
@@ -3541,12 +3545,12 @@ export async function embedPending(env: Env, limit = 200): Promise<EmbedResult> 
  *
  * والعلامة أن الصفّ يحمل `embedded_at` وحالُه «ملغى»: كان له متجه ولم يعد
  * يستحقّه. ويُصفَّر الطابع بعد الحذف فيخرج من عدّ المنتظر أيضاً — شرطُ
- * `EMBEDDABLE_SQL` يمنع عودته إلى الطابور، فلا يدور بين حذفٍ وبناء.
+ * `embeddableSql` يمنع عودته إلى الطابور، فلا يدور بين حذفٍ وبناء.
  */
-async function purgeRepealedVectors(env: Env, limit: number): Promise<number> {
+async function purgeRepealedVectors(env: Env, limit: number, today: string): Promise<number> {
   const rows = await env.DB.prepare(
     `SELECT seq FROM legal_chunks
-     WHERE embedded_at IS NOT NULL AND NOT (${EMBEDDABLE_SQL}) ORDER BY seq LIMIT ?`
+     WHERE embedded_at IS NOT NULL AND NOT (${embeddableSql(today)}) ORDER BY seq LIMIT ?`
   )
     .bind(limit)
     .all<{ seq: number }>();
@@ -3601,6 +3605,12 @@ export interface LegalFilters {
    * `articleNo` حين يُمرَّر. داخليّ: يملؤه مسار الاستدعاء لا المستدعي.
    */
   articleRequest?: ArticleRequest | null;
+
+  /**
+   * «اليوم» بتوقيت الرياض `YYYY-MM-DD` تُقارَن به حالُ الإلغاء والسريان.
+   * داخليّ: تملؤه العمليةُ مرّةً (`riyadhToday()`) فيسري على استعلاماتها كلِّها.
+   */
+  today?: string;
 }
 
 /**
@@ -3614,7 +3624,7 @@ function buildFilters(f: LegalFilters): { sql: string; binds: unknown[] } {
   const clauses: string[] = [UNLOCKED_SQL];
   const binds: unknown[] = [];
 
-  if (!f.includeRepealed) clauses.push(EFFECTIVE_SQL);
+  if (!f.includeRepealed) clauses.push(effectiveSql(f.today ?? riyadhToday()));
   if (!f.includeDefective) clauses.push(SOUND_SQL);
 
   if (f.lawId) {
@@ -3948,7 +3958,7 @@ function toHit(r: HitRow): LegalHit {
    * فإن تأخّر الرفع بقي النظام الجديد «لم يبدأ العمل به» والقديم «نافذ» بعد
    * أن انعكس الأمر قانوناً. فيُقيَّم التاريخان هنا عند كل قراءة، ولا تتوقّف
    * صحّة الإجابة على توقيت الرفع. والإلغاء الذي حلّ يومه يُسقطه البحث في SQL
-   * أصلاً (`REPEAL_DUE_SQL`)؛ وهذا لما يُقرأ من الأرشيف والاستدعاء المباشر.
+   * أصلاً (`repealDueSql`)؛ وهذا لما يُقرأ من الأرشيف والاستدعاء المباشر.
    *
    * وتحذيرُ النفاذ يسقط وحده حين يحلّ يومه: مادةٌ عليها تعديلٌ لم يُدمج تبقى
    * بتحذيرها المسجَّل. وقد يبقى تحذيرُ التعديل على مادةٍ اعتمدها مراجعٌ وهو
@@ -4161,6 +4171,8 @@ export async function searchLegal(env: Env, query: string, opts: LegalSearchOpti
   if (opts.articleNo && opts.lawId && !opts.articleRequest) {
     opts = { ...opts, articleRequest: await resolveArticleRequest(env, opts.lawId, opts.articleNo) };
   }
+  // «اليوم» مرّةً للبحث كلِّه: يمرّ في `opts` إلى الأجزاء والأخوات والمرفقات.
+  opts = { ...opts, today: opts.today ?? riyadhToday() };
   const filters = buildFilters(opts);
   // أربعةُ أضعاف المطلوب مرشّحين حتى خمسين — كما كان لكل نداءٍ في المنصة. وما
   // طلب أكثر من خمسين (خادم MCP) فمرشّحوه بعدده: لا يُرتَّب ما لم يُسترجع.
@@ -4355,6 +4367,7 @@ export async function getArticle(
     withRegulations: false,
     includeRepealed: opts.includeRepealed,
     includeDefective: opts.includeDefective,
+    today: riyadhToday(),
   };
   const request = await resolveArticleRequest(env, opts.lawId, opts.articleNo);
   const filters = buildFilters({ ...scope, articleNo: opts.articleNo, articleRequest: request });
@@ -4379,7 +4392,8 @@ export async function getArticle(
 export async function getHitsBySeqs(env: Env, seqs: number[]): Promise<LegalHit[]> {
   const unique = [...new Set(seqs)].slice(0, 90);
   if (!unique.length) return [];
-  const filters = buildFilters({});
+  const today = riyadhToday();
+  const filters = buildFilters({ today });
   const rows = await env.DB.prepare(
     `SELECT ${HIT_COLUMNS} FROM legal_chunks c WHERE c.seq IN (${unique.map(() => '?').join(',')})${filters.sql}`
   )
@@ -4387,7 +4401,7 @@ export async function getHitsBySeqs(env: Env, seqs: number[]): Promise<LegalHit[
     .all<HitRow>();
   const bySeq = new Map((rows.results ?? []).map((r) => [r.seq, toHit(r)]));
   const ordered = unique.map((s) => bySeq.get(s)).filter((h): h is LegalHit => !!h);
-  return withParts(env, ordered, {});
+  return withParts(env, ordered, { today });
 }
 
 /**
@@ -4396,7 +4410,8 @@ export async function getHitsBySeqs(env: Env, seqs: number[]): Promise<LegalHit[
  * الحكم يُقرأ بمعاني ألفاظه، والمعاني في مادة التعريفات لا في مادة الحكم.
  */
 export async function getDefinitionsArticle(env: Env, lawId: string): Promise<LegalHit | null> {
-  const filters = buildFilters({ lawId, withRegulations: false });
+  const today = riyadhToday();
+  const filters = buildFilters({ lawId, withRegulations: false, today });
   const row = await env.DB.prepare(
     `SELECT ${HIT_COLUMNS} FROM legal_chunks c
      WHERE (c.text_norm LIKE '%يقصد بالالفاظ%' OR c.text_norm LIKE '%يقصد بالكلمات%'
@@ -4406,7 +4421,7 @@ export async function getDefinitionsArticle(env: Env, lawId: string): Promise<Le
     .bind(...filters.binds)
     .first<HitRow>();
   if (!row) return null;
-  return (await withParts(env, [toHit(row)], { lawId }))[0] ?? null;
+  return (await withParts(env, [toHit(row)], { lawId, today }))[0] ?? null;
 }
 
 /** مقطع بمعرّفه. التصفية سارية هنا أيضاً — الاستشهاد لا يستثنى من الشرط. */
@@ -4453,7 +4468,8 @@ export async function getChunksByIds(env: Env, ids: string[], includeRepealed = 
  * تقول عنها «بانتظار المراجعة». وما ليس ملغى فحجبُه للمراجعة.
  */
 export async function hiddenReason(env: Env, id: string): Promise<'missing' | 'repealed' | 'review'> {
-  const row = await env.DB.prepare(`SELECT NOT (${EFFECTIVE_SQL}) AS repealed FROM legal_chunks c WHERE c.id = ?`)
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
+  const row = await env.DB.prepare(`SELECT NOT (${effectiveSql(today)}) AS repealed FROM legal_chunks c WHERE c.id = ?`)
     .bind(canonicalKey(id))
     .first<{ repealed: number }>();
   if (!row) return 'missing';
@@ -4629,19 +4645,21 @@ export type ReviewQueueKey = (typeof REVIEW_QUEUES)[number]['key'];
  * اجتهادٌ يُراجَع، وإدخالُ مئةٍ وخمسٍ وسبعين مادةً ملغاة يُغرق المراجع بما
  * لا فائدة في مراجعته — ويُخفي تحته ما يستحقّها.
  */
-const IN_QUEUE_SQL = `c.needs_review = 1 AND c.review_status = '${REVIEW_PENDING}' AND (${EFFECTIVE_SQL})`;
+const inQueueSql = (today: string) =>
+  `c.needs_review = 1 AND c.review_status = '${REVIEW_PENDING}' AND (${effectiveSql(today)})`;
 
 /** ما خرج من الطابور بقرار: منجَزُ العدّاد. */
-const QUEUE_DONE_SQL = `c.needs_review = 1 AND c.review_status <> '${REVIEW_PENDING}' AND (${EFFECTIVE_SQL})`;
+const queueDoneSql = (today: string) =>
+  `c.needs_review = 1 AND c.review_status <> '${REVIEW_PENDING}' AND (${effectiveSql(today)})`;
 
 /**
- * المادة خارج الاسترجاع بإلغائها — نقيضُ `EFFECTIVE_SQL` بعينه.
+ * المادة خارج الاسترجاع بإلغائها — نقيضُ `effectiveSql` بعينه.
  *
  * عدُّ الملغاة يقرأ الشرط نفسه الذي يُصفّى به، لا حقلاً واحداً من ثلاثة: مادةٌ
  * من نظامٍ لاغٍ حالُها «ملغى» و`is_repealed` فيها صفر، وعدٌّ على الثاني وحده
  * يقول «لا ملغاة» والبحث لا يجدها.
  */
-const REPEALED_SQL = `NOT (${EFFECTIVE_SQL})`;
+const repealedSql = (today: string) => `NOT (${effectiveSql(today)})`;
 
 export interface ReviewFilters {
   /** حصر المراجعة في نظامٍ واحد — أسرع وأدقّ، فالذهن يبقى في موضوع واحد. */
@@ -4691,11 +4709,12 @@ export async function listReviewKinds(
   env: Env,
   filters: ReviewFilters = {}
 ): Promise<{ kind: string; pending: number }[]> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const f = reviewFilterSql({ ...filters, amendmentKind: null });
   const rows = await env.DB.prepare(
     `SELECT MAX(c.amendment_kind) AS kind, COUNT(*) AS pending
      FROM legal_chunks c
-     WHERE ${IN_QUEUE_SQL} AND c.amendment_kind_norm IS NOT NULL AND c.amendment_kind_norm <> ''${f.sql}
+     WHERE ${inQueueSql(today)} AND c.amendment_kind_norm IS NOT NULL AND c.amendment_kind_norm <> ''${f.sql}
      GROUP BY c.amendment_kind_norm
      ORDER BY pending DESC, kind`
   )
@@ -4718,13 +4737,14 @@ export interface QueueCount {
 
 /** عدّادات الطوابير — استعلامٌ حيّ عند كل فتح، لا رقمٌ محفوظ. */
 export async function reviewQueueCounts(env: Env, filters: ReviewFilters = {}): Promise<QueueCount[]> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const f = reviewFilterSql(filters);
   const out: QueueCount[] = [];
   for (const q of REVIEW_QUEUES) {
     const binds = 'bind' in q && q.bind ? [q.bind] : [];
     const row = await env.DB.prepare(
-      `SELECT SUM(CASE WHEN ${IN_QUEUE_SQL} THEN 1 ELSE 0 END) AS pending,
-              SUM(CASE WHEN ${QUEUE_DONE_SQL} THEN 1 ELSE 0 END) AS done
+      `SELECT SUM(CASE WHEN ${inQueueSql(today)} THEN 1 ELSE 0 END) AS pending,
+              SUM(CASE WHEN ${queueDoneSql(today)} THEN 1 ELSE 0 END) AS done
        FROM legal_chunks c WHERE ${q.sql}${f.sql}`
     )
       .bind(...binds, ...f.binds)
@@ -4744,11 +4764,12 @@ export async function listReviewQueue(
   env: Env,
   opts: ReviewFilters & { queue?: ReviewQueueKey | null; offset?: number; limit?: number } = {}
 ): Promise<{ articles: LegalHit[]; total: number }> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const limit = Math.min(Math.max(opts.limit ?? 25, 1), 100);
   const offset = Math.max(opts.offset ?? 0, 0);
   const f = reviewFilterSql(opts);
   const q = opts.queue ? queueClause(opts.queue) : { sql: '', binds: [] };
-  const where = `${IN_QUEUE_SQL}${f.sql}${q.sql}`;
+  const where = `${inQueueSql(today)}${f.sql}${q.sql}`;
   const binds = [...f.binds, ...q.binds];
 
   const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM legal_chunks c WHERE ${where}`)
@@ -4778,6 +4799,7 @@ export async function listReviewQueue(
   const articles = await expandDuplicates(env, (rows.results ?? []).map(toHit), {
     includeRepealed: true,
     includeDefective: true,
+    today,
   });
 
   return { articles, total: total?.n ?? 0 };
@@ -4804,9 +4826,10 @@ export async function listReviewQueueIds(
   env: Env,
   opts: ReviewFilters & { queue?: ReviewQueueKey | null } = {}
 ): Promise<{ ids: string[]; total: number; truncated: number }> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const f = reviewFilterSql(opts);
   const q = opts.queue ? queueClause(opts.queue) : { sql: '', binds: [] };
-  const where = `${IN_QUEUE_SQL}${f.sql}${q.sql}`;
+  const where = `${inQueueSql(today)}${f.sql}${q.sql}`;
   const binds = [...f.binds, ...q.binds];
 
   const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM legal_chunks c WHERE ${where}`)
@@ -5159,15 +5182,16 @@ export interface ReviewDashboard {
  * لا يقوله البحث.
  */
 export async function reviewDashboard(env: Env, filters: ReviewFilters = {}): Promise<ReviewDashboard> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const row = await env.DB.prepare(
     `SELECT COUNT(*) AS chunks,
-            SUM(CASE WHEN ${EFFECTIVE_SQL} AND ${SOUND_SQL} THEN 1 ELSE 0 END) AS retrievable,
-            SUM(CASE WHEN ${IN_QUEUE_SQL} THEN 1 ELSE 0 END) AS in_queue,
+            SUM(CASE WHEN ${effectiveSql(today)} AND ${SOUND_SQL} THEN 1 ELSE 0 END) AS retrievable,
+            SUM(CASE WHEN ${inQueueSql(today)} THEN 1 ELSE 0 END) AS in_queue,
             SUM(CASE WHEN c.review_status = 'approved' THEN 1 ELSE 0 END) AS approved,
             SUM(CASE WHEN c.review_status = 'edited' THEN 1 ELSE 0 END) AS edited,
             SUM(CASE WHEN c.review_status = 'rejected' THEN 1 ELSE 0 END) AS rejected,
             SUM(CASE WHEN c.review_status = 'deferred' THEN 1 ELSE 0 END) AS deferred,
-            SUM(CASE WHEN ${REPEALED_SQL} THEN 1 ELSE 0 END) AS repealed
+            SUM(CASE WHEN ${repealedSql(today)} THEN 1 ELSE 0 END) AS repealed
      FROM legal_chunks c`
   ).first<Omit<ReviewDashboard, 'last_activity' | 'queues'>>();
 
@@ -5254,7 +5278,7 @@ function parseRelatedIds(raw: unknown): string[] | null {
 }
 
 /** أعمدةُ بطاقة النظام مجمَّعةً من موادّه — واحدةٌ لقائمة الأنظمة ولبطاقة نظامٍ بعينه. */
-const LAW_SUMMARY_SELECT = `SELECT c.law_id AS law_id,
+const lawSummarySelect = (today: string) => `SELECT c.law_id AS law_id,
             MAX(c.law_title) AS law_title,
             MAX(c.parent_law_id) AS parent_law_id,
             MAX(c.doc_type) AS doc_type,
@@ -5263,7 +5287,7 @@ const LAW_SUMMARY_SELECT = `SELECT c.law_id AS law_id,
             -- التاريخ يُقيَّم هنا كما يُقيَّم في كل استعلام: نظامٌ حلّ يومُ نفاذه
             -- لا يبقى «لم يبدأ العمل به» حتى تُرفع دفعةٌ تقول ذلك.
             MAX(CASE WHEN c.law_pending = 1
-                      AND (c.law_effective_from IS NULL OR c.law_effective_from > date('now'))
+                      AND (c.law_effective_from IS NULL OR c.law_effective_from > ${sqlDay(today)})
                      THEN 1 ELSE 0 END) AS law_pending,
             MAX(c.law_effective_from) AS law_effective_from,
             MAX(c.kept_after_repeal) AS kept_after_repeal,
@@ -5274,8 +5298,8 @@ const LAW_SUMMARY_SELECT = `SELECT c.law_id AS law_id,
             MAX(c.issue_date_hijri) AS issue_date_hijri,
             MAX(c.source_url) AS source_url,
             COUNT(*) AS chunks,
-            SUM(CASE WHEN ${EFFECTIVE_SQL} THEN 1 ELSE 0 END) AS effective,
-            SUM(CASE WHEN ${REPEALED_SQL} THEN 1 ELSE 0 END) AS repealed,
+            SUM(CASE WHEN ${effectiveSql(today)} THEN 1 ELSE 0 END) AS effective,
+            SUM(CASE WHEN ${repealedSql(today)} THEN 1 ELSE 0 END) AS repealed,
             MAX(json_extract(c.meta_json, '$.related_law_ids')) AS related_law_ids
      FROM legal_chunks c`;
 
@@ -5286,8 +5310,9 @@ const LAW_SUMMARY_SELECT = `SELECT c.law_id AS law_id,
  * لأن التجميع يفرض دالّة. وأوّل ما يتفاوت منها يظهر خللاً في الملف لا هنا.
  */
 export async function listLaws(env: Env): Promise<LawSummary[]> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const rows = await env.DB.prepare(
-    `${LAW_SUMMARY_SELECT}
+    `${lawSummarySelect(today)}
      WHERE c.law_id IS NOT NULL
      GROUP BY c.law_id
      ORDER BY law_title`
@@ -5308,12 +5333,13 @@ export async function listLaws(env: Env): Promise<LawSummary[]> {
  */
 export type LawArticlesOnly = 'repealed' | 'amended' | 'amended_unmerged' | 'scheduled_repeal';
 
-const ONLY_SQL: Record<LawArticlesOnly, string> = {
-  repealed: ` AND ${REPEALED_SQL}`,
-  amended: ' AND c.has_amendments = 1',
-  amended_unmerged: ' AND c.has_amendments = 1 AND c.amendment_applied = 0',
-  scheduled_repeal: " AND c.scheduled_repeal_from > date('now')",
-};
+const onlySql = (only: LawArticlesOnly, today: string): string =>
+  ({
+    repealed: ` AND ${repealedSql(today)}`,
+    amended: ' AND c.has_amendments = 1',
+    amended_unmerged: ' AND c.has_amendments = 1 AND c.amendment_applied = 0',
+    scheduled_repeal: ` AND c.scheduled_repeal_from > ${sqlDay(today)}`,
+  })[only];
 
 export async function listLawArticles(
   env: Env,
@@ -5331,6 +5357,7 @@ export async function listLawArticles(
     only?: LawArticlesOnly | null;
   } = {}
 ): Promise<{ articles: LegalHit[]; total: number }> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
   const offset = Math.max(opts.offset ?? 0, 0);
   // المنسوخة والمحجوبة للمراجعة تُعرضان في التصفّح افتراضياً: هذه شاشةُ
@@ -5342,8 +5369,9 @@ export async function listLawArticles(
     // حصرُ الملغاة يفتح الأرشيف بطبيعته.
     includeRepealed: opts.only === 'repealed' || opts.includeRepealed !== false,
     includeDefective: opts.includeDefective !== false,
+    today,
   });
-  const only = opts.only ? ONLY_SQL[opts.only] : '';
+  const only = opts.only ? onlySql(opts.only, today) : '';
 
   const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM legal_chunks c WHERE 1 = 1${filters.sql}${only}`)
     .bind(...filters.binds)
@@ -5378,17 +5406,18 @@ export interface LawArticleStats {
  * نفسها لا نسخةٌ منها.
  */
 export async function lawArticleStats(env: Env, lawId: string): Promise<LawArticleStats> {
-  const filters = buildFilters({ lawId, withRegulations: false, includeRepealed: true });
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
+  const filters = buildFilters({ lawId, withRegulations: false, includeRepealed: true, today });
   const row = await env.DB.prepare(
     `SELECT COUNT(*) AS articles, SUM(eff) AS effective, SUM(rep) AS repealed,
             SUM(amd) AS amended, SUM(unm) AS amended_unmerged, SUM(sch) AS scheduled_repeal
      FROM (
        SELECT CASE WHEN instr(c.id, '#') > 0 THEN substr(c.id, 1, instr(c.id, '#') - 1) ELSE c.id END AS base,
-              MAX(CASE WHEN ${REPEALED_SQL} THEN 0 ELSE 1 END) AS eff,
-              MIN(CASE WHEN ${REPEALED_SQL} THEN 1 ELSE 0 END) AS rep,
+              MAX(CASE WHEN ${repealedSql(today)} THEN 0 ELSE 1 END) AS eff,
+              MIN(CASE WHEN ${repealedSql(today)} THEN 1 ELSE 0 END) AS rep,
               MAX(c.has_amendments) AS amd,
               MAX(CASE WHEN c.has_amendments = 1 AND c.amendment_applied = 0 THEN 1 ELSE 0 END) AS unm,
-              MAX(CASE WHEN c.scheduled_repeal_from > date('now') THEN 1 ELSE 0 END) AS sch
+              MAX(CASE WHEN c.scheduled_repeal_from > ${sqlDay(today)} THEN 1 ELSE 0 END) AS sch
        FROM legal_chunks c
        WHERE c.is_attachment = 0 AND c.is_annex = 0${filters.sql}
        GROUP BY base
@@ -5440,6 +5469,7 @@ export async function getLawWithRegulations(
   /** «يتعلق بـ»: الأنظمة التي تخصّها هذه الوثيقة نفسها. */
   relatedLaws: LawRef[];
 }> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   /* النظامُ ولوائحُه وحدها — لا القاعدة كلُّها. كان يُجمِّع كلَّ نظامٍ في القاعدة
      ليختار منها واحداً، فكان فتحُ نظامٍ أو لائحةٍ مسحاً للقاعدة القانونية كلِّها.
      والحكم على النتيجة كما كان حرفاً بحرف (`find` و`filter` على المجمَّع): كلُّ
@@ -5448,7 +5478,7 @@ export async function getLawWithRegulations(
      و`idx_legal_parent` يحملانه. */
   lawId = canonicalKey(lawId);
   const rows = await env.DB.prepare(
-    `${LAW_SUMMARY_SELECT}
+    `${lawSummarySelect(today)}
      WHERE c.law_id = ? OR c.law_id IN (SELECT law_id FROM legal_chunks WHERE parent_law_id = ?)
         -- «وثائق ذات صلة»: ما في مصفوفة related_law_ids فيه هذا النظام. المرشَّح
         -- بـLIKE أولاً — قلّةٌ من الوثائق تحمل الحقل — ثم يُحسم بـjson_each.
@@ -5578,31 +5608,32 @@ export function rememberLegalStats(value: LegalStats, now = Date.now()): void {
  * بالشرط الذي يعدّ به `legalStats` (`pending`)، وعلى فهرس `embedded_at`: يقرأ
  * المعلَّق وحده لا الجدول كلَّه، فيصلح لإيقاع خمس ثوانٍ.
  */
-export async function pendingEmbeddings(env: Env): Promise<number> {
+export async function pendingEmbeddings(env: Env, today: string = riyadhToday()): Promise<number> {
   const row = await env.DB.prepare(
-    `SELECT COUNT(*) AS n FROM legal_chunks c WHERE c.embedded_at IS NULL AND ${EMBEDDABLE_SQL_C}`
+    `SELECT COUNT(*) AS n FROM legal_chunks c WHERE c.embedded_at IS NULL AND ${embeddableSqlC(today)}`
   ).first<{ n: number }>();
   return row?.n ?? 0;
 }
 
 export async function legalStats(env: Env, opts: { vectors?: boolean } = {}): Promise<LegalStats> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const row = await env.DB.prepare(
     `SELECT COUNT(*) AS chunks,
-            SUM(CASE WHEN ${EFFECTIVE_SQL} THEN 1 ELSE 0 END) AS effective,
-            SUM(CASE WHEN ${REPEALED_SQL} THEN 1 ELSE 0 END) AS repealed,
+            SUM(CASE WHEN ${effectiveSql(today)} THEN 1 ELSE 0 END) AS effective,
+            SUM(CASE WHEN ${repealedSql(today)} THEN 1 ELSE 0 END) AS repealed,
             COUNT(DISTINCT c.law_id) AS laws,
             -- ما ينتظر التضمين فعلاً: بالشرط الذي يختار به embedPending لا
             -- بـ embedded_at IS NULL وحده. والفرق ليس تجميلاً:
             --
-            -- المادة الملغاة لا تُضمَّن بالتصميم — EMBEDDABLE_SQL يستثنيها،
+            -- المادة الملغاة لا تُضمَّن بالتصميم — embeddableSql يستثنيها،
             -- و purgeRepealedVectors يحذف متجهها إن كان. فعدُّها «تنتظر
             -- التضمين» يعرض على المسؤول عدداً لا يُنقصه شيء: يضغط «تضمين الآن»
             -- فيدور ثم يقف بلا تغيير، ويعيد الضغط ويظنّ التضمين معطَّلاً —
             -- والطابور فارغ من أوّله.
             --
             -- والعددُ المعروض هو ما يعمل عليه الزرّ، وإلا فهو ليس عدّاً بل لغز.
-            SUM(CASE WHEN ${EMBEDDABLE_SQL_C} AND c.embedded_at IS NULL THEN 1 ELSE 0 END) AS pending,
-            SUM(CASE WHEN ${IN_QUEUE_SQL} THEN 1 ELSE 0 END) AS needs_review,
+            SUM(CASE WHEN ${embeddableSqlC(today)} AND c.embedded_at IS NULL THEN 1 ELSE 0 END) AS pending,
+            SUM(CASE WHEN ${inQueueSql(today)} THEN 1 ELSE 0 END) AS needs_review,
             SUM(CASE WHEN c.has_amendments = 1 AND c.amendment_applied = 0 THEN 1 ELSE 0 END) AS amendment_pending,
             -- توزيعُ حالِ الاسترجاع: الحقل الذي يُبنى عليه القرار، فتوزيعُه
             -- هو ما يُقابَل ببيان الدفعة لا العدد الإجمالي وحده.
@@ -5611,12 +5642,12 @@ export async function legalStats(env: Env, opts: { vectors?: boolean } = {}): Pr
             SUM(CASE WHEN c.retrieval_status = '${RETRIEVAL_REPEALED}' THEN 1 ELSE 0 END) AS r_repealed,
             -- ومقياسا المتجه: ما يستحقّه ولم يُضمَّن بعد، وما ضُمِّن وهو لا
             -- يستحقّه. الثاني صفرٌ دائماً إن عمل التنظيف، وارتفاعُه إنذار.
-            SUM(CASE WHEN ${EMBEDDABLE_SQL_C} AND c.embedded_at IS NULL THEN 1 ELSE 0 END) AS missing_vector,
-            SUM(CASE WHEN NOT (${EMBEDDABLE_SQL_C}) AND c.embedded_at IS NOT NULL THEN 1 ELSE 0 END) AS stale_vector,
+            SUM(CASE WHEN ${embeddableSqlC(today)} AND c.embedded_at IS NULL THEN 1 ELSE 0 END) AS missing_vector,
+            SUM(CASE WHEN NOT (${embeddableSqlC(today)}) AND c.embedded_at IS NOT NULL THEN 1 ELSE 0 END) AS stale_vector,
             SUM(CASE WHEN c.has_defect = 1 AND c.review_status = 'pending' THEN 1 ELSE 0 END) AS defective,
             -- ما يستحقّ متجهاً بالشرط الذي يُضمَّن به، لا «كلُّ ما ليس ملغى في
             -- الملف»: إلغاءٌ مجدول حلّ يومه خرج من الفهرس ولو قال الملف «نافذ».
-            SUM(CASE WHEN ${EMBEDDABLE_SQL_C} THEN 1 ELSE 0 END) AS indexed,
+            SUM(CASE WHEN ${embeddableSqlC(today)} THEN 1 ELSE 0 END) AS indexed,
             SUM(CASE WHEN c.embedded_at IS NOT NULL THEN 1 ELSE 0 END) AS embedded
      FROM legal_chunks c`
   ).first<{
@@ -5654,9 +5685,10 @@ export async function legalStats(env: Env, opts: { vectors?: boolean } = {}): Pr
  * يستحقّه. للدورة الليلية — وكانت تكتب الشرط بيدها فتُغفل الإلغاء المجدول.
  */
 export async function vectorHealth(env: Env): Promise<{ missing: number; stale: number }> {
+  const today = riyadhToday(); // مرّةً للعملية كلِّها، فلا تقع استعلاماتها على جانبَي منتصف الليل
   const row = await env.DB.prepare(
-    `SELECT SUM(CASE WHEN ${EMBEDDABLE_SQL_C} AND c.embedded_at IS NULL THEN 1 ELSE 0 END) AS missing,
-            SUM(CASE WHEN NOT (${EMBEDDABLE_SQL_C}) AND c.embedded_at IS NOT NULL THEN 1 ELSE 0 END) AS stale
+    `SELECT SUM(CASE WHEN ${embeddableSqlC(today)} AND c.embedded_at IS NULL THEN 1 ELSE 0 END) AS missing,
+            SUM(CASE WHEN NOT (${embeddableSqlC(today)}) AND c.embedded_at IS NOT NULL THEN 1 ELSE 0 END) AS stale
      FROM legal_chunks c`
   ).first<{ missing: number | null; stale: number | null }>();
   return { missing: row?.missing ?? 0, stale: row?.stale ?? 0 };

@@ -1589,7 +1589,7 @@ await check('٢٠ · والملغاة لا تُفهرَس أصلاً — لا ت
   );
   const src = readFileSync(path.join(ROOT, 'src', 'lib', 'legal.ts'), 'utf8');
   assert.match(src, /purgeRepealedVectors/, 'لا تنظيف لمتجهات ما انقلب إلى ملغى');
-  assert.match(src, /EMBEDDABLE_SQL/, 'شرط التضمين غير مصرَّح به');
+  assert.match(src, /const embeddableSql = \(today: string\)/, 'شرط التضمين غير مصرَّح به');
 });
 
 await check('٢٠ · التصعيد لمن فتح المادة وحده — والاعتماد جملةً لا يُسقط تحذيراً', async () => {
@@ -1681,7 +1681,7 @@ await check('٢١ · والعدد المعروض هو ما يصرّفه الزر
      ويُعاد الضغط، ويُظنّ التضمين معطَّلاً — والطابور فارغ من أوّله.
 
      وهو ما وقع: الشريط كان يعدّ `embedded_at IS NULL` وحده، والمادةُ الملغاة
-     لا تُضمَّن بالتصميم — `EMBEDDABLE_SQL` يستثنيها و`purgeRepealedVectors`
+     لا تُضمَّن بالتصميم — `embeddableSql` يستثنيها و`purgeRepealedVectors`
      يحذف متجهها. فكل ملغاةٍ غيرِ مضمَّنة تجلس في العدد إلى الأبد. */
   const st = await lib.legalStats(env);
   const drainable = q(
