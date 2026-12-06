@@ -48,7 +48,12 @@ const app = new Hono<{ Bindings: Env; Variables: Variables }>();
  */
 app.get('/me', requireAuth, (c) => {
   return c.json({
-    user: { ...c.get('user'), must_change_password: false },
+    user: {
+      ...c.get('user'),
+      must_change_password: false,
+      // صورة العضو من رمز المركز (مطالبة `picture`)، أو null فيظهر أول حرف من الاسم.
+      picture: c.get('claims')?.picture ?? null,
+    },
     center: c.env.AUTH_ISSUER ?? null,
     // معرّف هذه المنصة في المركز — به يعلّم الشريط المنصة الحالية (naf-rail).
     platform: c.env.PLATFORM_ID ?? null,

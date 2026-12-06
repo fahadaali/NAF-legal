@@ -27,6 +27,7 @@ export default function AccountMenu({
       name={user.name}
       email={user.email}
       role={ROLE_LABELS[user.role]}
+      avatarUrl={user.picture ?? undefined}
       items={[{ label: 'أدوات الذكاء الاصطناعي', icon: <Icon.aiTool size={ICON_SM} aria-hidden />, onSelect: onOpenAiTools }]}
       theme={theme}
       onThemeChange={onThemeChange}

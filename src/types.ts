@@ -1,5 +1,7 @@
 // أنواع البيئة (bindings) والسياق المشترك
 
+import type { Claims } from 'naf-auth';
+
 export interface Env {
   DB: D1Database;
   R2: R2Bucket;
@@ -78,6 +80,12 @@ export type Variables = {
    * (عقد المظهر، fahadaali/naf-ui#v2.10.0).
    */
   appearance?: unknown;
+  /**
+   * المطالبات المتحقَّق منها في رمز المركز لهذا الطلب، كما تمرّرها
+   * `authenticate` (naf-auth v3.5.0). منها `picture` — صورة العضو في قائمة
+   * الحساب. لا تُخزَّن في جدول الأعضاء: الرمز يتجدّد فتصل الجديدة معه.
+   */
+  claims?: Claims;
 };
 
 // أنواع الاستشارات (§4)
