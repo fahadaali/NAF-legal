@@ -15,6 +15,7 @@ import { ingestDocument } from './ingest';
 import { markStalled } from './lib/attachmentExtraction';
 import type { Env } from './types';
 import { COUNT_FORMS, formatCount } from './lib/count';
+import { daysUntil, riyadhDayPlus } from './lib/today';
 
 /**
  * مراحل التنبيه عن موعد — والتنبيه يقع عند تبدّلها وحده.
@@ -26,7 +27,7 @@ import { COUNT_FORMS, formatCount } from './lib/count';
  */
 type NoticeStage = 'd7' | 'd3' | 'd1' | 'due' | 'overdue';
 
-function stageFor(daysLeft: number): NoticeStage | null {
+export function stageFor(daysLeft: number): NoticeStage | null {
   if (daysLeft < 0) return 'overdue';
   if (daysLeft === 0) return 'due';
   if (daysLeft <= 1) return 'd1';
@@ -48,8 +49,10 @@ function stageFor(daysLeft: number): NoticeStage | null {
  */
 export async function runDeadlineReminders(env: Env): Promise<{ notified: number }> {
   try {
-    const today = new Date().toISOString().slice(0, 10);
-    const in7 = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
+    // اليوم بتوقيت الرياض لا غرينتش: الـWorker يعمل بغرينتش، فكان التذكير
+    // بين منتصف الليل والثالثة فجراً يحسب الموعد بيومٍ زائد (§8).
+    const now = new Date();
+    const in7 = riyadhDayPlus(7, now);
 
     const rows = await env.DB.prepare(
       `SELECT d.id, d.user_id, d.title, d.due_date, d.due_hijri, d.notified_stage, u.email
@@ -69,9 +72,7 @@ export async function runDeadlineReminders(env: Env): Promise<{ notified: number
 
     let notified = 0;
     for (const d of rows.results ?? []) {
-      const daysLeft = Math.ceil(
-        (new Date(d.due_date + 'T00:00:00Z').getTime() - new Date(today + 'T00:00:00Z').getTime()) / 86_400_000
-      );
+      const daysLeft = daysUntil(d.due_date, now);
       const stage = stageFor(daysLeft);
       // مرحلةٌ أُرسلت من قبل لا تُعاد. و`null` موعدٌ أبعد من الأسبوع.
       if (!stage || stage === d.notified_stage) continue;

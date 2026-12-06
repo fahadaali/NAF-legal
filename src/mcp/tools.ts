@@ -56,6 +56,7 @@ import { dualDate } from '../lib/hijri';
 import { argBool, argInt, argString } from './protocol';
 import type { McpTool, McpToolResult } from './protocol';
 import { COUNT_FORMS, formatCount } from '../lib/count';
+import { riyadhToday } from '../lib/today';
 
 /**
  * صفحةُ البحث الواحدة — حجمُ ردٍّ لا حدُّ وصول.
@@ -100,7 +101,7 @@ function lawState(l: LawSummary): string {
 }
 
 /**
- * المادةُ ملغاة؟ بالشروط الثلاثة التي تحجبها بها المنصة (`EFFECTIVE_SQL`):
+ * المادةُ ملغاة؟ بالشروط الثلاثة التي تحجبها بها المنصة (`effectiveSql`):
  * حالُ الاسترجاع، أو أحد الحقلين القديمين. والأوّل يشمل إلغاءَ النظام كلِّه
  * والإلغاءَ المجدول الذي حلّ يومه — وكانت الأداة تقرأ `isRepealed` وحده، فتصل
  * مادةُ نظامٍ لاغٍ بلا وسمٍ يقول إنها ملغاة.
@@ -123,7 +124,7 @@ function isRepealedHit(h: LegalHit): boolean {
  * سابق، ولا أن يُقرأ منها ما ليس جارياً على أنه جارٍ.
  */
 function statusLines(h: LegalHit): string[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = riyadhToday();
   const lines: string[] = [];
   if (isRepealedHit(h)) {
     const how =
@@ -350,7 +351,7 @@ export function readTools(env: Env): McpTool[] {
         if (id) {
           const hit = await getChunkById(env, id, includeRepealed);
           if (hit) {
-            const scope = { lawId: hit.lawId, withRegulations: false, includeRepealed };
+            const scope = { lawId: hit.lawId, withRegulations: false, includeRepealed, today: riyadhToday() };
             return ok(formatHits(await withAttachments(env, await withParts(env, [hit], scope), scope)));
           }
           // يُقال لماذا غابت — كما في `/api/legal/article`.
