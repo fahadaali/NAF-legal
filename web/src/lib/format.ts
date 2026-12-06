@@ -24,18 +24,67 @@ const PERCENT_FORMAT = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 })
 
-const HIJRI_FORMAT = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura-nu-latn", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-})
+/**
+ * كل تاريخ ووقت بتوقيت الرياض، أينما شُغّل الكود وأينما كان القارئ.
+ *
+ * بلا توقيتٍ صريح تحسب ‎getHours‎ وأخواتها بتوقيت الجهاز: على خادم Cloudflare
+ * ‏UTC، فردٌّ وصل الحادية عشرة ليلاً بتوقيت الرياض يظهر بتاريخ اليوم السابق
+ * والساعة الثامنة، وفي المتصفح يتبع جهاز القارئ فيرى اثنان موعداً واحداً
+ * بوقتين. المواعيد القضائية والفواتير بتوقيت المملكة أصلاً. naf-terms.md §5.
+ *
+ * منصةٌ تحتاج توقيتاً آخر تستدعي ‎setTimeZone‎ مرّةً عند الإقلاع، من إعدادها
+ * (‎NAF_TIMEZONE‎ مثلاً) — لا تنسّق تاريخاً بنفسها.
+ */
+export const DEFAULT_TIME_ZONE = "Asia/Riyadh"
+
+let partsFormat = makePartsFormat(DEFAULT_TIME_ZONE)
+let hijriFormat = makeHijriFormat(DEFAULT_TIME_ZONE)
+
+function makePartsFormat(zone: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+}
+
+function makeHijriFormat(zone: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura-nu-latn", {
+    timeZone: zone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
+}
+
+/** يغيّر التوقيت الذي تُحسب به كل التواريخ والأوقات. مرّةً عند الإقلاع. */
+export function setTimeZone(zone: string): void {
+  partsFormat = makePartsFormat(zone)
+  hijriFormat = makeHijriFormat(zone)
+}
 
 function toDate(value: Date | string | number): Date {
   return value instanceof Date ? value : new Date(value)
 }
 
-function pad(value: number): string {
-  return String(value).padStart(2, "0")
+interface ZonedParts {
+  year: string
+  month: string
+  day: string
+  hour: string
+  minute: string
+}
+
+/** أجزاء التاريخ والوقت في التوقيت المعتمد، بخانتين للشهر واليوم والساعة والدقيقة. */
+function zoned(value: Date | string | number): ZonedParts {
+  const parts = partsFormat.formatToParts(toDate(value))
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? ""
+  return { year: get("year"), month: get("month"), day: get("day"), hour: get("hour"), minute: get("minute") }
 }
 
 /**
@@ -106,6 +155,15 @@ export function formatNumber(value: number): string {
   return NUMBER_FORMAT.format(value)
 }
 
+/**
+ * عددٌ قد يكون كسرياً، بمنزلة عشرية واحدة في أقصى حدّ: 1.5 -> "1.5"، 2 -> "2".
+ * لقيمةٍ كسرية تقف وحدها بعد نقطتين — «المدة الدنيا بالثواني: 1.5». لا تمرّ
+ * بـformatCount لأن formatNumber يقرّب إلى عدد صحيح. naf-terms.md «العدد والمعدود».
+ */
+export function formatDecimal(value: number): string {
+  return PERCENT_FORMAT.format(value)
+}
+
 const PLURAL = new Intl.PluralRules("ar")
 
 /** صيغ المعدود الخمس بالرفع؛ `{n}` موضع العدد. naf-terms.md «العدد والمعدود». */
@@ -160,7 +218,69 @@ export const COUNT_FORMS = {
   tweet: { one: "تغريدة واحدة", two: "تغريدتان", few: "{n} تغريدات", many: "{n} تغريدةً", other: "{n} تغريدة" },
   metric: { one: "مؤشر واحد", two: "مؤشران", few: "{n} مؤشرات", many: "{n} مؤشراً", other: "{n} مؤشر" },
   second: { one: "ثانية واحدة", two: "ثانيتان", few: "{n} ثوانٍ", many: "{n} ثانيةً", other: "{n} ثانية" },
+  draft: { one: "مسودة واحدة", two: "مسودتان", few: "{n} مسودات", many: "{n} مسودةً", other: "{n} مسودة" },
+  field: { one: "حقل واحد", two: "حقلان", few: "{n} حقول", many: "{n} حقلاً", other: "{n} حقل" },
+  page: { one: "صفحة واحدة", two: "صفحتان", few: "{n} صفحات", many: "{n} صفحةً", other: "{n} صفحة" },
+  minute: { one: "دقيقة واحدة", two: "دقيقتان", few: "{n} دقائق", many: "{n} دقيقةً", other: "{n} دقيقة" },
+  hour: { one: "ساعة واحدة", two: "ساعتان", few: "{n} ساعات", many: "{n} ساعةً", other: "{n} ساعة" },
+  form: { one: "نموذج واحد", two: "نموذجان", few: "{n} نماذج", many: "{n} نموذجاً", other: "{n} نموذج" },
+  question: { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالاً", other: "{n} سؤال" },
+  response: { one: "ردّ واحد", two: "ردّان", few: "{n} ردود", many: "{n} ردّاً", other: "{n} ردّ" },
+  project: { one: "مشروع واحد", two: "مشروعان", few: "{n} مشاريع", many: "{n} مشروعاً", other: "{n} مشروع" },
+  file: { one: "ملف واحد", two: "ملفان", few: "{n} ملفات", many: "{n} ملفاً", other: "{n} ملف" },
+  option: { one: "خيار واحد", two: "خياران", few: "{n} خيارات", many: "{n} خياراً", other: "{n} خيار" },
+  character: { one: "حرف واحد", two: "حرفان", few: "{n} أحرف", many: "{n} حرفاً", other: "{n} حرف" },
+  attempt: { one: "محاولة واحدة", two: "محاولتان", few: "{n} محاولات", many: "{n} محاولةً", other: "{n} محاولة" },
+  respondent: { one: "مجيب واحد", two: "مجيبان", few: "{n} مجيبين", many: "{n} مجيباً", other: "{n} مجيب" },
 } satisfies Record<string, CountForms>
+
+/**
+ * مدّة بالكلمات من ثوانٍ: 182 -> "3 دقائق وثانيتان"، 3600 -> "ساعة واحدة".
+ * لمدّةٍ تُقرأ جملةً — «متوسط مدة التعبئة». تُقرَّب إلى ثانية، وتُسقط الأجزاء
+ * الصفرية، وكل جزء بـformatCount فيطابق العددُ معدودَه. naf-terms.md §5.
+ */
+export function formatDuration(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  const parts: string[] = []
+  if (h) parts.push(formatCount(h, COUNT_FORMS.hour))
+  if (m) parts.push(formatCount(m, COUNT_FORMS.minute))
+  if (s || parts.length === 0) parts.push(formatCount(s, COUNT_FORMS.second))
+  return parts.join(" و")
+}
+
+/**
+ * عدّاد بصيغة الساعة من ثوانٍ: 725 -> "12:05"، 3725 -> "1:02:05".
+ * لعدّادٍ يتغيّر أمام القارئ — مؤقّت الاختبار — لا لجملة. يُعزل بـ<bdi>
+ * ويأخذ الأرقام الجدولية (tabular-nums) فلا يرتجّ عرضه كل ثانية.
+ */
+export function formatClock(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds))
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  const two = (n: number) => String(n).padStart(2, "0")
+  return h ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`
+}
+
+const COORDINATE_FORMAT = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 5,
+  maximumFractionDigits: 5,
+  useGrouping: false,
+})
+
+/**
+ * إحداثيات بخمس منازل (نحو متر واحد)، العرض ثم الطول:
+ * (24.7136, 46.6753) -> "24.71360, 46.67530". تُعزل كاملةً بـ<bdi>
+ * بعد «الإحداثيات:».
+ */
+export function formatCoordinates(latitude: number, longitude: number): string {
+  // ما يُقرَّب إلى الصفر يُكتب صفراً لا «-0.00000».
+  const one = (v: number) => COORDINATE_FORMAT.format(v).replace(/^-(?=0\.0+$)/, "")
+  return `${one(latitude)}, ${one(longitude)}`
+}
 
 /**
  * نسبة مئوية من قيمتها بالمئة لا كسراً: 20.4 -> "20.4%"، و20 -> "20%".
@@ -174,13 +294,13 @@ export function formatPercent(value: number): string {
 
 /** ميلادي: "2026/07/26" */
 export function formatDate(value: Date | string | number): string {
-  const date = toDate(value)
-  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}`
+  const { year, month, day } = zoned(value)
+  return `${year}/${month}/${day}`
 }
 
 /** هجري أم القرى: "1448/02/11 هـ" */
 export function formatHijriDate(value: Date | string | number): string {
-  const parts = HIJRI_FORMAT.formatToParts(toDate(value))
+  const parts = hijriFormat.formatToParts(toDate(value))
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? ""
   return `${get("year")}/${get("month")}/${get("day")} هـ`
 }
@@ -197,14 +317,14 @@ export function formatDualDate(value: Date | string | number): string {
  * أسماء الأشهر العربية ليست صيغة معتمدة لعرض قيمة تاريخ.
  */
 export function formatMonth(value: Date | string | number): string {
-  const date = toDate(value)
-  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}`
+  const { year, month } = zoned(value)
+  return `${year}/${month}`
 }
 
 /** نظام ٢٤ ساعة: "14:30" */
 export function formatTime(value: Date | string | number): string {
-  const date = toDate(value)
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  const { hour, minute } = zoned(value)
+  return `${hour}:${minute}`
 }
 
 
@@ -222,12 +342,15 @@ export function formatTime(value: Date | string | number): string {
  * وأخرى بعده بدقيقة يومان مختلفان وإن لم يفصل بينهما إلا دقيقة.
  */
 export function formatDayHeading(value: Date | string | number, now: Date = new Date()): string {
-  const date = toDate(value)
-  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
-  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
+  // اليوم بحسب التوقيت المعتمد لا بحسب الجهاز: منتصف الليل في الرياض.
+  const dayNumber = (d: Date | string | number) => {
+    const { year, month, day } = zoned(d)
+    return Date.UTC(Number(year), Number(month) - 1, Number(day)) / 86_400_000
+  }
+  const days = dayNumber(now) - dayNumber(value)
   if (days === 0) return "اليوم"
   if (days === 1) return "أمس"
-  return formatDate(date)
+  return formatDate(value)
 }
 
 /** الجوال السعودي: "+966 5X XXX XXXX" */

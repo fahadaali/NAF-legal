@@ -408,6 +408,22 @@ export function AmendmentWindow({ id, onClose }: { id: string; onClose: () => vo
       .catch(() => setFailed(true));
   }, [id]);
 
+  /* الورق فاتحٌ وإن كان القارئ في الوضع الداكن (CLAUDE.md §6 «Print stays light»):
+     ما دامت النافذة مفتوحة، يأخذ ‎body‎ الصنف ‎.naf-light‎ لحظة الطباعة ويتركه بعدها.
+     فترجع الرموز تحته إلى قيمها الفاتحة ولا يطلق ‎dark:‎، بلا قيمةٍ حرفية.
+     والنافذة في بوّابةٍ تحت ‎body‎ لا تحت جذر التطبيق، فالصنف على ‎body‎. */
+  useEffect(() => {
+    const light = () => document.body.classList.add('naf-light');
+    const restore = () => document.body.classList.remove('naf-light');
+    window.addEventListener('beforeprint', light);
+    window.addEventListener('afterprint', restore);
+    return () => {
+      window.removeEventListener('beforeprint', light);
+      window.removeEventListener('afterprint', restore);
+      restore();
+    };
+  }, []);
+
   // `Esc` تُغلق كما يُغلق النقر خارجها — ومن فتحها بلوحة المفاتيح يُغلقها بها.
 
   const TABS: [typeof tab, string, keyof typeof Icon][] = [

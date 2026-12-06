@@ -28,7 +28,7 @@ import {
   ExternalLink,
   FileClock,
   FileDiff,
-  History as HistoryIcon,
+  RotateCcwClock,
   ArrowLeft,
   ArrowUp,
   BadgeCheck,
@@ -41,7 +41,7 @@ import {
   Calendar,
   CircleAlert,
   CircleCheck,
-  CircleHelp,
+  CircleQuestionMark,
   CirclePause,
   CircleSlash,
   CircleX,
@@ -49,7 +49,7 @@ import {
   Download,
   FileImage,
   FileOutput,
-  FilePlus2,
+  FilePlusCorner,
   FileSearch,
   FileText,
   FileType,
@@ -115,7 +115,7 @@ export const ICON_LG = 24; // في التنقّل والعناوين
 /** المفتاح هو المعنى، لا الشكل. كل سطر مطابق لصفّ في naf-icons.md. */
 export const Icon = {
   // الإجراءات
-  add: Plus,               // إضافة — الفعل، ولا `FilePlus2` (صحيفة دعوى)
+  add: Plus,               // إضافة — الفعل، ولا `FilePlusCorner` (صحيفة دعوى)
   edit: Pencil,            // تعديل
   delete: Trash2,          // حذف
   search: Search,          // بحث
@@ -139,7 +139,7 @@ export const Icon = {
   contract: Stamp,         // عقد
   memo: FileText,          // مذكرة
   pleading: ScrollText,    // لائحة قضائية — اعتراضية واستئنافية
-  statementOfClaim: FilePlus2, // صحيفة دعوى — اللائحة الافتتاحية
+  statementOfClaim: FilePlusCorner, // صحيفة دعوى — اللائحة الافتتاحية
   internalPolicy: BookText,    // لائحة داخلية / سياسة — لا ScrollText
   judgmentAnalysis: ScanText,  // تحليل حكم قضائي
   documentReview: FileSearch,  // مراجعة وتدقيق مستند — الفعل لا الحالة
@@ -183,7 +183,7 @@ export const Icon = {
   warning: TriangleAlert,  // تحذير
   failed: CircleAlert,     // فشل — وليست TriangleAlert (تحذير: لم يقع بعد)
   changesRequested: MessageSquareWarning, // مطلوب تعديلات — وليست CircleX (مرفوض)
-  awaitingClarification: CircleHelp,      // بانتظار توضيح — وليست Clock
+  awaitingClarification: CircleQuestionMark,      // بانتظار توضيح — وليست Clock
   accessDenied: ShieldX,   // الوصول مرفوض — وليست CircleX (مرفوض: حكمٌ على مستند)
   // حالات مراجعة المادة المستوردة — مسجَّلة في naf-icons.md تحت
   // «مراجعة المحتوى النظامي». والمعتمدة تأخذ `approved` أعلاه فلا صفّ لها.
@@ -193,8 +193,8 @@ export const Icon = {
   // حالُ الاسترجاع ونافذة سجلّ التعديلات — naf-icons.md تحت العنوان نفسه.
   // والإلغاء واقعةٌ نظامية لا قرارُ مراجعٍ عندنا، فلا `Ban` (مستبعدة).
   repealedArticle: BookX,   // ملغاة — أُلغيت بمرسوم، وليست Ban (قرار مراجع)
-  amendmentLog: FileDiff,   // سجل التعديلات — ما فُعل بالمادة، وليست History (ما صارت إليه)
-  versionTimeline: HistoryIcon, // الخط الزمني — «سجلّ النسخ» المسجَّلة أصلاً
+  amendmentLog: FileDiff,   // سجل التعديلات — ما فُعل بالمادة، وليست RotateCcwClock (ما صارت إليه)
+  versionTimeline: RotateCcwClock, // الخط الزمني — «سجلّ النسخ» المسجَّلة أصلاً
   originalText: FileClock,  // الأصل — نصٌّ من زمنٍ مضى، وليست Archive (فعلُ الأرشفة)
   // حالُ النظام من بطاقته — naf-icons.md تحت «حالُ الاسترجاع ونافذة سجلّ التعديلات».
   repealedLaw: BookX,       // نظام لاغٍ — معنى «ملغاة» نفسه على النظام كلِّه
@@ -213,7 +213,7 @@ export const Icon = {
   priorityHigh: SignalHigh,    // أولوية عالية
   priorityMedium: SignalMedium, // أولوية متوسطة
   priorityLow: SignalLow,      // للعلم
-  unknownStatus: CircleHelp,   // غير معروف — قيمةٌ لا مقابل لها، ولا تُعرض خاماً
+  unknownStatus: CircleQuestionMark,   // غير معروف — قيمةٌ لا مقابل لها، ولا تُعرض خاماً
   // التحديد داخل المحادثة — naf-icons.md: «تظليل النصّ» تحت «التنسيق داخل
   // النصّ»، و«اقتباس» تحت «كتل المحتوى». والمعنى هو المعنى وإن اختلف الموضع:
   // قلمُ التظليل يظلّل كلماتٍ بعينها هنا كما يظلّلها في المحرر.

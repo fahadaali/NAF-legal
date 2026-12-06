@@ -9,9 +9,14 @@
 
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+/* [جديد] ‎.naf-light‎ يعيد ما تحته إلى الوضع الفاتح ولو كان الجذر ‎.dark‎ — للصفحة
+   التي تُطبع من داخل التطبيق والصفحة العامة. فلا يطلق ‎dark:‎ تحتها. */
+@custom-variant dark (&:is(.dark *):not(:is(.naf-light, .naf-light *)));
 
-:root {
+/* ‎.naf-light‎ يأخذ قيم الوضع الفاتح نفسها، فتُعاد الرموز المشتقّة (soft وstrong
+   وما يُمزج من ‎--card‎) على الفاتح كذلك. CLAUDE.md §6 «Print stays light». */
+:root,
+.naf-light {
   --background: oklch(0.9250 0.0040 250.0000);
   --foreground: oklch(0.2350 0.0120 260.0000);
   --card: oklch(0.9950 0.0010 250.0000);
@@ -531,6 +536,10 @@
     --glass-sheen: none;
   }
 }
+.naf-light {
+  color-scheme: light;
+}
+
 .dark {
   --background: oklch(0.1750 0.0080 260.0000);
   --foreground: oklch(0.9400 0.0040 250.0000);
@@ -705,6 +714,9 @@
   /* المنحنى وحده يُصرَّح هنا: Tailwind يولّد منه `ease-soft`. والمُدَد
      تُستهلك من CSS مباشرةً — `duration-*` يقبل قيمةً حرفية لا رمزاً. */
   --ease-soft: var(--motion-ease);
+  /* [جديد] دخول بطاقةٍ تستقرّ بعد ظهورها — الانتقال بين خطوات التعبئة في
+     الاستبانات. بدرجة ‎rise‎ من سلّم الحركة، ويتوقّف لمن طلب تقليلها. */
+  --animate-rise: naf-rise var(--motion-rise) var(--motion-ease) both;
   --color-mark-navy: var(--mark-navy);
   --color-mark-mint: var(--mark-mint);
   --color-mark-taupe: var(--mark-taupe);
@@ -858,6 +870,31 @@
   grid-template-columns: minmax(0, 1fr) var(--page-aside);
 }
 
+/* [جديد] العمود الجانبي يلتصق ويتمرّر داخله — قائمة عناصر بجوار محرّر
+   طويل. كتبته منصةٌ ‎calc(100vh-9rem)‎ بيدها. الارتفاع ما يُرى من
+   ‎.naf-content‎ على الحاسب: الشاشة، ناقص حاشيتي الهيكل والمناطق الآمنة،
+   ناقص الترويسة، ناقص حشو المحتوى أعلاه وأسفله. و‎top: 0‎ يكفي: الالتصاق
+   يحترم حشو الحاوية، فيقف العمود حيث بدأ. يُستعمل مع ‎grid-cols-page-aside‎
+   وعند النقطة نفسها (‎lg:‎)، لأن الهيكل على الجوال لا يمرّر ‎.naf-content‎. */
+@utility sticky-page-aside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: calc(
+    100dvh - 2 * var(--space-3) - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+      - var(--shell-header) - var(--space-6) - var(--space-8)
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* [جديد] رمز الاستجابة السريعة بمقاسٍ واحد: 224 بكسل (‎14rem‎، مضاعف ٤)،
+   يُمسح من شاشة هاتفٍ آخر ويبقى داخل بطاقة على عرض 375. */
+@utility size-qr {
+  width: 14rem;
+  height: 14rem;
+}
+
 @utility glass-text {
   --muted-foreground: var(--glass-muted-foreground);
 }
@@ -871,5 +908,22 @@
   }
   100% {
     transform: translate3d(5%, -3%, 0) rotate(-6deg) scale(1.04);
+  }
+}
+
+@keyframes naf-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.5rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
   }
 }
