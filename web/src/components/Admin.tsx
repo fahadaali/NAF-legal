@@ -1268,15 +1268,15 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
   return (
     <div style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
       <strong style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>سجل الإصدارات:</strong>
-      <ul style={{ margin: '6px 0', paddingInlineStart: 'var(--space-4)' }}>
+      <ul style={{ margin: 'var(--space-2) 0', paddingInlineStart: 'var(--space-4)' }}>
         {versions.map((v) => (
-          <li key={v.id} style={{ margin: '5px 0' }}>
+          <li key={v.id} style={{ margin: 'var(--space-1) 0' }}>
             الإصدار {v.version}
             {v.effective_from ? ` · نافذ من ${v.effective_from}` : ''}
             {v.effective_to ? ` · حتى ${v.effective_to}` : ' · (سارية)'}
             {v.note ? ` — ${v.note}` : ''}
             {'  '}
-            <Button variant="outline" size="sm" style={{ padding: '3px 10px' }} onClick={() => view(v)}>عرض</Button>
+            <Button variant="outline" size="sm" onClick={() => view(v)}>عرض</Button>
           </li>
         ))}
       </ul>
@@ -1684,7 +1684,7 @@ function SettingsTab() {
   };
 
   return (
-    <div style={{ maxWidth: 560 }}>
+    <div style={{ maxWidth: 'calc(var(--spacing) * 140)' }}>
       {notice.view}
       <div className="section-title">اسم الشركة</div>
       <Input className="mb-4" aria-label="اسم الشركة" value={firmName} onChange={(e) => setFirmName(e.target.value)} placeholder="شركة ناف القانونية" />

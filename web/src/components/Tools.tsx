@@ -210,7 +210,7 @@ function Deadlines() {
   };
 
   return (
-    <div style={{ maxWidth: 620 }}>
+    <div style={{ maxWidth: 'var(--page-narrow)' }}>
       {notice.view}
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>احسب مواعيد الاعتراض/الاستئناف النظامية بناءً على تاريخ التبليغ.</p>
       <Field className="mb-4">

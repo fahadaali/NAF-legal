@@ -227,7 +227,7 @@ export default function DraftEditor({
             </>
           )}
           <Button variant="outline" size="sm" onClick={onClose}>إغلاق</Button>
-          <Button size="lg" style={{ padding: '11px 24px' }} onClick={save} disabled={busy || !dirty}>
+          <Button size="lg" onClick={save} disabled={busy || !dirty}>
             {busy ? '…' : dirty ? 'حفظ نسخة جديدة' : 'النسختان متطابقتان'}
           </Button>
         </div>
