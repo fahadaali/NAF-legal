@@ -46,9 +46,10 @@ a { color: var(--primary); }
 /* ── الشعار ── */
 .brand { display: flex; align-items: center; gap: var(--space-3); }
 .brand-logo, .brand-logo-img {
-  width: 40px; height: 40px; border-radius: var(--radius-control); flex-shrink: 0; object-fit: contain;
+  width: var(--space-10); height: var(--space-10); border-radius: var(--radius-control); flex-shrink: 0; object-fit: contain;
   background: var(--card); padding: var(--space-1);
-  box-shadow: 0 0 0 1px var(--border), var(--shadow-md);
+  /* إطارٌ رفيع حول بلاطة الشعار — حدٌّ لا حلقة تركيز. */
+  border: 1px solid var(--border); box-shadow: var(--shadow-md);
 }
 .brand-name {
   font-size: var(--text-lg); line-height: var(--text-lg--line-height); font-weight: 700; letter-spacing: -0.3px;
@@ -65,28 +66,9 @@ a { color: var(--primary); }
 }
 .sidebar-footer .link-btn { white-space: nowrap; }
 .user-chip { display: flex; align-items: center; gap: var(--space-2); }
-.user-avatar {
-  width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-  background: var(--primary);
-  color: var(--primary-foreground); display: grid; place-items: center; font-weight: 700; font-size: var(--text-sm); line-height: var(--text-sm--line-height);
-}
 .link-btn { background: none; border: none; color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--text-sm--line-height); transition: color 0.15s; }
 .link-btn:hover { color: var(--primary); }
 
-/* ── مُبدِّل المظهر: ثلاث حالات (عقد naf-theme-toggle) ── */
-.appearance-toggle {
-  display: inline-flex; align-items: center; gap: var(--space-1); flex-shrink: 0;
-  padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-control);
-  background: var(--card);
-}
-.appearance-toggle button {
-  width: 28px; height: 28px; border: none; border-radius: var(--radius-control);
-  background: none; color: var(--muted-foreground);
-  display: grid; place-items: center; transition: background 0.2s ease-out, color 0.2s ease-out;
-}
-.appearance-toggle button:hover { background: var(--muted); color: var(--foreground); }
-.appearance-toggle button.on { background: var(--primary); color: var(--primary-foreground); }
-.appearance-toggle.floating { position: fixed; top: 18px; inset-inline-start: 18px; z-index: 50; }
 
 
 /* ── المنطقة الرئيسية ── */
@@ -108,9 +90,9 @@ a { color: var(--primary); }
   padding: var(--space-5); text-align: start; box-shadow: var(--shadow-md);
   transition: transform 0.28s ease-out, border-color 0.28s ease-out, box-shadow 0.28s ease-out;
 }
-.card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow-lg); }
+.card:hover { transform: translateY(calc(var(--space-1) * -1)); border-color: var(--primary); box-shadow: var(--shadow-lg); }
 .card .card-icon {
-  font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); width: 48px; height: 48px; border-radius: var(--radius-control); display: grid; place-items: center;
+  font-size: var(--text-3xl); line-height: var(--text-3xl--line-height); width: var(--space-12); height: var(--space-12); border-radius: var(--radius-control); display: grid; place-items: center;
   background: var(--muted); color: var(--muted-foreground); margin-bottom: var(--space-3);
 }
 .card .card-title { font-size: var(--text-base); line-height: var(--text-base--line-height); font-weight: 700; margin: var(--space-1) 0 var(--space-1); color: var(--foreground); }
@@ -134,7 +116,7 @@ a { color: var(--primary); }
 .msg { margin-bottom: var(--space-6); display: flex; gap: var(--space-3); animation: fadeUp 0.4s ease-out; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .msg-avatar {
-  width: 40px; height: 40px; border-radius: var(--radius-control); flex-shrink: 0;
+  width: var(--space-10); height: var(--space-10); border-radius: var(--radius-control); flex-shrink: 0;
   display: grid; place-items: center; font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 700;
 }
 .msg.user .msg-avatar { background: var(--secondary); color: var(--secondary-foreground); }
@@ -267,7 +249,7 @@ a { color: var(--primary); }
 .msg-actions button:hover { color: var(--primary); border-color: var(--primary); transform: translateY(-1px); }
 
 .typing-dots span {
-  display: inline-block; width: 8px; height: 8px; margin: 0 var(--space-1); border-radius: 50%;
+  display: inline-block; width: var(--space-2); height: var(--space-2); margin: 0 var(--space-1); border-radius: 50%;
   background: var(--primary); animation: blink 1.2s infinite both;
 }
 .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -354,7 +336,7 @@ a { color: var(--primary); }
 
 .attach-remove {
   display: grid; place-items: center; background: none; border: none; padding: 0;
-  color: var(--muted-foreground); cursor: pointer; line-height: 1;
+  color: var(--muted-foreground); cursor: pointer;
 }
 .attach-remove:hover { color: var(--destructive); }
 .composer-hint { font-size: var(--text-sm); line-height: var(--text-sm--line-height); color: var(--muted-foreground); margin-top: var(--space-2); text-align: center; }
@@ -362,12 +344,12 @@ a { color: var(--primary); }
 /* ── المصادقة ── */
 .auth-wrap { min-height: 100vh; display: grid; place-items: center; padding: var(--space-5); position: relative; }
 .auth-card {
-  width: 100%; max-width: 410px; position: relative; z-index: 1;
+  width: 100%; max-width: var(--page-narrow); position: relative; z-index: 1;
   background: var(--card);
   border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--space-10) var(--space-8); box-shadow: var(--shadow-lg);
 }
 .auth-brand { text-align: center; margin-bottom: var(--space-6); }
-.auth-brand .brand-logo, .auth-brand .brand-logo-img { margin: 0 auto var(--space-4); width: 64px; height: 64px; border-radius: var(--radius-control); }
+.auth-brand .brand-logo, .auth-brand .brand-logo-img { margin: 0 auto var(--space-4); width: calc(var(--spacing) * 16); height: calc(var(--spacing) * 16); border-radius: var(--radius-control); }
 .auth-brand h1 {
   font-size: var(--text-2xl); line-height: var(--text-2xl--line-height); margin: 0; font-weight: 700;
   color: var(--foreground);
@@ -378,7 +360,7 @@ a { color: var(--primary); }
 
 /* ── لوحة الإدارة والأدوات ── */
 .admin-wrap { flex: 1; overflow-y: auto; padding: var(--space-8); }
-.admin-inner { max-width: 1020px; margin: 0 auto; }
+.admin-inner { max-width: var(--page-default); margin: 0 auto; }
 /* عنوان اللوحة من السلّم لا بقيمةٍ في السطر: كان `1.5rem` مكتوباً في
    `style` فلا يتبع السلّم ولا يظهر في بحث الانحراف. */
 .admin-title {
@@ -472,9 +454,10 @@ a { color: var(--primary); }
 .import-held-error { flex-basis: 100%; color: var(--destructive-strong); }
 
 .modal-body { flex: 1; overflow: auto; background: var(--background); }
-/* صفحات PDF بيضاء دائماً بغضّ النظر عن الثيم — القيمة خام عن قصد،
-   بموجب استثناء «مستندات الطباعة و PDF» في CLAUDE.md §1. */
-.modal-frame { width: 100%; height: 100%; border: none; background: #fff; }
+/* خلفية إطار عارض PDF سطحُ واجهة لا مستندٌ مولَّد: عارض المتصفح يرسم صفحاته
+   ولوحته بنفسه، فلا تظهر هذه الخلفية إلا أثناء التحميل — وبالأبيض كانت تومض
+   في الوضع الداكن. */
+.modal-frame { width: 100%; height: 100%; border: none; background: var(--card); }
 .modal-imgwrap { display: grid; place-items: center; padding: var(--space-4); }
 .modal-imgwrap img { max-width: 100%; height: auto; border-radius: var(--radius-row); }
 .kb-text-view {
@@ -502,8 +485,10 @@ a { color: var(--primary); }
 /* الحاضن بلا position: اللوحة `.naf-header-panel` (من السجلّ) تُثبَّت إلى
    الترويسة، فتنسدل تحتها بعرضٍ وارتفاعٍ تحدّهما الشاشة وتمرّر داخلها. */
 .notif-badge {
-  position: absolute; top: -4px; inset-inline-end: -4px; min-width: 16px; height: 16px; padding: 0 var(--space-1);
+  position: absolute; top: calc(var(--space-1) * -1); inset-inline-end: calc(var(--space-1) * -1); min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1);
   border-radius: var(--radius-control); background: var(--destructive); color: var(--destructive-foreground); font-size: var(--text-sm); font-weight: 700;
+  /* ارتفاع السطر 1 مقصود: أرقام غربية («9+») في دائرةٍ ارتفاعها --space-4 بلا
+     عربيّ ولا تشكيل؛ والسطر الأطول يُخرج الرقم من الدائرة. */
   display: grid; place-items: center; line-height: 1;
 }
 .notif-head {
