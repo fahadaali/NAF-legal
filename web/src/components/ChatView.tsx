@@ -31,6 +31,7 @@ import { Spinner } from '../naf/ui/spinner';
 import { Button } from '../naf/ui/button';
 import { Select } from '../naf/ui/select';
 import { Composer } from '../naf/ui/composer';
+import { useNotice } from '../naf/ui/notice';
 
 interface Props {
   conversationId: string | null;
@@ -108,6 +109,7 @@ function hostOf(node: Node | null): HTMLElement | null {
 }
 
 export default function ChatView({ conversationId, initialMessage, onInitialConsumed, onStartConversation, onConversationChange, readOnly = false }: Props) {
+  const notice = useNotice();
   const [convType, setConvType] = useState<string | null>(null);
   // عنوان المحادثة كما هو مخزَّن — يُصاغ من موضوعها عند أول ردّ (§٦ من مسار
   // المحادثة). وكانت الترويسة تعرض أول خمسين حرفاً من رسالة المستخدم، وهي في
@@ -521,7 +523,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
       const h = await api.addHighlight(messageId, { start, end, text });
       setHighlights((all) => [...all, h]);
     } catch (e: any) {
-      alert(e?.message ?? 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة');
+      notice.show(e?.message ?? 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة', 'error');
     }
   };
 
@@ -533,7 +535,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
       await api.deleteHighlight(id);
       setHighlights((all) => all.filter((h) => h.id !== id));
     } catch (e: any) {
-      alert(e?.message ?? 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة');
+      notice.show(e?.message ?? 'تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة', 'error');
     }
   };
 
@@ -649,7 +651,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
           // شارةٌ لملفٍّ لم يصل تُزال: بقاؤها يَعِد بمرفقٍ لا وجود له، ويُعطّل
           // الإرسال إلى الأبد لأنها لا تستقرّ أبداً.
           setAttachments((a) => a.filter((x) => x.id !== localId));
-          alert(e.message ?? 'تعذّر رفع الملف. أعد المحاولة بعد قليل');
+          notice.show(e.message ?? 'تعذّر رفع الملف. أعد المحاولة بعد قليل', 'error');
         }
       });
     } finally {
@@ -706,7 +708,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
     } catch (e: any) {
       // رسالةُ الخادم إن جاءت — «المرفق مُرسَل مع رسالته ولا يُحذف منها» تقول
       // السبب، والعامّة تقول ما العمل. وكلتاهما مسجَّلة.
-      alert(e.message ?? 'تعذّر حذف المرفق. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر حذف المرفق. أعد المحاولة بعد قليل', 'error');
     }
   };
 
@@ -769,14 +771,14 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
           const r = await api.transcribe(blob);
           if (r.text) setInput((v) => (v ? v + ' ' : '') + r.text);
         } catch (e: any) {
-          alert(e.message ?? 'تعذّر التفريغ الصوتي. أعد المحاولة بعد قليل');
+          notice.show(e.message ?? 'تعذّر التفريغ الصوتي. أعد المحاولة بعد قليل', 'error');
         }
       };
       mr.start();
       recorder.current = mr;
       setRecording(true);
     } catch {
-      alert('تعذّر الوصول للميكروفون. تحقّق من إذن المتصفّح وأعد المحاولة.');
+      notice.show('تعذّر الوصول للميكروفون. تحقّق من إذن المتصفّح وأعد المحاولة.', 'error');
     }
   };
 
@@ -818,9 +820,9 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
       const url = `${location.origin}${r.url}`;
       await navigator.clipboard.writeText(url).catch(() => {});
       // الرابط معزولٌ اتجاهياً داخل نصٍّ عربي — وهو أشدّ الحالات خطراً (§2).
-      alert(`تم نسخ رابط المراجعة. يفتحه زميلٌ له حساب في المنصة:\n${isolate(url)}`);
+      notice.show(`تم نسخ رابط المراجعة. يفتحه زميلٌ له حساب في المنصة:\n${isolate(url)}`, 'success');
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر إنشاء الرابط. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر إنشاء الرابط. أعد المحاولة بعد قليل', 'error');
     }
   };
 
@@ -890,6 +892,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
   // ── نافذة المحادثة ──
   return (
     <>
+      {notice.view}
       <div className="chat-header">
         <span className="ch-title">{convTitle || 'محادثة جديدة'}</span>
         {convOrigin && <OriginTag client={convOrigin.client} />}

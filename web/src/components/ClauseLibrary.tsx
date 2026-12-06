@@ -7,6 +7,8 @@ import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
 import { Input } from '../naf/ui/input';
 import { Textarea } from '../naf/ui/textarea';
+import { useNotice } from '../naf/ui/notice';
+import { FieldMessage } from '../naf/ui/field';
 
 interface Clause {
   id: string;
@@ -25,9 +27,11 @@ export default function ClauseLibrary({
   onPick?: (clause: Clause) => void;
   onClose?: () => void;
 }) {
+  const notice = useNotice();
   const [items, setItems] = useState<Clause[]>([]);
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<Clause | null>(null);
+  const [missing, setMissing] = useState({ title: false, body: false });
   const [form, setForm] = useState({ title: '', category: '', body: '' });
   const [busy, setBusy] = useState(false);
 
@@ -39,7 +43,10 @@ export default function ClauseLibrary({
   }, [q]);
 
   const save = async () => {
-    if (!form.title.trim() || !form.body.trim()) return alert('العنوان ونصّ البند مطلوبان');
+    /* الحقل الناقص رسالةٌ تحت الحقل نفسه لا نافذة (naf-terms §٤). */
+    const missing = { title: !form.title.trim(), body: !form.body.trim() };
+    setMissing(missing);
+    if (missing.title || missing.body) return;
     setBusy(true);
     try {
       if (editing) await api.updateClause(editing.id, form);
@@ -48,7 +55,7 @@ export default function ClauseLibrary({
       setEditing(null);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل', 'error');
     } finally {
       setBusy(false);
     }
@@ -67,10 +74,14 @@ export default function ClauseLibrary({
         <>
           <div className="section-title">{editing ? `تعديل: ${editing.title}` : 'إضافة بند'}</div>
           <div className="user-add-row">
-            <Input size="sm" className="w-auto min-w-60" aria-label="عنوان البند" placeholder="عنوان البند" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <div className="flex flex-col gap-1">
+              <Input size="sm" className="w-auto min-w-60" aria-label="عنوان البند" placeholder="عنوان البند" aria-invalid={missing.title || undefined} aria-describedby={missing.title ? 'clause-title-msg' : undefined} value={form.title} onChange={(e) => { setForm({ ...form, title: e.target.value }); setMissing((m) => ({ ...m, title: false })); }} />
+              {missing.title ? <FieldMessage id="clause-title-msg" tone="error">هذا الحقل مطلوب</FieldMessage> : null}
+            </div>
             <Input size="sm" className="w-auto" aria-label="التصنيف (تحكيم، سرّية…)" placeholder="التصنيف (تحكيم، سرّية…)" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
           </div>
-          <Textarea className="mt-2 min-h-32 resize-y" aria-label="نصّ البند…" placeholder="نصّ البند…" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+          <Textarea className="mt-2 min-h-32 resize-y" aria-label="نصّ البند…" placeholder="نصّ البند…" aria-invalid={missing.body || undefined} aria-describedby={missing.body ? 'clause-body-msg' : undefined} value={form.body} onChange={(e) => { setForm({ ...form, body: e.target.value }); setMissing((m) => ({ ...m, body: false })); }} />
+          {missing.body ? <FieldMessage id="clause-body-msg" tone="error" className="mt-1">هذا الحقل مطلوب</FieldMessage> : null}
           <div className="admin-actions" style={{ marginTop: 'var(--space-2)' }}>
             <Button size="sm" type="button" onClick={save} disabled={busy}>
               {busy ? '…' : editing ? 'حفظ التعديل' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
@@ -107,10 +118,11 @@ export default function ClauseLibrary({
     </>
   );
 
-  if (mode === 'admin') return <div>{body}</div>;
+  if (mode === 'admin') return <div>{notice.view}{body}</div>;
 
   return (
     <>
+      {notice.view}
     <Dialog open onOpenChange={(open) => { if (!open) onClose?.(); }}>
       <DialogContent className="modal-card intake max-w-dialog-default gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
