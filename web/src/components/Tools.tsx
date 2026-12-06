@@ -130,7 +130,7 @@ function Compare() {
         notice.show('تعذّر استخراج نصّ من هذا الملف. الصق النصّ في الصندوق', 'error');
         return;
       }
-      notice.show('يُقبل هنا النصّ و Markdown و PDF. لغيرها الصق النصّ في الصندوق', 'error');
+      notice.show('صيغة الملف غير مدعومة. الصيغ المقبولة: TXT وMarkdown وPDF', 'error');
     } catch {
       notice.show('تعذّر قراءة الملف. الصق النصّ في الصندوق', 'error');
     } finally {

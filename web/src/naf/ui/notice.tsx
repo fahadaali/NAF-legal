@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.35.0 — العنصر «naf-notice».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.36.0 — العنصر «naf-notice».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -21,14 +21,16 @@ import { Alert } from "./alert"
  *   بهدوء — كما في `FieldMessage`، وبأيقونتيه: `Check` و`CircleAlert`.
  *
  * في طبقةٍ ثابتة أسفل الشاشة لا في موضعها من الصفحة: خطأ الحفظ يقع والنموذج
- * مفتوح، ورسالةٌ في الصفحة تحت النافذة لا تُرى. */
+ * مفتوح، ورسالةٌ في الصفحة تحت النافذة لا تُرى. وحاشيتها `.naf-notice-layer`
+ * من `naf-app-shell.css`: على الجوال ترتفع فوق الشريط السفلي ولا تحجبه. */
 
 const NOTICE_MS = 4000
 
 export type NoticeTone = "success" | "error"
 
 interface Notice {
-  text: string
+  /** نصٌّ، أو نصٌّ فيه رقمٌ معزول: «تمت المزامنة — عدد الحسابات: <bdi>N</bdi>». سطرٌ واحد. */
+  text: React.ReactNode
   tone: NoticeTone
 }
 
@@ -36,7 +38,7 @@ export function useNotice() {
   const [notice, setNotice] = React.useState<Notice | null>(null)
   const timer = React.useRef<number | undefined>(undefined)
 
-  const show = React.useCallback((text: string, tone: NoticeTone) => {
+  const show = React.useCallback((text: React.ReactNode, tone: NoticeTone) => {
     window.clearTimeout(timer.current)
     setNotice({ text, tone })
     timer.current = window.setTimeout(() => setNotice(null), NOTICE_MS)
@@ -46,7 +48,7 @@ export function useNotice() {
 
   const view = notice
     ? createPortal(
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center p-4">
+        <div className="naf-notice-layer pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center">
           <Alert
             variant={notice.tone === "error" ? "destructive" : "success"}
             role={notice.tone === "error" ? "alert" : "status"}

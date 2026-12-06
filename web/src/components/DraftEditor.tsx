@@ -223,7 +223,7 @@ export default function DraftEditor({
               {/* لا اعتماد لنصٍّ لم يُحفظ: الزرّ معطّلٌ وسببُه ظاهرٌ بجانبه، بدل نافذةٍ
                   تُوقف القارئ بعد الضغط (naf-terms §٤، قرار المالك). */}
               <Button variant="outline" size="sm" onClick={approve} disabled={busy || dirty} aria-describedby={dirty ? 'approve-hint' : undefined}><Icon.approved size={ICON_SM} aria-hidden /> اعتماد المسودّة</Button>
-              {dirty ? <FieldHint id="approve-hint">تحتاج حفظ التعديلات قبل الاعتماد.</FieldHint> : null}
+              {dirty ? <FieldHint id="approve-hint">احفظ التعديلات قبل الاعتماد</FieldHint> : null}
             </>
           )}
           <Button variant="outline" size="sm" onClick={onClose}>إغلاق</Button>

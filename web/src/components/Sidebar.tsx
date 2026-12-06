@@ -123,7 +123,7 @@ export default function Sidebar(props: Props) {
   }, [search, activeFolder]);
 
   const createFolder = async () => {
-    const name = await promptDialog({ title: 'قضية جديدة', fieldLabel: 'اسم القضية الجديدة', confirmLabel: 'إنشاء' });
+    const name = await promptDialog({ title: 'قضية جديدة', fieldLabel: 'اسم القضية الجديدة', confirmLabel: 'إنشاء', required: true });
     if (!name?.trim()) return;
     await api.createFolder(name.trim());
     loadFolders();
@@ -175,7 +175,7 @@ export default function Sidebar(props: Props) {
   };
 
   const rename = async (c: Conversation) => {
-    const title = await promptDialog({ title: 'إعادة تسمية', fieldLabel: 'اسم المحادثة', defaultValue: c.title || '', confirmLabel: 'حفظ' });
+    const title = await promptDialog({ title: 'إعادة تسمية', fieldLabel: 'اسم المحادثة', defaultValue: c.title || '', confirmLabel: 'حفظ', required: true });
     if (title == null || title.trim() === '' || title === c.title) return;
     await api.renameConversation(c.id, title.trim()).catch(() => {});
     load();
