@@ -642,7 +642,7 @@ function QueueList({
           يقرأ الرقم قبل أن يضغط. */}
       {asking ? (
         <Dialog open onOpenChange={(open) => { if (!open) (() => setAsking(false))(); }}>
-          <DialogContent className="modal-card confirm-card max-w-none gap-0 p-0" aria-describedby={undefined}>
+          <DialogContent className="modal-card confirm-card max-w-dialog-narrow gap-0 p-0" aria-describedby={undefined}>
             <div className="modal-head">
               <DialogTitle className="modal-title">اعتماد المحدَّد</DialogTitle>
             </div>

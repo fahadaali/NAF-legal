@@ -47,7 +47,7 @@ export default function KbViewer({ target, onClose }: { target: ViewerTarget; on
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="modal-card max-w-none gap-0 p-0" aria-describedby={undefined}>
+      <DialogContent className="modal-card max-w-dialog-wide gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
           <DialogTitle className="modal-title">
             {target.kind === 'pdf' ? 'PDF ' : target.kind === 'image' ? <Icon.fileImage size={ICON_SM} aria-hidden /> : <Icon.fileText size={ICON_SM} aria-hidden />}{' '}

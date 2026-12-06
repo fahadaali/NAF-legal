@@ -62,7 +62,7 @@ export default function RegulationRequestModal({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
+      <DialogContent className="modal-card intake max-w-dialog-default gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
           <DialogTitle className="modal-title">طلب إضافة نظام إلى قاعدة المعرفة</DialogTitle>
         </div>
