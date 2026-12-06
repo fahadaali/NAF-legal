@@ -4,7 +4,7 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { COUNT_FORMS, formatCount, formatDate, formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
-import { useConfirm } from './ConfirmDialog';
+import { confirmDialog } from '../naf/ui/dialogs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
@@ -48,7 +48,6 @@ export function DeadlineStatus({ status, dueDate }: { status: string; dueDate: s
 }
 
 export default function Deadlines() {
-  const [confirmAction, confirmDialog] = useConfirm();
   const [items, setItems] = useState<any[]>([]);
   const [status, setStatus] = useState('open');
   const [form, setForm] = useState({ title: '', kind: 'اعتراض', base_date: '', days: '', due_date: '', notes: '' });
@@ -87,7 +86,6 @@ export default function Deadlines() {
 
   return (
     <div className="admin-wrap">
-      {confirmDialog}
       <div className="admin-inner">
         <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>المواعيد النظامية</h1>
         <p className="source-note">
@@ -144,7 +142,7 @@ export default function Deadlines() {
                         {d.status === 'open' && (
                           <Button variant="outline" size="sm" onClick={() => api.setDeadlineStatus(d.id, 'done').then(load)}>إنجاز</Button>
                         )}{' '}
-                        <Button variant="outline" size="sm" onClick={async () => { if (await confirmAction({ title: 'حذف الموعد', action: 'حذف' })) api.deleteDeadline(d.id).then(load); }}>حذف</Button>
+                        <Button variant="outline" size="sm" onClick={async () => { if (await confirmDialog({ title: 'حذف الموعد', confirmLabel: 'حذف', destructive: true })) api.deleteDeadline(d.id).then(load); }}>حذف</Button>
                       </TableCell>
                     </TableRow>
                   );

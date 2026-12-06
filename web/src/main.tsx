@@ -10,12 +10,15 @@ import './naf/currency/naf-currency.css';
 import './naf/naf-safe-area.css';
 import './styles.css';
 import { finishSessionRenewal } from './lib/session';
+import { DialogHost } from './naf/ui/dialogs';
 
 // نافذةُ تجديد الجلسة تُخبر صاحبتَها وتُغلق نفسها، فلا تُرسم فيها الواجهة.
 if (!finishSessionRenewal()) {
   createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <App />
+      {/* نوافذ التأكيد والسؤال من naf-dialogs — مضيفٌ واحد للتطبيق كلّه. */}
+      <DialogHost />
     </React.StrictMode>
   );
 }

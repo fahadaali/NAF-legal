@@ -26,7 +26,7 @@ import { ConsultationIcon, Icon, ICON_SM, ICON_LG } from '../lib/icons';
 import OriginTag from './OriginTag';
 import { preloadPdfReader } from '../lib/extractText';
 import { mapPool, uploadAttachment, UPLOAD_CONCURRENCY } from '../lib/uploadAttachment';
-import { usePrompt } from './ConfirmDialog';
+import { promptDialog } from '../naf/ui/dialogs';
 import { Spinner } from '../naf/ui/spinner';
 import { Button } from '../naf/ui/button';
 import { Select } from '../naf/ui/select';
@@ -108,7 +108,6 @@ function hostOf(node: Node | null): HTMLElement | null {
 }
 
 export default function ChatView({ conversationId, initialMessage, onInitialConsumed, onStartConversation, onConversationChange, readOnly = false }: Props) {
-  const [askValue, valueDialog] = usePrompt();
   const [convType, setConvType] = useState<string | null>(null);
   // عنوان المحادثة كما هو مخزَّن — يُصاغ من موضوعها عند أول ردّ (§٦ من مسار
   // المحادثة). وكانت الترويسة تعرض أول خمسين حرفاً من رسالة المستخدم، وهي في
@@ -811,7 +810,7 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
      فمن لا حساب له يبلغ صفحة الرفض لا المسوّدة. والرسالة تقول ذلك صراحةً —
      كانت تقول «رابط المراجعة» مجرَّداً، فيُرسَل إلى عميلٍ خارجيّ لا يفتحه. */
   const shareDraft = async (m: UiMessage) => {
-    const answer = await askValue({ title: 'مشاركة للمراجعة', label: 'اسم/صفة المراجِع (اختياري)', action: 'مشاركة', optional: true });
+    const answer = await promptDialog({ title: 'مشاركة للمراجعة', fieldLabel: 'اسم/صفة المراجِع (اختياري)', confirmLabel: 'مشاركة' });
     if (answer === null) return;
     const label = answer.trim() || undefined;
     try {
@@ -891,7 +890,6 @@ export default function ChatView({ conversationId, initialMessage, onInitialCons
   // ── نافذة المحادثة ──
   return (
     <>
-      {valueDialog}
       <div className="chat-header">
         <span className="ch-title">{convTitle || 'محادثة جديدة'}</span>
         {convOrigin && <OriginTag client={convOrigin.client} />}

@@ -4,7 +4,7 @@ import { renderMarkdown } from '../lib/markdown';
 import { formatDate, formatTime, isolate } from '../lib/format';
 import { Icon, ICON_SM, ICON_MD } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
-import { useConfirm, usePrompt } from './ConfirmDialog';
+import { confirmDialog, promptDialog } from '../naf/ui/dialogs';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
@@ -36,8 +36,6 @@ export default function DraftEditor({
   onClose: () => void;
   onSaved: (content: string) => void;
 }) {
-  const [confirmAction, confirmDialog] = useConfirm();
-  const [askValue, valueDialog] = usePrompt();
   const [tab, setTab] = useState<'edit' | 'preview' | 'versions'>('edit');
   const [content, setContent] = useState('');
   const [original, setOriginal] = useState('');
@@ -103,7 +101,7 @@ export default function DraftEditor({
   };
 
   const proofread = async () => {
-    if (!(await confirmAction({ title: 'التدقيق اللغوي', description: 'سيُستبدل نصّ المحرّر بالنصّ المدقَّق. احفظه بعدها لتبقى نسخةً', action: 'تدقيق' }))) return;
+    if (!(await confirmDialog({ title: 'التدقيق اللغوي', description: 'سيُستبدل نصّ المحرّر بالنصّ المدقَّق. احفظه بعدها لتبقى نسخةً', confirmLabel: 'تدقيق' }))) return;
     setBusy(true);
     try {
       const r = await api.proofread(content);
@@ -117,7 +115,7 @@ export default function DraftEditor({
   };
 
   const alternative = async () => {
-    const answer = await askValue({ title: 'صياغة بديلة', label: 'توجيه إضافي للصياغة البديلة (اختياري)', action: 'توليد', optional: true });
+    const answer = await promptDialog({ title: 'صياغة بديلة', fieldLabel: 'توجيه إضافي للصياغة البديلة (اختياري)', confirmLabel: 'توليد' });
     if (answer === null) return;
     const instruction = answer.trim() || undefined;
     setBusy(true);
@@ -134,7 +132,7 @@ export default function DraftEditor({
   };
 
   const restore = async (v: Version) => {
-    if (!(await confirmAction({ title: 'استعادة النسخة', description: 'ستُحفظ كنسخة أحدث', action: 'استعادة' }))) return;
+    if (!(await confirmDialog({ title: 'استعادة النسخة', description: 'ستُحفظ كنسخة أحدث', confirmLabel: 'استعادة' }))) return;
     setBusy(true);
     try {
       const r = await api.restoreDraft(messageId, v.id);
@@ -150,7 +148,6 @@ export default function DraftEditor({
 
   return (
     <>
-    {confirmDialog}{valueDialog}
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="modal-card max-w-dialog-wide gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">

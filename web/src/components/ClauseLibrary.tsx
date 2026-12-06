@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_MD, ICON_SM } from '../lib/icons';
 import { Badge } from '../naf/ui/badge';
-import { useConfirm } from './ConfirmDialog';
+import { confirmDialog } from '../naf/ui/dialogs';
 import { Dialog, DialogContent, DialogTitle } from '../naf/ui/dialog';
 import { Button } from '../naf/ui/button';
 import { Input } from '../naf/ui/input';
@@ -25,7 +25,6 @@ export default function ClauseLibrary({
   onPick?: (clause: Clause) => void;
   onClose?: () => void;
 }) {
-  const [confirmAction, confirmDialog] = useConfirm();
   const [items, setItems] = useState<Clause[]>([]);
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState<Clause | null>(null);
@@ -98,7 +97,7 @@ export default function ClauseLibrary({
               ) : (
                 <>
                   <Button variant="outline" size="sm" onClick={() => startEdit(cl)}>تعديل</Button>
-                  <Button variant="outline" size="sm" onClick={async () => { if (await confirmAction({ title: 'حذف البند', action: 'حذف' })) api.deleteClause(cl.id).then(load); }}>حذف</Button>
+                  <Button variant="outline" size="sm" onClick={async () => { if (await confirmDialog({ title: 'حذف البند', confirmLabel: 'حذف', destructive: true })) api.deleteClause(cl.id).then(load); }}>حذف</Button>
                 </>
               )}
             </div>
@@ -108,11 +107,10 @@ export default function ClauseLibrary({
     </>
   );
 
-  if (mode === 'admin') return <div>{confirmDialog}{body}</div>;
+  if (mode === 'admin') return <div>{body}</div>;
 
   return (
     <>
-    {confirmDialog}
     <Dialog open onOpenChange={(open) => { if (!open) onClose?.(); }}>
       <DialogContent className="modal-card intake max-w-dialog-default gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">

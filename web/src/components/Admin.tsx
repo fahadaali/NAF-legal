@@ -16,7 +16,7 @@ import { spendTypeLabel, usageKindLabel } from '../lib/labels';
 import { labelIfKnown } from '../lib/consultations';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../naf/ui/dialog';
 import { Badge } from '../naf/ui/badge';
-import { useConfirm, usePrompt } from './ConfirmDialog';
+import { confirmDialog, promptDialog } from '../naf/ui/dialogs';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { StatCard } from '../naf/ui/stat-card';
@@ -441,7 +441,6 @@ function KbContent({
   docs: KbDocs | null;
   onChange: () => void;
 }) {
-  const [confirmAction, confirmDialog] = useConfirm();
   const [versionsFor, setVersionsFor] = useState<string | null>(null);
   const [viewer, setViewer] = useState<ViewerTarget | null>(null);
 
@@ -451,14 +450,13 @@ function KbContent({
   };
 
   const del = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف هذه الوثيقة ومتجهاتها', action: 'حذف' }))) return;
+    if (!(await confirmDialog({ title: 'حذف هذه الوثيقة ومتجهاتها', confirmLabel: 'حذف', destructive: true }))) return;
     await api.deleteKbDocument(id);
     onChange();
   };
 
   return (
     <div>
-      {confirmDialog}
       <div className="kb-section">الأنظمة المستوردة</div>
       <LegalLaws stats={stats} />
 
@@ -736,7 +734,6 @@ const REQUEST_FILTERS: [string, string][] = [
 ];
 
 function RequestsTab({ onChange }: { onChange: () => void }) {
-  const [askValue, valueDialog] = usePrompt();
   const [requests, setRequests] = useState<RegulationRequest[]>([]);
   const [filter, setFilter] = useState('pending');
   const [busy, setBusy] = useState<string | null>(null);
@@ -747,11 +744,10 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
   }, [filter]);
 
   const decide = async (r: RegulationRequest, status: 'approved' | 'rejected') => {
-    const note = await askValue({
+    const note = await promptDialog({
       title: status === 'approved' ? 'اعتماد' : 'رفض',
-      label: status === 'approved' ? 'ملاحظة لمقدّم الطلب (اختياري)' : 'سبب الرفض لمقدّم الطلب (اختياري)',
-      action: status === 'approved' ? 'اعتماد' : 'رفض',
-      optional: true,
+      fieldLabel: status === 'approved' ? 'ملاحظة لمقدّم الطلب (اختياري)' : 'سبب الرفض لمقدّم الطلب (اختياري)',
+      confirmLabel: status === 'approved' ? 'اعتماد' : 'رفض',
     });
     if (note === null) return; // ألغى المسؤول
     setBusy(r.id);
@@ -768,7 +764,6 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
 
   return (
     <div>
-      {valueDialog}
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 0 }}>
         أنظمة ولوائح طلب المستخدمون إضافتها إلى قاعدة المعرفة — من داخل المحادثة عند تعذّر الإسناد، أو من صفحة الدعم.
         بعد الاعتماد ارفع النظام من تبويب «قاعدة المعرفة».
@@ -961,7 +956,6 @@ const FINDING_LEVEL: Record<number, { label: string; variant: 'destructive' | 'w
  * رُصد — والاستبعاد لما لا يستحقّ، كنافذةٍ قديمة لم تُربط بمادة منذ السحب.
  */
 function UpdateChecksSection() {
-  const [askValue, valueDialog] = usePrompt();
   const [data, setData] = useState<UpdateChecksView | null>(null);
   const [busy, setBusy] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
@@ -991,7 +985,7 @@ function UpdateChecksSection() {
   };
 
   const dismiss = async (f: UpdateFinding) => {
-    const note = await askValue({ title: 'استبعاد', label: 'سبب الاستبعاد (اختياري) — يُرفع تنبيه البند، ولا يعود ما دام المرصودُ نفسه', action: 'استبعاد', optional: true });
+    const note = await promptDialog({ title: 'استبعاد', fieldLabel: 'سبب الاستبعاد (اختياري) — يُرفع تنبيه البند، ولا يعود ما دام المرصودُ نفسه', confirmLabel: 'استبعاد' });
     if (note === null) return;
     try {
       await api.dismissUpdateFinding(f.id, note.trim() || null);
@@ -1016,7 +1010,6 @@ function UpdateChecksSection() {
 
   return (
     <div>
-      {valueDialog}
       <div className="section-title">الفحص الشهري للأنظمة المستوردة</div>
       <p className="source-note">
         <Icon.officialSource size={ICON_SM} aria-hidden /> يُرفع هنا تقرير الفحص الشهري من مشروع الاستيراد
@@ -1146,7 +1139,6 @@ function UpdateChecksSection() {
 }
 
 function UsersTab() {
-  const [confirmAction, confirmDialog] = useConfirm();
   const [users, setUsers] = useState<any[]>([]);
   const load = () => api.users().then((r) => setUsers(r.users)).catch(() => {});
   useEffect(() => {
@@ -1161,13 +1153,12 @@ function UsersTab() {
      «الأعضاء» — وهناك موضعُ سحب الوصول. وهذا يُخلي الحذفَ لبقايا ما قبل
      الربط وحدها: سجلٌّ لا عضو له ولا عملَ معلَّق عليه. */
   const del = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف سجلّ الهوية هذا نهائياً', action: 'حذف' }))) return;
+    if (!(await confirmDialog({ title: 'حذف سجلّ الهوية هذا نهائياً', confirmLabel: 'حذف', destructive: true }))) return;
     try { await api.deleteUser(id); load(); } catch (e: any) { alert(e.message); }
   };
 
   return (
     <div>
-      {confirmDialog}
       {/* بعد الدخول الموحّد: هذا الجدول سجلّ الهوية المحلية وحده. الأعضاء
           يصلون من المركز، والصلاحية تُقرَّر في شاشة «الأعضاء» من `members`،
           و`users.role` أدناه لم يعد يقرّر وصولاً — فأُزيل تحريره من هنا

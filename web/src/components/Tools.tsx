@@ -5,7 +5,7 @@ import { formatDate } from '../lib/format';
 import { Icon, ICON_SM } from '../lib/icons';
 import { extractPdfText, readableLocally } from '../lib/extractText';
 import PeerReviewStatus from './PeerReviewStatus';
-import { useConfirm } from './ConfirmDialog';
+import { confirmDialog } from '../naf/ui/dialogs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
@@ -38,7 +38,6 @@ export default function Tools() {
 }
 
 function Shares() {
-  const [confirmAction, confirmDialog] = useConfirm();
   const [shares, setShares] = useState<any[]>([]);
   const load = () => api.listShares().then((r) => setShares(r.shares)).catch(() => {});
   useEffect(() => { load(); }, []);
@@ -50,7 +49,7 @@ function Shares() {
     alert('تم نسخ رابط المراجعة. يفتحه زميلٌ له حساب في المنصة');
   };
   const del = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف رابط المشاركة', action: 'حذف' }))) return;
+    if (!(await confirmDialog({ title: 'حذف رابط المشاركة', confirmLabel: 'حذف', destructive: true }))) return;
     await api.deleteShare(id);
     load();
   };
@@ -58,7 +57,6 @@ function Shares() {
   if (shares.length === 0) return <div className="empty-state">لم تُنشئ أي رابط مراجعة بعد. ابدأ من «<Icon.share size={ICON_SM} aria-hidden /> مشاركة للمراجعة» أسفل أي مسودة</div>;
   return (
     <div className="table-scroll">
-      {confirmDialog}
       <Table>
         <TableHeader>
           <TableRow><TableHead>المحادثة</TableHead><TableHead>المراجِع</TableHead><TableHead>الحالة</TableHead><TableHead>التعليقات</TableHead><TableHead>التاريخ</TableHead><TableHead></TableHead></TableRow>
