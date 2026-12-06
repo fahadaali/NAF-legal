@@ -6,6 +6,7 @@ import './naf/naf-font.css';
 import './naf/naf-theme.css';
 import './naf/naf-app-shell.css';
 import './naf/naf-platform-switch.css';
+import './naf/currency/naf-currency.css';
 import './naf/naf-safe-area.css';
 import './styles.css';
 import { finishSessionRenewal } from './lib/session';

@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@emran-alhaddad/saudi-riyal-font": "1.1.0",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "@radix-ui/react-dialog": "^1.1.23",
     "@radix-ui/react-dropdown-menu": "^2.2.1",
