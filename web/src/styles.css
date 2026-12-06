@@ -694,8 +694,9 @@ button svg, .verify-badge svg, .modal-title svg,
 
 /* مصادر الإضافة — ثلاث بطاقات، تبقى بعد الاختيار ليُقرأ المتروك. */
 .kb-sources { display: grid; gap: var(--space-3); grid-template-columns: 1fr; margin-bottom: var(--space-4); }
-/* نقطة الانكسار الوحيدة 900 — naf-app-shell.css. */
-@media (width >= 900px) { .kb-sources { grid-template-columns: repeat(3, 1fr); } }
+/* ثلاثة أعمدة على عرض مساحة العمل لا الشاشة: حاوي `naf-workspace` في
+   naf-app-shell.css، و56rem هو ‎--workspace-columns‎ رقماً (الاستعلام لا يقرأ var()). */
+@container naf-workspace (width >= 56rem) { .kb-sources { grid-template-columns: repeat(3, 1fr); } }
 .kb-source {
   display: grid; gap: var(--space-2); align-content: start;
   padding: var(--space-4);
@@ -749,8 +750,12 @@ button svg, .verify-badge svg, .modal-title svg,
 /* عمودان على الشاشة الواسعة، وواحدٌ تحت الآخر على الضيّقة: نصّان طويلان
    في عمودين ضيّقين لا يُقرآن. */
 .compare-pair { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
-/* نقطة الانكسار الوحيدة 900 — naf-app-shell.css. */
-@media (width >= 900px) { .compare-pair { grid-template-columns: 1fr 1fr; } }
+/* عمودان على عرض مساحة العمل (حاوي `naf-workspace`، ‎--workspace-columns‎ = 56rem) —
+   في سجلّ النسخ داخل صفحة النظام. */
+@container naf-workspace (width >= 56rem) { .compare-pair { grid-template-columns: 1fr 1fr; } }
+/* والنافذة (مقارنة الاستيراد) تُرسم خارج `.naf-content`، فعرضُها يتبع الشاشة:
+   نقطة الانكسار الوحيدة 900 — naf-app-shell.css. */
+@media (width >= 900px) { .modal-card .compare-pair { grid-template-columns: 1fr 1fr; } }
 .compare-label { font-size: var(--text-sm); line-height: var(--text-sm--line-height); font-weight: 700; color: var(--muted-foreground); margin-bottom: var(--space-1); }
 /* ── شاشة مراجعة المواد ── */
 .review-filters { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-block: var(--space-4); }

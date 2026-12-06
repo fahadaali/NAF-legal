@@ -1,7 +1,7 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.27.0 — العنصر «naf-platform-switch».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.27.0 — العنصر «naf-app-shell» (ملفٌّ من ملفاته).
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
-   لا عنصر له في registry.json عند هذا الإصدار؛ يستورده app-shell.tsx. */
+   أنماطه في ../naf-platform-switch.css، وهي مستوردة من main.tsx. */
 
 "use client"
 
