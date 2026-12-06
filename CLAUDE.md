@@ -131,6 +131,8 @@ Never upgrade in one repository alone. Six repositories on two different icon vo
 - Every interactive element needs a visible `:focus-visible` state. Do not remove it with `outline-none` without an equally visible replacement.
 - The focus ring is one ring everywhere: `outline: var(--focus-ring-width) solid var(--ring); outline-offset: var(--focus-ring-offset);` in plain CSS, `ring-2 ring-ring ring-offset-2` in Tailwind. Never draw it as a hand-written `box-shadow`.
 - Three control heights only: `sm`, `md`, `lg`. `md` is the default. No other height exists.
+- Three dialog widths only: `max-w-dialog-narrow` (512, the default — a confirmation or a short form), `max-w-dialog-default` (672, a form dialog), `max-w-dialog-wide` (896, reading a document or a source). In plain CSS `--dialog-narrow`, `--dialog-default`, `--dialog-wide`. No height is written: the dialog stops at `--space-4` from the screen edges and scrolls inside.
+- A layout inside a screen that turns into columns responds to the workspace, not the viewport: `.naf-content` is the container `naf-workspace`, and the one width is `--workspace-columns` (896) — `@workspace-columns:` in Tailwind, `@container naf-workspace (width >= 56rem)` in plain CSS, written as a number for the same reason as `@media`. The viewport breakpoint stays 900 and belongs to the shell.
 - Five radii for surfaces, each with its place: `rounded-sm` controls, `rounded-md` list rows, `rounded-lg` cards and dialogs, `rounded-xl` the section panel and the platform rail, `rounded-2xl` the workspace. A sixth, `rounded-full`, is for shapes that are circles or pills by nature — a badge, an avatar, a progress track, a radio — and never for a card, a row or a button. A radius grows with the surface; an inner element never curves wider than its container. In plain CSS use `--radius-control`, `--radius-row`, `--radius-card`, `--radius-panel`, `--radius-frame`.
 
 ---
@@ -141,7 +143,7 @@ Never upgrade in one repository alone. Six repositories on two different icon vo
 - Weights 400, 500, 600, 700 only.
 - Sizes from the scale. Never `text-[15px]`. The scale is registered as `--text-xs` through `--text-5xl` in `naf-theme.css`, so a platform writing plain CSS consumes the same steps as a platform writing Tailwind. Setting a size by hand is how seventeen sizes appear in one stylesheet.
 - **Do not reduce line heights.** The scale is deliberately taller than a Latin-only scale because Arabic needs vertical room for ascenders, descenders and diacritics.
-- Long-form body copy gets a capped measure and `leading-prose` (`--leading-prose` in plain CSS) — one step taller than the body's 1.8, for running text read for minutes: a statute article, an article, a chat reply. Never on a heading, a row or a control.
+- Long-form body copy gets a capped measure — `max-w-page-reading` (`--page-reading`, `.naf-page--reading` in plain CSS) — and `leading-prose` (`--leading-prose` in plain CSS) — one step taller than the body's 1.8, for running text read for minutes: a statute article, an article, a chat reply. Never on a heading, a row or a control.
 
 ---
 
