@@ -452,7 +452,7 @@ export function AmendmentWindow({ id, onClose }: { id: string; onClose: () => vo
           })}
         </TabsList>
 
-        <TabsContent value={tab} className="modal-body">
+        <TabsContent value={tab} className="modal-body amendment-body">
           {failed ? <p className="legal-notice-meta">تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة</p> : null}
           {!failed && !data ? <p className="legal-notice-meta">جارٍ التحميل</p> : null}
           {data && tab === 'log' ? <AmendmentLog data={data} /> : null}

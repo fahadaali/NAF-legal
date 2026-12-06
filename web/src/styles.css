@@ -830,6 +830,9 @@ tr.row-open > td { background: var(--muted); }
 /* ── نافذة سجلّ التعديلات ── */
 /* والتاريخ لا يُخفى بل يُطوى خلف زرّ: البطاقة تعرض النافذ وحده، وهذه تقول
    كيف صار كذلك. */
+/* حشوة المحتوى على حافّة شريط التبويبات فوقه (‎mx-4‎ = ‎--space-4‎)، فلا تلتصق
+   البطاقات والسطور بحافّة النافذة ولا بحافّة الشاشة في الصفحة الكاملة. */
+.amendment-body { padding: var(--space-4); }
 .amendment-event {
   padding: var(--space-3); margin-bottom: var(--space-3);
   border: 1px solid var(--border); border-radius: var(--radius-row);
