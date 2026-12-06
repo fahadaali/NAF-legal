@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.12.0 — العنصر «naf-theme-toggle».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.27.0 — العنصر «naf-theme-toggle».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -7,7 +7,17 @@
 import * as React from "react"
 import { Monitor, Moon, Sun } from "lucide-react"
 
+import {
+  applyThemeChoice,
+  isThemeChoice,
+  readThemeChoice,
+  type ThemeChoice,
+} from "../lib/appearance"
 import { SegmentedControl, type SegmentedOption } from "./segmented-control"
+
+// الدوال في lib/appearance.ts بلا "use client" — يُعاد تصديرها هنا للاستيراد
+// القديم في المتصفّح؛ والخادم يستورد من @/lib/appearance وحده.
+export { applyThemeChoice, isThemeChoice, readThemeChoice, type ThemeChoice }
 
 // مُبدِّل المظهر: ثلاث حالات لا حالتان — يتبع النظام، فاتح، داكن.
 //
@@ -24,54 +34,11 @@ import { SegmentedControl, type SegmentedOption } from "./segmented-control"
 //
 // المصطلحات من naf-terms.md والأيقونات من naf-icons.md. الأيقونات لا تُقلب.
 
-export type ThemeChoice = "system" | "light" | "dark"
-
-const STORAGE_KEY = "naf-theme"
-
-export function isThemeChoice(v: unknown): v is ThemeChoice {
-  return v === "system" || v === "light" || v === "dark"
-}
-
 const OPTIONS: SegmentedOption<ThemeChoice>[] = [
   { value: "system", label: "يتبع النظام", icon: Monitor, iconOnly: true },
   { value: "light", label: "الوضع الفاتح", icon: Sun, iconOnly: true },
   { value: "dark", label: "الوضع الداكن", icon: Moon, iconOnly: true },
 ]
-
-/** يقرأ الاختيار المحفوظ — «يتبع النظام» إن لم يوجد أو تعذّر التخزين. */
-export function readThemeChoice(): ThemeChoice {
-  try {
-    const v = window.localStorage.getItem(STORAGE_KEY)
-    return v === "light" || v === "dark" ? v : "system"
-  } catch {
-    return "system"
-  }
-}
-
-// متابعة النظام على مستوى الصفحة لا المكوّن: المُبدِّل داخل قائمةٍ لا تُركَّب
-// إلا مفتوحة، فمتابعةٌ في المكوّن تموت بإغلاقها.
-let stopWatchingSystem: (() => void) | null = null
-
-/** يطبّق الاختيار على عنصر الجذر ويحفظه نسخةً في المتصفّح. */
-export function applyThemeChoice(choice: ThemeChoice): void {
-  const root = document.documentElement
-  const mq = window.matchMedia("(prefers-color-scheme: dark)")
-  const dark = choice === "dark" || (choice === "system" && mq.matches)
-  root.classList.toggle("dark", dark)
-  stopWatchingSystem?.()
-  stopWatchingSystem = null
-  if (choice === "system") {
-    const onChange = () => root.classList.toggle("dark", mq.matches)
-    mq.addEventListener("change", onChange)
-    stopWatchingSystem = () => mq.removeEventListener("change", onChange)
-  }
-  try {
-    if (choice === "system") window.localStorage.removeItem(STORAGE_KEY)
-    else window.localStorage.setItem(STORAGE_KEY, choice)
-  } catch {
-    /* التخزين غير متاح — يبقى الاختيار لهذه الجلسة */
-  }
-}
 
 export interface ThemeToggleProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {

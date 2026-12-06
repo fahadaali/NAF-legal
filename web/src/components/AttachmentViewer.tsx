@@ -71,7 +71,7 @@ export default function AttachmentViewer({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="modal-card max-w-none gap-0 p-0" aria-describedby={undefined} aria-label="المرفق">
+      <DialogContent className="modal-card max-w-dialog-wide gap-0 p-0" aria-describedby={undefined} aria-label="المرفق">
         <div className="modal-head">
           <DialogTitle className="modal-title">
             <Icon.attachment size={ICON_SM} aria-hidden /> <bdi>{attachment.filename}</bdi>

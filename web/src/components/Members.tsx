@@ -53,7 +53,7 @@ function RevokeModal({
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
-      <DialogContent className="modal-card intake max-w-none gap-0 p-0" aria-describedby={undefined}>
+      <DialogContent className="modal-card intake max-w-dialog-default gap-0 p-0" aria-describedby={undefined}>
         <div className="modal-head">
           {/* التأكيد يسمّي الفعل والمفعول به، ولا يكتفي بسؤال عام */}
           <DialogTitle className="modal-title">

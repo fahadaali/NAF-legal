@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.10.0 — العنصر «naf-appearance».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.27.0 — العنصر «naf-appearance».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
 
@@ -11,11 +11,29 @@ import * as React from "react"
 
 import { cn } from "../lib/utils"
 import {
-  applyThemeChoice,
-  isThemeChoice,
-  readThemeChoice,
-  type ThemeChoice,
-} from "./theme-toggle"
+  APPEARANCE_BOOT_SCRIPT,
+  DEFAULT_APPEARANCE,
+  applyAppearance,
+  parseAppearance,
+  readCachedAppearance,
+  type AppearancePrefs,
+  type BackdropPalette,
+  type GlassLevel,
+} from "../lib/appearance"
+
+// الدوال والأنواع في lib/appearance.ts بلا "use client": هذا ملف عميل، ومكوّن
+// خادم يستدعي دالةً منه يسقط في Next.js. يُعاد تصديرها هنا للاستيراد القديم في
+// المتصفّح؛ والخادم يستورد من @/lib/appearance وحده.
+export {
+  APPEARANCE_BOOT_SCRIPT,
+  DEFAULT_APPEARANCE,
+  applyAppearance,
+  parseAppearance,
+  readCachedAppearance,
+  type AppearancePrefs,
+  type BackdropPalette,
+  type GlassLevel,
+}
 
 // إعدادات الزجاج وألوان الخلفية وحركتها — تحت «المظهر» في الإعدادات العامة.
 //
@@ -43,27 +61,6 @@ import {
 // المصطلحات من naf-terms.md §٩ «الزجاج وألوان الخلفية». لا أيقونات: الخيارات
 // نصوصٌ، وعيّنة اللون زخرفة تحت اسمها لا بديلٌ عنه.
 
-export type GlassLevel = "light" | "medium" | "clear"
-export type BackdropPalette = "mint" | "sunset" | "violet" | "neutral"
-
-export interface AppearancePrefs {
-  /** الوضع — من مُبدِّل قائمة الحساب، لا من هذه الإعدادات. */
-  theme: ThemeChoice
-  glass: GlassLevel
-  backdrop: BackdropPalette
-  /** حركة الخلفية. */
-  motion: boolean
-}
-
-export const DEFAULT_APPEARANCE: AppearancePrefs = {
-  theme: "system",
-  glass: "clear",
-  backdrop: "mint",
-  motion: true,
-}
-
-const CACHE_KEY = "naf-appearance"
-
 const GLASS_OPTIONS: { value: GlassLevel; label: string }[] = [
   { value: "light", label: "خفيف" },
   { value: "medium", label: "متوسط" },
@@ -83,73 +80,6 @@ const TERMS = {
   backdrop: "ألوان الخلفية",
   motion: "حركة الخلفية",
 } as const
-
-function isGlass(v: unknown): v is GlassLevel {
-  return v === "light" || v === "medium" || v === "clear"
-}
-
-function isBackdrop(v: unknown): v is BackdropPalette {
-  return v === "mint" || v === "sunset" || v === "violet" || v === "neutral"
-}
-
-/**
- * يقرأ الاختيار كما خزّنه الحساب أو المتصفّح. ما نقص أو لم يُعرف يأخذ
- * الافتراضي — قيمةٌ من إصدارٍ أحدث لا تكسر منصةً أقدم.
- */
-export function parseAppearance(value: unknown): AppearancePrefs {
-  const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>
-  return {
-    theme: isThemeChoice(v.theme) ? v.theme : DEFAULT_APPEARANCE.theme,
-    glass: isGlass(v.glass) ? v.glass : DEFAULT_APPEARANCE.glass,
-    backdrop: isBackdrop(v.backdrop) ? v.backdrop : DEFAULT_APPEARANCE.backdrop,
-    motion: typeof v.motion === "boolean" ? v.motion : DEFAULT_APPEARANCE.motion,
-  }
-}
-
-/**
- * الاختيار المحفوظ في هذا المتصفّح — أو الافتراضي. والوضع من نسخة المُبدِّل
- * (`naf-theme`) لا من نسخة هذه الإعدادات: نسختان للقيمة نفسها تفترقان.
- */
-export function readCachedAppearance(): AppearancePrefs {
-  let cached: unknown = null
-  try {
-    cached = JSON.parse(window.localStorage.getItem(CACHE_KEY) ?? "null")
-  } catch {
-    // تخزينٌ محجوب أو قيمة تالفة — الافتراضي.
-  }
-  return { ...parseAppearance(cached), theme: readThemeChoice() }
-}
-
-/**
- * يطبّق السجلّ كلّه — الوضع والزجاج والألوان والحركة — ويحفظ نسخةً في
- * المتصفّح. تستدعيه المنصة عند التحميل بما في الحساب، وعند العودة إلى
- * الصفحة (`visibilitychange`) بعد قراءة الحساب ثانيةً: قارئٌ غيّر الوضع في
- * منصةٍ أخرى ثم عاد إلى هذه يجدها على اختياره الجديد.
- */
-export function applyAppearance(prefs: AppearancePrefs): void {
-  const root = document.documentElement
-  applyThemeChoice(prefs.theme)
-  root.dataset.glass = prefs.glass
-  root.dataset.backdrop = prefs.backdrop
-  if (prefs.motion) delete root.dataset.backdropMotion
-  else root.dataset.backdropMotion = "off"
-  try {
-    const { theme: _theme, ...rest } = prefs
-    window.localStorage.setItem(CACHE_KEY, JSON.stringify(rest))
-  } catch {
-    // تخزينٌ محجوب — يبقى الاختيار لهذه الصفحة، والحساب يعيده في الزيارة التالية.
-  }
-}
-
-/**
- * سطرٌ يوضع في `<head>` قبل أي CSS يُرسم: يطبّق النسخة المحفوظة قبل الرسم
- * الأول، فلا تظهر اللوحة الافتراضية لحظةً ثم تتبدّل. والمنصة بعده تطبّق ما
- * في الحساب إن اختلف.
- *
- * @example
- *   <script dangerouslySetInnerHTML={{ __html: APPEARANCE_BOOT_SCRIPT }} />
- */
-export const APPEARANCE_BOOT_SCRIPT = `try{var t=localStorage.getItem("naf-theme");if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}try{var a=JSON.parse(localStorage.getItem("${CACHE_KEY}")||"null");if(a){var r=document.documentElement;if(a.glass)r.dataset.glass=a.glass;if(a.backdrop)r.dataset.backdrop=a.backdrop;if(a.motion===false)r.dataset.backdropMotion="off"}}catch(e){}`
 
 /** صنف الخيار: صورة التبويب نفسها، والمختار صفٌّ مرفوع. */
 const OPTION_CLASS = cn(
