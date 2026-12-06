@@ -95,7 +95,9 @@ app.use('*', (c, next) =>
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", "'wasm-unsafe-eval'", CF_ANALYTICS_SCRIPT],
       styleSrc: ["'self'", "'unsafe-inline'"],
-      imgSrc: ["'self'", 'data:', 'blob:'],
+      /* والمركز لصورة العضو في قائمة الحساب: رابطُها مطلقٌ على أصل المركز
+         (مطالبة `picture`). يُقرأ من الإعداد كـ`form-action` أدناه. */
+      imgSrc: ["'self'", 'data:', 'blob:', c.env.AUTH_ISSUER].filter(Boolean),
       /* `data:` لازمة لا تساهُل: حزمة `@fontsource` تُضمّن الملفّات الصغيرة
          من الخطّ العربي في CSS المبني بصيغة `data:`. وبدونها يرفض المتصفّح
          كلَّ وجهٍ من أوجه الخطّ ويعود النصّ إلى خطّ النظام — قِيس بتشغيل

@@ -293,5 +293,9 @@ export async function ssoMiddleware(c: Ctx, next: Next) {
   // المظهر في حمولة الرمز (عقد المظهر في السجل) — naf-auth يمرّر الحمولة كاملة.
   if (result.claims && 'appearance' in result.claims) c.set('appearance', result.claims.appearance);
 
+  // والمطالبات كلُّها — منها `picture` لقائمة الحساب (naf-auth v3.5.0). وهي ما
+  // يضعه غلاف Hono في الحزمة في `claims`، وهذا الوسيط يقوم مقامه هنا.
+  if (result.claims) c.set('claims', result.claims);
+
   await next();
 }

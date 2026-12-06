@@ -27,6 +27,8 @@ export interface User {
   role: PlatformRole;
   name?: string;
   must_change_password?: boolean;
+  /** رابط صورة العضو من المركز (مطالبة `picture`)، أو null حين لا صورة له. */
+  picture?: string | null;
 }
 
 /** عضو في هذه المنصة — سجلّه المحلي مقابلَ هويته في المركز. */
