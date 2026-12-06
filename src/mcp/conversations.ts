@@ -37,6 +37,7 @@ import { isGenerating } from '../lib/generating';
 import { argInt, argString } from './protocol';
 import type { McpPrincipal, McpTool, McpToolResult } from './protocol';
 import { COUNT_FORMS, formatCount } from '../lib/count';
+import { formatDate, formatTime } from '../lib/naf-format';
 
 const QUESTION_MAX = 20_000;
 const ANSWER_MAX = 200_000;
@@ -292,7 +293,7 @@ export function conversationTools(env: Env): McpTool[] {
           list
             .map(
               (r) =>
-                `- ${r.title ?? 'محادثة'} — conversation_id: ${r.id} · آخر تحديث: ${new Date(r.updated_at).toISOString().slice(0, 16).replace('T', ' ')} UTC` +
+                `- ${r.title ?? 'محادثة'} — conversation_id: ${r.id} · آخر تحديث: ${formatDate(r.updated_at)} ${formatTime(r.updated_at)}` +
                 (r.origin === 'mcp' ? ` · من ${r.origin_client ?? 'أداة مربوطة'}` : '')
             )
             .join('\n')

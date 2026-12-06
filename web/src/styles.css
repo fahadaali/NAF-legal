@@ -868,16 +868,17 @@ tr.row-open > td { background: var(--muted); }
   .amendment-card > button:last-child, .amendment-tabs, .version-actions { display: none; }
 
   /* الورق فاتحٌ دائماً وإن كان القارئ في الوضع الداكن، ولا زجاج عليه:
-     ‎--glass-dialog‎ والتمويه للشاشة لا للورق. والقيم حرفيةٌ عمداً بموجب
-     استثناء «مستندات الطباعة و PDF» في CLAUDE.md §1: رموز الثيم تحت ‎.dark‎
-     تعطي نصّاً فاتحاً على سطحٍ داكن، والطباعة لا تُخرج إلا الفاتح. وهي هنا
-     وحدها، لا تتسرّب إلى الواجهة. */
-  html:has(.amendment-card), html:has(.amendment-card) body { background: #ffffff !important; }
+     ‎--glass-dialog‎ والتمويه للشاشة لا للورق. و‎body‎ يحمل ‎.naf-light‎ لحظة
+     الطباعة (‎LegalArticleView‎)، فالرموز هنا قيمها الفاتحة بلا قيمةٍ حرفية
+     (CLAUDE.md §6 «Print stays light»، naf-ui v2.21.0). */
+  /* ‎html‎ نفسه فوق ‎.naf-light‎ فرموزه داكنة، فلا يُلوَّن؛ والسطح من ‎body‎. */
+  html:has(.amendment-card) { background: transparent !important; }
+  html:has(.amendment-card) body { background: var(--card) !important; }
   html:has(.amendment-card) body::before { display: none; }
   .amendment-card, .amendment-card * {
-    background: transparent !important; color: #333333 !important;
+    background: transparent !important; color: var(--foreground) !important;
     backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-    box-shadow: none !important; border-color: #d9d9d9 !important;
+    box-shadow: none !important; border-color: var(--border) !important;
   }
   .amendment-card .modal-body { overflow: visible; }
 }
