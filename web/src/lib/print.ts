@@ -214,7 +214,7 @@ ul, ol { margin: 0 0 0.7em; padding-inline-start: 1.6em; }
 li { margin-bottom: 0.25em; }
 strong { font-weight: 600; }
 a { color: ${ACCENT}; text-decoration: none; }
-code { font-family: ui-monospace, "Courier New", monospace; font-size: 0.92em; }
+code { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 0.92em; }
 hr { border: 0; border-block-start: 1px solid ${RULE}; margin: 1.2em 0; }
 blockquote { margin: 0 0 0.7em; padding-inline-start: 1em; border-inline-start: 2px solid ${RULE}; }
 table {
@@ -278,9 +278,10 @@ function headingSizes(t: DocTemplate): [number, number, number, number] {
  * ونافذة الطباعة لا ترث خطوط التطبيق — لكلّ مستندٍ خطوطُه — فتُحقن
  * `@font-face` بالمسارات نفسها التي بناها Vite.
  */
-function cssFontStack(family: string): string {
-  const first = family && family !== 'IBM Plex Sans Arabic' ? `"${family}", ` : '';
-  return `${first}"IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif`;
+/* خطّ البريد نفسه لا غير (CLAUDE.md §1، naf-ui v2.31.0): من عنده العائلة يراها،
+   ومن لا يراها يسقط إلى Tahoma ثم Arial. والقالب لم يعد يختار خطاً. */
+function cssFontStack(_family: string): string {
+  return `'IBM Plex Sans Arabic', Tahoma, Arial, sans-serif`;
 }
 
 function fontFaces(): string {

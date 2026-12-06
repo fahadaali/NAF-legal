@@ -4,12 +4,14 @@ import { Icon, ICON_SM } from '../lib/icons';
 import { COUNT_FORMS, formatCount, formatDate, formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
-import { useConfirm } from './ConfirmDialog';
+import { confirmDialog } from '../naf/ui/dialogs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '../naf/ui/table';
 import { Button } from '../naf/ui/button';
 import { Input } from '../naf/ui/input';
 import { Select } from '../naf/ui/select';
+import { useNotice } from '../naf/ui/notice';
+import { FieldMessage } from '../naf/ui/field';
 
 // لوحة المواعيد النظامية: إضافة · متابعة · إنجاز
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
@@ -48,10 +50,11 @@ export function DeadlineStatus({ status, dueDate }: { status: string; dueDate: s
 }
 
 export default function Deadlines() {
-  const [confirmAction, confirmDialog] = useConfirm();
+  const notice = useNotice();
   const [items, setItems] = useState<any[]>([]);
   const [status, setStatus] = useState('open');
   const [form, setForm] = useState({ title: '', kind: 'اعتراض', base_date: '', days: '', due_date: '', notes: '' });
+  const [missing, setMissing] = useState({ title: false, due: false });
   const [busy, setBusy] = useState(false);
 
   /* رمزُ آخر طلب — ردٌّ لحالةٍ سابقة (مفتوحة ثم «الكل») لا يكتب فوق الأحدث. */
@@ -69,17 +72,17 @@ export default function Deadlines() {
   }, [status]);
 
   const add = async () => {
-    if (!form.title.trim()) return alert('أدخل عنوان الموعد');
-    if (!form.due_date && !(form.base_date && form.days)) {
-      return alert('أدخل تاريخ الاستحقاق، أو تاريخ التبليغ مع عدد الأيام');
-    }
+    /* الحقل الناقص رسالةٌ تحت الحقل نفسه لا نافذة (naf-terms §٤). */
+    const missing = { title: !form.title.trim(), due: !form.due_date && !(form.base_date && form.days) };
+    setMissing(missing);
+    if (missing.title || missing.due) return;
     setBusy(true);
     try {
       await api.createDeadline(form);
       setForm({ title: '', kind: 'اعتراض', base_date: '', days: '', due_date: '', notes: '' });
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل.');
+      notice.show(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل.', 'error');
     } finally {
       setBusy(false);
     }
@@ -87,7 +90,7 @@ export default function Deadlines() {
 
   return (
     <div className="admin-wrap">
-      {confirmDialog}
+      {notice.view}
       <div className="admin-inner">
         <h1 style={{ fontSize: 'var(--text-2xl)', lineHeight: 'var(--text-2xl--line-height)', marginTop: 0 }}>المواعيد النظامية</h1>
         <p className="source-note">
@@ -98,14 +101,20 @@ export default function Deadlines() {
         <div className="user-add-row">
           {/* صفٌّ مضغوط بجوار زرٍّ sm: الحقول بمقاسه. والاسم المقروء هو النائب
               نفسه، فلا عنوان مرئيّ فوق كل حقل في الصفّ. */}
-          <Input size="sm" className="w-auto min-w-64" aria-label="العنوان (مثال: اعتراض على الحكم رقم…)" placeholder="العنوان (مثال: اعتراض على الحكم رقم…)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+          <div className="flex flex-col gap-1">
+            <Input size="sm" className="w-auto min-w-64" aria-label="العنوان (مثال: اعتراض على الحكم رقم…)" placeholder="العنوان (مثال: اعتراض على الحكم رقم…)" aria-invalid={missing.title || undefined} aria-describedby={missing.title ? 'deadline-title-msg' : undefined} value={form.title} onChange={(e) => { setForm({ ...form, title: e.target.value }); setMissing((m) => ({ ...m, title: false })); }} />
+            {missing.title ? <FieldMessage id="deadline-title-msg" tone="error">هذا الحقل مطلوب</FieldMessage> : null}
+          </div>
           <Select size="sm" wrapperClassName="w-auto" aria-label="النوع" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>
             {['اعتراض', 'استئناف', 'جلسة', 'تسليم مذكرة', 'أخرى'].map((k) => <option key={k} value={k}>{k}</option>)}
           </Select>
           <Input size="sm" className="w-auto" aria-label="تاريخ التبليغ (هجري/ميلادي)" placeholder="تاريخ التبليغ (هجري/ميلادي)" value={form.base_date} onChange={(e) => setForm({ ...form, base_date: e.target.value })} />
           <Input size="sm" className="w-auto min-w-28" aria-label="عدد الأيام" placeholder="عدد الأيام" value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} />
           <span className="text-sm text-muted-foreground">أو</span>
-          <Input size="sm" className="w-auto" aria-label="تاريخ الاستحقاق مباشرة" placeholder="تاريخ الاستحقاق مباشرة" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })} />
+          <div className="flex flex-col gap-1">
+            <Input size="sm" className="w-auto" aria-label="تاريخ الاستحقاق مباشرة" placeholder="تاريخ الاستحقاق مباشرة" aria-invalid={missing.due || undefined} aria-describedby={missing.due ? 'deadline-due-msg' : undefined} value={form.due_date} onChange={(e) => { setForm({ ...form, due_date: e.target.value }); setMissing((m) => ({ ...m, due: false })); }} />
+            {missing.due ? <FieldMessage id="deadline-due-msg" tone="error">أدخل تاريخ الاستحقاق، أو تاريخ التبليغ مع عدد الأيام</FieldMessage> : null}
+          </div>
           <Button size="sm" type="button" onClick={add} disabled={busy}>
             {busy ? '…' : <><Icon.add size={ICON_SM} aria-hidden /> إضافة</>}
           </Button>
@@ -144,7 +153,7 @@ export default function Deadlines() {
                         {d.status === 'open' && (
                           <Button variant="outline" size="sm" onClick={() => api.setDeadlineStatus(d.id, 'done').then(load)}>إنجاز</Button>
                         )}{' '}
-                        <Button variant="outline" size="sm" onClick={async () => { if (await confirmAction({ title: 'حذف الموعد', action: 'حذف' })) api.deleteDeadline(d.id).then(load); }}>حذف</Button>
+                        <Button variant="outline" size="sm" onClick={async () => { if (await confirmDialog({ title: 'حذف الموعد', confirmLabel: 'حذف', destructive: true })) api.deleteDeadline(d.id).then(load); }}>حذف</Button>
                       </TableCell>
                     </TableRow>
                   );

@@ -16,7 +16,7 @@ import { spendTypeLabel, usageKindLabel } from '../lib/labels';
 import { labelIfKnown } from '../lib/consultations';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../naf/ui/dialog';
 import { Badge } from '../naf/ui/badge';
-import { useConfirm, usePrompt } from './ConfirmDialog';
+import { confirmDialog, promptDialog } from '../naf/ui/dialogs';
 import { Spinner } from '../naf/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../naf/ui/tabs';
 import { StatCard } from '../naf/ui/stat-card';
@@ -24,10 +24,11 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '.
 import { Button } from '../naf/ui/button';
 import { SegmentedControl } from '../naf/ui/segmented-control';
 import { Checkbox } from '../naf/ui/checkbox';
-import { Field, Label } from '../naf/ui/field';
+import { Field, Label, FieldMessage } from '../naf/ui/field';
 import { Input } from '../naf/ui/input';
 import { Select } from '../naf/ui/select';
 import { Textarea } from '../naf/ui/textarea';
+import { useNotice } from '../naf/ui/notice';
 
 const TRACKING_SOURCES_NOTE =
   'المصادر الرسمية المعتمدة: جريدة أم القرى (uqn.gov.sa) · المركز الوطني للوثائق والمحفوظات (ncar.gov.sa) · هيئة الخبراء بمجلس الوزراء (boe.gov.sa).';
@@ -441,7 +442,6 @@ function KbContent({
   docs: KbDocs | null;
   onChange: () => void;
 }) {
-  const [confirmAction, confirmDialog] = useConfirm();
   const [versionsFor, setVersionsFor] = useState<string | null>(null);
   const [viewer, setViewer] = useState<ViewerTarget | null>(null);
 
@@ -451,14 +451,13 @@ function KbContent({
   };
 
   const del = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف هذه الوثيقة ومتجهاتها', action: 'حذف' }))) return;
+    if (!(await confirmDialog({ title: 'حذف هذه الوثيقة ومتجهاتها', confirmLabel: 'حذف', destructive: true }))) return;
     await api.deleteKbDocument(id);
     onChange();
   };
 
   return (
     <div>
-      {confirmDialog}
       <div className="kb-section">الأنظمة المستوردة</div>
       <LegalLaws stats={stats} />
 
@@ -582,10 +581,12 @@ const KB_SOURCES: { key: KbSource; label: string; note: string; glyph: keyof typ
 type KbSource = 'file' | 'text' | 'import' | 'principles';
 
 function KbIntake({ onAdded }: { onAdded: () => void }) {
+  const notice = useNotice();
   const [source, setSource] = useState<KbSource>('file');
   const [busy, setBusy] = useState(false);
   const [pasteTitle, setPasteTitle] = useState('');
   const [pasteText, setPasteText] = useState('');
+  const [pasteMissing, setPasteMissing] = useState({ title: false, text: false });
   const fileInput = useRef<HTMLInputElement>(null);
 
   // تبدُّل المصدر يُبدّل نموذجاً بنموذج، وطولاهما مختلفان.
@@ -603,15 +604,17 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
       }
       onAdded();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الرفع. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر الرفع. أعد المحاولة بعد قليل', 'error');
     } finally {
       setBusy(false);
     }
   };
 
   const uploadText = async () => {
-    if (!pasteText.trim()) return alert('الصق نص النظام/اللائحة');
-    if (!pasteTitle.trim()) return alert('أدخل عنوان الوثيقة');
+    /* الحقل الناقص رسالةٌ تحت الحقل نفسه لا نافذة (naf-terms §٤). */
+    const missing = { title: !pasteTitle.trim(), text: !pasteText.trim() };
+    setPasteMissing(missing);
+    if (missing.title || missing.text) return;
     setBusy(true);
     try {
       const fd = new FormData();
@@ -623,7 +626,7 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
       setPasteTitle('');
       onAdded();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل', 'error');
     } finally {
       setBusy(false);
     }
@@ -631,6 +634,7 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
 
   return (
     <div>
+      {notice.view}
       <input
         ref={fileInput}
         type="file"
@@ -689,17 +693,25 @@ function KbIntake({ onAdded }: { onAdded: () => void }) {
               placeholder="نظام العمل"
               value={pasteTitle}
               disabled={busy}
-              onChange={(e) => setPasteTitle(e.target.value)}
+              aria-invalid={pasteMissing.title || undefined}
+              aria-describedby={pasteMissing.title ? 'kb-paste-title-msg' : undefined}
+              onChange={(e) => { setPasteTitle(e.target.value); setPasteMissing((m) => ({ ...m, title: false })); }}
             />
+            {pasteMissing.title ? <FieldMessage id="kb-paste-title-msg" tone="error">هذا الحقل مطلوب</FieldMessage> : null}
           </Field>
-          <Textarea
-            aria-label="نصّ النظام أو اللائحة"
-            className="min-h-48 resize-y"
-            placeholder="الصق نصّ النظام أو اللائحة"
-            value={pasteText}
-            disabled={busy}
-            onChange={(e) => setPasteText(e.target.value)}
-          />
+          <Field>
+            <Textarea
+              aria-label="نصّ النظام أو اللائحة"
+              className="min-h-48 resize-y"
+              placeholder="الصق نصّ النظام أو اللائحة"
+              value={pasteText}
+              disabled={busy}
+              aria-invalid={pasteMissing.text || undefined}
+              aria-describedby={pasteMissing.text ? 'kb-paste-text-msg' : undefined}
+              onChange={(e) => { setPasteText(e.target.value); setPasteMissing((m) => ({ ...m, text: false })); }}
+            />
+            {pasteMissing.text ? <FieldMessage id="kb-paste-text-msg" tone="error">هذا الحقل مطلوب</FieldMessage> : null}
+          </Field>
           <Button size="sm" className="justify-self-start" onClick={uploadText} disabled={busy}>
             {busy ? <><Spinner /> جارٍ الحفظ</> : 'حفظ'}
           </Button>
@@ -736,7 +748,7 @@ const REQUEST_FILTERS: [string, string][] = [
 ];
 
 function RequestsTab({ onChange }: { onChange: () => void }) {
-  const [askValue, valueDialog] = usePrompt();
+  const notice = useNotice();
   const [requests, setRequests] = useState<RegulationRequest[]>([]);
   const [filter, setFilter] = useState('pending');
   const [busy, setBusy] = useState<string | null>(null);
@@ -747,11 +759,10 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
   }, [filter]);
 
   const decide = async (r: RegulationRequest, status: 'approved' | 'rejected') => {
-    const note = await askValue({
+    const note = await promptDialog({
       title: status === 'approved' ? 'اعتماد' : 'رفض',
-      label: status === 'approved' ? 'ملاحظة لمقدّم الطلب (اختياري)' : 'سبب الرفض لمقدّم الطلب (اختياري)',
-      action: status === 'approved' ? 'اعتماد' : 'رفض',
-      optional: true,
+      fieldLabel: status === 'approved' ? 'ملاحظة لمقدّم الطلب (اختياري)' : 'سبب الرفض لمقدّم الطلب (اختياري)',
+      confirmLabel: status === 'approved' ? 'اعتماد' : 'رفض',
     });
     if (note === null) return; // ألغى المسؤول
     setBusy(r.id);
@@ -760,7 +771,7 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
       load();
       onChange();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الحفظ');
+      notice.show(e.message ?? 'تعذّر الحفظ', 'error');
     } finally {
       setBusy(null);
     }
@@ -768,7 +779,7 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
 
   return (
     <div>
-      {valueDialog}
+      {notice.view}
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', marginTop: 0 }}>
         أنظمة ولوائح طلب المستخدمون إضافتها إلى قاعدة المعرفة — من داخل المحادثة عند تعذّر الإسناد، أو من صفحة الدعم.
         بعد الاعتماد ارفع النظام من تبويب «قاعدة المعرفة».
@@ -859,6 +870,7 @@ function RequestsTab({ onChange }: { onChange: () => void }) {
 }
 
 function TrackingTab() {
+  const notice = useNotice();
   const [data, setData] = useState<{ needs_update: any[] }>({ needs_update: [] });
   const [scanning, setScanning] = useState(false);
 
@@ -871,10 +883,10 @@ function TrackingTab() {
     setScanning(true);
     try {
       const r = await api.scanTracking();
-      alert(`تم الفحص — فُحص ${formatCount(r.checked, COUNT_FORMS.law)}. تحتاج تحديثاً: ${isolate(formatNumber(r.flagged))}`);
+      notice.show(`تم الفحص — فُحص ${formatCount(r.checked, COUNT_FORMS.law)}. تحتاج تحديثاً: ${isolate(formatNumber(r.flagged))}`, 'success');
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الفحص. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر الفحص. أعد المحاولة بعد قليل', 'error');
     } finally {
       setScanning(false);
     }
@@ -882,6 +894,7 @@ function TrackingTab() {
 
   return (
     <div>
+      {notice.view}
       <UpdateChecksSection />
 
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> {TRACKING_SOURCES_NOTE} يفحص النظام دوريًا (يوميًا) كل نظام في قاعدة المعرفة مقابل هذه المصادر لرصد التعديلات، ويضع علامة «يحتاج مراجعة».</p>
@@ -961,7 +974,7 @@ const FINDING_LEVEL: Record<number, { label: string; variant: 'destructive' | 'w
  * رُصد — والاستبعاد لما لا يستحقّ، كنافذةٍ قديمة لم تُربط بمادة منذ السحب.
  */
 function UpdateChecksSection() {
-  const [askValue, valueDialog] = usePrompt();
+  const notice = useNotice();
   const [data, setData] = useState<UpdateChecksView | null>(null);
   const [busy, setBusy] = useState(false);
   const [showClosed, setShowClosed] = useState(false);
@@ -976,14 +989,14 @@ function UpdateChecksSection() {
     setBusy(true);
     try {
       const r = await api.uploadUpdateCheck(await file.text(), file.name);
-      alert(
+      notice.show(
         r.duplicate
           ? `هذا التقرير مرفوعٌ من قبل (${isolate(r.run)}).`
           : `تم رفع التقرير — جديدة: ${isolate(formatNumber(r.added))} · محدَّثة: ${isolate(formatNumber(r.updated))} · مغلقة: ${isolate(formatNumber(r.resolved))} · عليها تنبيه: ${isolate(formatNumber(r.notices))}`
-      );
+      , r.duplicate ? 'error' : 'success');
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر رفع التقرير. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر رفع التقرير. أعد المحاولة بعد قليل', 'error');
     } finally {
       setBusy(false);
       if (fileInput.current) fileInput.current.value = '';
@@ -991,13 +1004,13 @@ function UpdateChecksSection() {
   };
 
   const dismiss = async (f: UpdateFinding) => {
-    const note = await askValue({ title: 'استبعاد', label: 'سبب الاستبعاد (اختياري) — يُرفع تنبيه البند، ولا يعود ما دام المرصودُ نفسه', action: 'استبعاد', optional: true });
+    const note = await promptDialog({ title: 'استبعاد', fieldLabel: 'سبب الاستبعاد (اختياري) — يُرفع تنبيه البند، ولا يعود ما دام المرصودُ نفسه', confirmLabel: 'استبعاد' });
     if (note === null) return;
     try {
       await api.dismissUpdateFinding(f.id, note.trim() || null);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الاستبعاد. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر الاستبعاد. أعد المحاولة بعد قليل', 'error');
     }
   };
 
@@ -1006,7 +1019,7 @@ function UpdateChecksSection() {
       await api.reopenUpdateFinding(f.id);
       load();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر فتح البند. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر فتح البند. أعد المحاولة بعد قليل', 'error');
     }
   };
 
@@ -1016,7 +1029,7 @@ function UpdateChecksSection() {
 
   return (
     <div>
-      {valueDialog}
+      {notice.view}
       <div className="section-title">الفحص الشهري للأنظمة المستوردة</div>
       <p className="source-note">
         <Icon.officialSource size={ICON_SM} aria-hidden /> يُرفع هنا تقرير الفحص الشهري من مشروع الاستيراد
@@ -1146,7 +1159,7 @@ function UpdateChecksSection() {
 }
 
 function UsersTab() {
-  const [confirmAction, confirmDialog] = useConfirm();
+  const notice = useNotice();
   const [users, setUsers] = useState<any[]>([]);
   const load = () => api.users().then((r) => setUsers(r.users)).catch(() => {});
   useEffect(() => {
@@ -1161,13 +1174,13 @@ function UsersTab() {
      «الأعضاء» — وهناك موضعُ سحب الوصول. وهذا يُخلي الحذفَ لبقايا ما قبل
      الربط وحدها: سجلٌّ لا عضو له ولا عملَ معلَّق عليه. */
   const del = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف سجلّ الهوية هذا نهائياً', action: 'حذف' }))) return;
-    try { await api.deleteUser(id); load(); } catch (e: any) { alert(e.message); }
+    if (!(await confirmDialog({ title: 'حذف سجلّ الهوية هذا نهائياً', confirmLabel: 'حذف', destructive: true }))) return;
+    try { await api.deleteUser(id); load(); } catch (e: any) { notice.show(e.message, 'error'); }
   };
 
   return (
     <div>
-      {confirmDialog}
+      {notice.view}
       {/* بعد الدخول الموحّد: هذا الجدول سجلّ الهوية المحلية وحده. الأعضاء
           يصلون من المركز، والصلاحية تُقرَّر في شاشة «الأعضاء» من `members`،
           و`users.role` أدناه لم يعد يقرّر وصولاً — فأُزيل تحريره من هنا
@@ -1207,6 +1220,7 @@ function UsersTab() {
 
 // رفع نسخة جديدة من نظام (مع أرشفة القديمة) — §5
 function VersionUpload({ docId, version, onDone }: { docId: string; version: number; onDone: () => void }) {
+  const notice = useNotice();
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const upload = async (f: File | undefined) => {
@@ -1220,13 +1234,14 @@ function VersionUpload({ docId, version, onDone }: { docId: string; version: num
       if (!res.ok) throw new Error((await res.json()).error);
       onDone();
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر رفع النسخة. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر رفع النسخة. أعد المحاولة بعد قليل', 'error');
     } finally {
       setBusy(false);
     }
   };
   return (
     <>
+      {notice.view}
       <input ref={ref} type="file" hidden accept=".pdf,.docx,.txt,.md" onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
       <Button variant="outline" size="sm" onClick={() => ref.current?.click()} disabled={busy} title="رفع نسخة أحدث وأرشفة الحالية">
         {busy ? '…' : <><Icon.upload size={ICON_SM} aria-hidden /> نسخة جديدة</>}
@@ -1253,15 +1268,15 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
   return (
     <div style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
       <strong style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>سجل الإصدارات:</strong>
-      <ul style={{ margin: '6px 0', paddingInlineStart: 'var(--space-4)' }}>
+      <ul style={{ margin: 'var(--space-2) 0', paddingInlineStart: 'var(--space-4)' }}>
         {versions.map((v) => (
-          <li key={v.id} style={{ margin: '5px 0' }}>
+          <li key={v.id} style={{ margin: 'var(--space-1) 0' }}>
             الإصدار {v.version}
             {v.effective_from ? ` · نافذ من ${v.effective_from}` : ''}
             {v.effective_to ? ` · حتى ${v.effective_to}` : ' · (سارية)'}
             {v.note ? ` — ${v.note}` : ''}
             {'  '}
-            <Button variant="outline" size="sm" style={{ padding: '3px 10px' }} onClick={() => view(v)}>عرض</Button>
+            <Button variant="outline" size="sm" onClick={() => view(v)}>عرض</Button>
           </li>
         ))}
       </ul>
@@ -1270,17 +1285,19 @@ function VersionsList({ docId, onView }: { docId: string; onView: (t: ViewerTarg
 }
 
 function NewsTab() {
+  const notice = useNotice();
   const [news, setNews] = useState<any[]>([]);
   const [scanning, setScanning] = useState(false);
   const load = () => api.news().then((r) => setNews(r.news)).catch(() => {});
   useEffect(() => { load(); }, []);
   const scan = async () => {
     setScanning(true);
-    try { const r = await api.scanNews(); alert(`تم الرصد — العناصر الجديدة: ${isolate(formatNumber(r.found))}`); load(); }
-    catch (e: any) { alert(e.message ?? 'فشل'); } finally { setScanning(false); }
+    try { const r = await api.scanNews(); notice.show(`تم الرصد — العناصر الجديدة: ${isolate(formatNumber(r.found))}`, 'success'); load(); }
+    catch (e: any) { notice.show(e.message ?? 'فشل', 'error'); } finally { setScanning(false); }
   };
   return (
     <div>
+      {notice.view}
       <p className="source-note"><Icon.officialSource size={ICON_SM} aria-hidden /> يُرصد الجديد والمحدَّث من: جريدة أم القرى (خلاصة RSS رسمية) · هيئة الخبراء بمجلس الوزراء · المركز الوطني للوثائق والمحفوظات.</p>
       <div className="admin-actions">
         <Button size="sm" onClick={scan} disabled={scanning}>
@@ -1299,7 +1316,7 @@ function NewsTab() {
                   <TableCell style={{ fontWeight: 600 }}>{n.url ? <a href={n.url} target="_blank" rel="noopener">{n.title}</a> : n.title}</TableCell>
                   <TableCell style={{ fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)', color: 'var(--muted-foreground)' }}>{n.summary}</TableCell>
                   <TableCell>{n.kind === 'new_regulation' ? 'نظام جديد' : n.kind === 'amendment' ? 'تعديل' : 'أخرى'}</TableCell>
-                  <TableCell><Button variant="outline" size="sm" onClick={() => api.ingestNews(n.id).then(() => alert('تمت الإضافة إلى قاعدة المعرفة كمقترَح.'))}>استيعاب</Button></TableCell>
+                  <TableCell><Button variant="outline" size="sm" onClick={() => api.ingestNews(n.id).then(() => notice.show('تمت الإضافة إلى قاعدة المعرفة كمقترَح.', 'success'))}>استيعاب</Button></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -1617,6 +1634,7 @@ function AnalyticsTab() {
 }
 
 function SettingsTab() {
+  const notice = useNotice();
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [firmName, setFirmName] = useState('');
   const lhInput = useRef<HTMLInputElement>(null);
@@ -1626,7 +1644,7 @@ function SettingsTab() {
     api.settings().then((r) => { setSettings(r.settings); setFirmName(r.settings.firm_name ?? ''); }).catch(() => {});
   }, []);
 
-  const saveFirm = async () => { await api.saveSettings({ firm_name: firmName }); alert('تم الحفظ.'); };
+  const saveFirm = async () => { await api.saveSettings({ firm_name: firmName }); notice.show('تم الحفظ.', 'success'); };
 
   const uploadLetterhead = async (f: File | undefined) => {
     if (!f) return;
@@ -1639,9 +1657,9 @@ function SettingsTab() {
       if (f.type.includes('svg')) fd.append('raster', await rasterizeSvg(f), 'letterhead.png');
       const res = await fetch('/api/admin/letterhead', { method: 'POST', body: fd, credentials: 'same-origin' });
       if (!res.ok) throw new Error((await res.json()).error);
-      alert('تم رفع الترويسة. تظهر في مخرجات Word وPDF');
+      notice.show('تم رفع الترويسة. تظهر في مخرجات Word وPDF', 'success');
       api.settings().then((r) => setSettings(r.settings));
-    } catch (e: any) { alert(e.message ?? 'تعذّر الرفع. أعد المحاولة بعد قليل'); } finally { setUploading(false); }
+    } catch (e: any) { notice.show(e.message ?? 'تعذّر الرفع. أعد المحاولة بعد قليل', 'error'); } finally { setUploading(false); }
   };
 
   // يفتح صفحة طباعة بالقالب الحالي — تُراجَع الهوامش قبل تصدير مسودّة حقيقية
@@ -1666,7 +1684,8 @@ function SettingsTab() {
   };
 
   return (
-    <div style={{ maxWidth: 560 }}>
+    <div style={{ maxWidth: 'calc(var(--spacing) * 140)' }}>
+      {notice.view}
       <div className="section-title">اسم الشركة</div>
       <Input className="mb-4" aria-label="اسم الشركة" value={firmName} onChange={(e) => setFirmName(e.target.value)} placeholder="شركة ناف القانونية" />
       <Button size="sm" onClick={saveFirm}>حفظ</Button>
@@ -1774,6 +1793,7 @@ async function rasterizeSvg(file: File): Promise<Blob> {
  * تختلف باختلاف الرأسية المرفوعة، فلا تُجمَّد في الكود.
  */
 function DocTemplateFields() {
+  const notice = useNotice();
   const [t, setT] = useState<DocTemplate | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -1789,7 +1809,6 @@ function DocTemplateFields() {
     setSaving(true);
     try {
       await api.saveSettings({
-        doc_font_family: t.fontFamily,
         doc_heading_pt: String(t.headingPt),
         doc_body_pt: String(t.bodyPt),
         doc_margin_top_mm: String(t.marginTopMm),
@@ -1799,9 +1818,9 @@ function DocTemplateFields() {
       // الخادم يضبط القيم داخل حدودها، فتُقرأ ثانيةً لا يُفترض قبولها كما أُرسلت
       const r = await api.docTemplate();
       setT(r.template);
-      alert('تم الحفظ.');
+      notice.show('تم الحفظ.', 'success');
     } catch (e: any) {
-      alert(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل');
+      notice.show(e.message ?? 'تعذّر الحفظ. أعد المحاولة بعد قليل', 'error');
     } finally {
       setSaving(false);
     }
@@ -1809,20 +1828,11 @@ function DocTemplateFields() {
 
   return (
     <>
+      {notice.view}
       <div className="section-title">قالب المستند: الخط ونطاق الكتابة</div>
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
         تسري على مستندات Word وصفحات الطباعة معًا. ونطاق الكتابة هو ما يُترك للرأسية أعلى الورقة وللذيل أسفلها.
       </p>
-
-      <Field className="mb-4">
-        <Label htmlFor="tpl-font">نوع الخط</Label>
-        <Input
-          id="tpl-font"
-          value={t.fontFamily}
-          onChange={(e) => set({ fontFamily: e.target.value })}
-          placeholder="IBM Plex Sans Arabic"
-        />
-      </Field>
 
       <div className="flex flex-wrap gap-3">
         <Field className="mb-4 grow basis-36">

@@ -8,7 +8,7 @@ import { streamingConversationIds, subscribeChatActivity } from '../lib/chatStre
 import { SectionPanel, type PanelItem } from '../naf/ui/section-panel';
 import { Button } from '../naf/ui/button';
 import { PanelRecord, PanelRecordList } from '../naf/ui/panel-records';
-import { useConfirm, usePrompt } from './ConfirmDialog';
+import { confirmDialog, promptDialog } from '../naf/ui/dialogs';
 
 interface Props {
   user: User;
@@ -74,8 +74,6 @@ const ADMIN_SECTIONS: [Props['view'] | 'settings', string, keyof typeof Icon, Se
 ];
 
 export default function Sidebar(props: Props) {
-  const [confirmAction, confirmDialog] = useConfirm();
-  const [askValue, valueDialog] = usePrompt();
   const [convs, setConvs] = useState<Conversation[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
@@ -125,14 +123,14 @@ export default function Sidebar(props: Props) {
   }, [search, activeFolder]);
 
   const createFolder = async () => {
-    const name = await askValue({ title: 'قضية جديدة', label: 'اسم القضية الجديدة', action: 'إنشاء' });
+    const name = await promptDialog({ title: 'قضية جديدة', fieldLabel: 'اسم القضية الجديدة', confirmLabel: 'إنشاء', required: true });
     if (!name?.trim()) return;
     await api.createFolder(name.trim());
     loadFolders();
   };
 
   const removeFolder = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف القضية', description: 'لن تُحذف محادثاتها', action: 'حذف' }))) return;
+    if (!(await confirmDialog({ title: 'حذف القضية', description: 'لن تُحذف محادثاتها', confirmLabel: 'حذف', destructive: true }))) return;
     await api.deleteFolder(id);
     if (activeFolder === id) setActiveFolder(null);
     loadFolders();
@@ -170,14 +168,14 @@ export default function Sidebar(props: Props) {
   }, [search, activeFolder, props.refreshKey]);
 
   const del = async (id: string) => {
-    if (!(await confirmAction({ title: 'حذف هذه المحادثة', action: 'حذف' }))) return;
+    if (!(await confirmDialog({ title: 'حذف هذه المحادثة', confirmLabel: 'حذف', destructive: true }))) return;
     await api.deleteConversation(id);
     load();
     if (props.activeConv === id) props.onNewChat();
   };
 
   const rename = async (c: Conversation) => {
-    const title = await askValue({ title: 'إعادة تسمية', label: 'اسم المحادثة', defaultValue: c.title || '', action: 'حفظ' });
+    const title = await promptDialog({ title: 'إعادة تسمية', fieldLabel: 'اسم المحادثة', defaultValue: c.title || '', confirmLabel: 'حفظ', required: true });
     if (title == null || title.trim() === '' || title === c.title) return;
     await api.renameConversation(c.id, title.trim()).catch(() => {});
     load();
@@ -206,8 +204,6 @@ export default function Sidebar(props: Props) {
 
   return (
     <>
-      {confirmDialog}
-      {valueDialog}
       {/* اللوحة مركّبةً من السجلّ (naf-terms.md «محتوى لوحة الأقسام وترتيبه»):
           الرأس بلا شعار — الشعار في الشريط — ثم الإجراء والبحث، ثم التنقّل،
           ثم قائمة المحادثات. والترتيب والمقاسات للمكوّن لا للمنصة. */}

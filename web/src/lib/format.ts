@@ -232,6 +232,15 @@ export const COUNT_FORMS = {
   character: { one: "حرف واحد", two: "حرفان", few: "{n} أحرف", many: "{n} حرفاً", other: "{n} حرف" },
   attempt: { one: "محاولة واحدة", two: "محاولتان", few: "{n} محاولات", many: "{n} محاولةً", other: "{n} محاولة" },
   respondent: { one: "مجيب واحد", two: "مجيبان", few: "{n} مجيبين", many: "{n} مجيباً", other: "{n} مجيب" },
+  case: { one: "قضية واحدة", two: "قضيتان", few: "{n} قضايا", many: "{n} قضيةً", other: "{n} قضية" },
+  payment: { one: "دفعة واحدة", two: "دفعتان", few: "{n} دفعات", many: "{n} دفعةً", other: "{n} دفعة" },
+  client: { one: "عميل واحد", two: "عميلان", few: "{n} عملاء", many: "{n} عميلاً", other: "{n} عميل" },
+  invoice: { one: "فاتورة واحدة", two: "فاتورتان", few: "{n} فواتير", many: "{n} فاتورةً", other: "{n} فاتورة" },
+  suggestion: { one: "اقتراح واحد", two: "اقتراحان", few: "{n} اقتراحات", many: "{n} اقتراحاً", other: "{n} اقتراح" },
+  difference: { one: "اختلاف واحد", two: "اختلافان", few: "{n} اختلافات", many: "{n} اختلافاً", other: "{n} اختلاف" },
+  title: { one: "عنوان واحد", two: "عنوانان", few: "{n} عناوين", many: "{n} عنواناً", other: "{n} عنوان" },
+  time: { one: "مرّة واحدة", two: "مرّتان", few: "{n} مرّات", many: "{n} مرّةً", other: "{n} مرّة" },
+  row: { one: "صفّ واحد", two: "صفّان", few: "{n} صفوف", many: "{n} صفّاً", other: "{n} صفّ" },
 } satisfies Record<string, CountForms>
 
 /**

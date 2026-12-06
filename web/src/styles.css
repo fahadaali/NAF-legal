@@ -488,7 +488,7 @@ a { color: var(--primary); }
    الترويسة، فتنسدل تحتها بعرضٍ وارتفاعٍ تحدّهما الشاشة وتمرّر داخلها. */
 .notif-badge {
   position: absolute; top: calc(var(--space-1) * -1); inset-inline-end: calc(var(--space-1) * -1); min-width: var(--space-4); height: var(--space-4); padding: 0 var(--space-1);
-  border-radius: var(--radius-control); background: var(--destructive); color: var(--destructive-foreground); font-size: var(--text-sm); font-weight: 700;
+  border-radius: var(--radius-full); background: var(--destructive); color: var(--destructive-foreground); font-size: var(--text-sm); font-weight: 700;
   /* ارتفاع السطر 1 مقصود: أرقام غربية («9+») في دائرةٍ ارتفاعها --space-4 بلا
      عربيّ ولا تشكيل؛ والسطر الأطول يُخرج الرقم من الدائرة. */
   display: grid; place-items: center; line-height: 1;
