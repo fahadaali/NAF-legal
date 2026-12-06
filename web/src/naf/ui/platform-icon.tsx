@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v2.27.0 — العنصر «naf-platform-icon».
+/* من سجلّ ناف: fahadaali/naf-ui#v2.43.1 — العنصر «naf-platform-icon».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس. */
 
@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   ContactRound,
   FileChartColumn,
+  Sheet,
   FileStack,
   Gavel,
   GraduationCap,
@@ -49,6 +50,7 @@ export const PLATFORM_ICONS = {
   "clipboard-check": ClipboardCheck,
   calculator: Calculator,
   "file-chart-column": FileChartColumn,
+  sheet: Sheet,
   "graduation-cap": GraduationCap,
   headset: Headset,
   "user-round-search": UserRoundSearch,
@@ -83,10 +85,11 @@ export function isPlatformIconKey(value: unknown): value is PlatformIconKey {
 export function platformInitials(name: string): string {
   // الكلمة الأولى التي فيها حرف: «12 منصة» تُعطي «من» لا «؟».
   const words = name.trim().split(/\s+/).filter((w) => /\p{L}/u.test(w))
-  if (words.length === 0) return "؟"
-  const first = words[0].startsWith("ال") && Array.from(words[0]).length > 3
-    ? words[0].slice(2)
-    : words[0]
+  const word = words[0]
+  if (word === undefined) return "؟"
+  const first = word.startsWith("ال") && Array.from(word).length > 3
+    ? word.slice(2)
+    : word
   const letters = Array.from(first).filter((ch) => /\p{L}/u.test(ch))
   return letters.slice(0, 2).join("") || "؟"
 }
