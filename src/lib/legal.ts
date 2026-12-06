@@ -35,7 +35,7 @@
 //    مرتّبةً بـ`duplicate_index`، لا الأولى وحدها: المرسوم المعدِّل يُدخل
 //    مادةً جديدة برقم مادةٍ قائمة، وردُّ الأولى يُخفي الثانية بلا أثر.
 import { canonicalKey, normalizeArabic, normalizeArticleNo, extractArticleNo, ftsMatchExpression, stemMatchExpression } from './arabic';
-import { toHijri } from './hijri';
+import { riyadhToday, riyadhHijriToday } from './today';
 import { embed, embedBatch } from './embed';
 import { uuid } from './crypto';
 import { resolveOnImport, reopenForBatch } from './updateChecks';
@@ -1100,9 +1100,9 @@ function explicitOr(v: unknown, fallback: boolean): boolean {
   return present(v) ? truthy(v) : fallback;
 }
 
-/** تاريخ اليوم ميلادياً `YYYY-MM-DD` — تاريخُ الخادم كما يُقارَن في SQL. */
+/** تاريخ اليوم ميلادياً `YYYY-MM-DD` بتوقيت الرياض — لا تاريخ غرينتش الذي يعمل به الـWorker. */
 function gregorianToday(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return riyadhToday(now);
 }
 
 /**
@@ -4080,8 +4080,8 @@ async function expandDuplicates(env: Env, hits: LegalHit[], filters: LegalFilter
 let todayHijriCache: { on: string; value: string } | null = null;
 
 function hijriToday(now: Date): string {
-  const on = now.toISOString().slice(0, 10);
-  if (todayHijriCache?.on !== on) todayHijriCache = { on, value: toHijri(now) };
+  const on = riyadhToday(now);
+  if (todayHijriCache?.on !== on) todayHijriCache = { on, value: riyadhHijriToday(now) };
   return todayHijriCache.value;
 }
 
@@ -4093,8 +4093,8 @@ function hijriKey(value: string | null): number | null {
   return Number(m[1]) * 10_000 + Number(m[2]) * 100 + Number(m[3]);
 }
 
-function isEffectivePending(gregorian: string | null, hijri: string | null, now = new Date()): boolean {
-  if (gregorian) return gregorian > now.toISOString().slice(0, 10);
+export function isEffectivePending(gregorian: string | null, hijri: string | null, now = new Date()): boolean {
+  if (gregorian) return gregorian > riyadhToday(now);
   const from = hijriKey(hijri);
   const today = hijriKey(hijriToday(now));
   return from !== null && today !== null && from > today;

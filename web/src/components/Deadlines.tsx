@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Icon, ICON_SM } from '../lib/icons';
-import { COUNT_FORMS, formatCount, formatNumber } from '../lib/format';
+import { COUNT_FORMS, formatCount, formatDate, formatNumber } from '../lib/format';
 import { statutoryDate } from './LegalArticleView';
 import { Badge } from '../naf/ui/badge';
 import { useConfirm } from './ConfirmDialog';
@@ -15,9 +15,10 @@ import { Select } from '../naf/ui/select';
 /* «اليوم» بتوقيت الرياض لا بتوقيت غرينتش.
    `toISOString` يعطي تاريخ غرينتش، فبين منتصف الليل والثالثة فجراً بتوقيت
    الرياض كان اليوم السابق — فيظهر للمحامي يومٌ زائد على ميعادٍ نظاميّ.
-   وهذا حسابٌ لا عرض: `en-CA` يعطي YYYY-MM-DD كتاريخ الاستحقاق المخزَّن. */
+   والتاريخ من naf-format (مضبوط على الرياض) بصيغة YYYY-MM-DD كتاريخ
+   الاستحقاق المخزَّن — لا `Intl` في المكوّن (§8). */
 function daysLeft(due: string): number {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
+  const today = formatDate(new Date()).replace(/\//g, '-');
   return Math.round((Date.parse(due + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
 }
 

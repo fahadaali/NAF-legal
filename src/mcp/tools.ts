@@ -56,6 +56,7 @@ import { dualDate } from '../lib/hijri';
 import { argBool, argInt, argString } from './protocol';
 import type { McpTool, McpToolResult } from './protocol';
 import { COUNT_FORMS, formatCount } from '../lib/count';
+import { riyadhToday } from '../lib/today';
 
 /**
  * صفحةُ البحث الواحدة — حجمُ ردٍّ لا حدُّ وصول.
@@ -123,7 +124,7 @@ function isRepealedHit(h: LegalHit): boolean {
  * سابق، ولا أن يُقرأ منها ما ليس جارياً على أنه جارٍ.
  */
 function statusLines(h: LegalHit): string[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = riyadhToday();
   const lines: string[] = [];
   if (isRepealedHit(h)) {
     const how =

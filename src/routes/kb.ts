@@ -8,6 +8,7 @@ import { callClaude } from '../lib/claude';
 import { ingestDocument } from '../ingest';
 import { deleteVectors } from '../lib/legal';
 import type { Env, Variables } from '../types';
+import { riyadhToday } from '../lib/today';
 
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 app.use('*', requireAuth, requireAdmin);
@@ -310,7 +311,7 @@ app.post('/documents/:id/versions', async (c) => {
       `INSERT INTO kb_document_versions (id, kb_document_id, version, text_r2_key, file_r2_key, effective_to, note, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(uuid(), id, oldVersion, oldKey, doc.r2_key, new Date(now).toISOString().slice(0, 10), 'أُرشِفت عند رفع نسخة أحدث', now)
+      .bind(uuid(), id, oldVersion, oldKey, doc.r2_key, riyadhToday(new Date(now)), 'أُرشِفت عند رفع نسخة أحدث', now)
       .run();
   }
 
