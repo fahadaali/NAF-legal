@@ -53,7 +53,9 @@ export const DOC_TEMPLATE_KEYS = [
  */
 export function normalizeDocTemplate(raw: Record<string, string | undefined>): DocTemplate {
   return {
-    fontFamily: fontName(raw.doc_font_family) ?? DOC_TEMPLATE_DEFAULTS.fontFamily,
+    /* الخط ثابت: الطباعة وملف Word بخطّ البريد وحده (CLAUDE.md §1، naf-ui v2.31.0)،
+       فلا يُقرأ `doc_font_family` المحفوظ من قبل. */
+    fontFamily: DOC_TEMPLATE_DEFAULTS.fontFamily,
     headingPt: num(raw.doc_heading_pt, DOC_TEMPLATE_DEFAULTS.headingPt, 8, 48),
     bodyPt: num(raw.doc_body_pt, DOC_TEMPLATE_DEFAULTS.bodyPt, 8, 24),
     marginTopMm: num(raw.doc_margin_top_mm, DOC_TEMPLATE_DEFAULTS.marginTopMm, 0, 120),

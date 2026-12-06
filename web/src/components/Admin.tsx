@@ -1789,7 +1789,6 @@ function DocTemplateFields() {
     setSaving(true);
     try {
       await api.saveSettings({
-        doc_font_family: t.fontFamily,
         doc_heading_pt: String(t.headingPt),
         doc_body_pt: String(t.bodyPt),
         doc_margin_top_mm: String(t.marginTopMm),
@@ -1813,16 +1812,6 @@ function DocTemplateFields() {
       <p style={{ color: 'var(--muted-foreground)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>
         تسري على مستندات Word وصفحات الطباعة معًا. ونطاق الكتابة هو ما يُترك للرأسية أعلى الورقة وللذيل أسفلها.
       </p>
-
-      <Field className="mb-4">
-        <Label htmlFor="tpl-font">نوع الخط</Label>
-        <Input
-          id="tpl-font"
-          value={t.fontFamily}
-          onChange={(e) => set({ fontFamily: e.target.value })}
-          placeholder="IBM Plex Sans Arabic"
-        />
-      </Field>
 
       <div className="flex flex-wrap gap-3">
         <Field className="mb-4 grow basis-36">
