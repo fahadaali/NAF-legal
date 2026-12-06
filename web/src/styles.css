@@ -762,6 +762,9 @@ button svg, .verify-badge svg, .modal-title svg,
 /* ثلاثة أعمدة على الشاشة الواسعة، وواحدٌ تحت الآخر على الضيّقة: ثلاثة نصوص
    طويلة في أعمدةٍ ضيّقة لا تُقرأ. */
 .review-panes { display: grid; gap: var(--space-3); grid-template-columns: 1fr; margin-block: var(--space-3); }
+/* مؤقّت: 960 حتى يصدر حاوي مساحة العمل `naf-workspace` من naf-ui#103، ثم تصير
+   الأعمدة الثلاثة `@container naf-workspace (width >= 56rem)`. نقطة 900 تضيّقها:
+   مساحة العمل عندها 426 بكسل. */
 @media (min-width: 960px) { .review-panes { grid-template-columns: 1fr 1fr 1fr; } }
 .review-panes-wrap + .review-panes-wrap { border-top: 1px solid var(--border); padding-top: var(--space-3); }
 .review-raw {
