@@ -350,15 +350,25 @@ export const Rail = React.forwardRef<HTMLElement, RailProps>(
       }
     }, [menuOpen])
 
-    function onPlatformClick(id: string, event: React.MouseEvent<HTMLAnchorElement>) {
+    function onPlatformClick(
+      id: string,
+      href: string,
+      event: React.MouseEvent<HTMLAnchorElement>
+    ) {
       /* اللسان نفسه وحده: ضغطةٌ بزرّ آخر أو بمُعدِّل تفتح لساناً جديداً ويبقى
          القارئ هنا، وطبقةٌ تظهر له عندئذٍ لا شيء يزيلها. والمنصة المفتوحة
          نفسها لا انتقال إليها. */
       if (event.defaultPrevented || event.button !== 0) return
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
       if (id === currentId) return
+      event.preventDefault()
       closeSheet()
       setSwitchTo(id)
+      /* إطاران لا واحد: الأول يُرسم فيه ما كتبه React، والثاني يبدأ بعد أن
+         بلغ ذلك الرسمُ الشاشة. فلا تبدأ التحويلة إلا والطبقة وحركتها قائمتان. */
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => window.location.assign(href))
+      )
     }
 
     return (
@@ -381,7 +391,7 @@ export const Rail = React.forwardRef<HTMLElement, RailProps>(
               label={platform.name}
               current={platform.id === currentId}
               icon={<PlatformIcon icon={platform.icon} name={platform.name} />}
-              onClick={(event) => onPlatformClick(platform.id, event)}
+              onClick={(event) => onPlatformClick(platform.id, platform.href, event)}
             />
           ))}
         </div>
@@ -423,7 +433,7 @@ export const Rail = React.forwardRef<HTMLElement, RailProps>(
                           closeSheet()
                           return
                         }
-                        onPlatformClick(platform.id, event)
+                        onPlatformClick(platform.id, platform.href, event)
                       }}
                     >
                       <span className="naf-rail-platforms-icon">
