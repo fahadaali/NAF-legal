@@ -71,7 +71,9 @@ app.get('/appearance', async (c) => {
     if (res) console.error(`naf-hub: appearance ${res.status}`);
     return c.json({ appearance: null }, 502);
   }
-  return c.json({ appearance: await res.json().catch(() => null) });
+  // الردّ في غلاف { appearance } — السجلّ داخله (naf-appearance.md).
+  const body = (await res.json().catch(() => null)) as { appearance?: unknown } | null;
+  return c.json({ appearance: body?.appearance ?? null });
 });
 
 /**
