@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
 import {
-  applyAppearance,
-  parseAppearance,
+  applySnapshotAppearance,
+  commitTheme,
+  flushPendingTheme,
   readCachedAppearance,
+  syncAccountAppearance,
   type AppearancePrefs,
-} from '../naf/ui/appearance-settings';
+} from '../naf/lib/appearance';
 import type { ThemeChoice } from '../naf/ui/theme-toggle';
 
 /* ═══ المظهر من حساب القارئ — عقد المظهر، fahadaali/naf-ui#v2.10.0 ═══
@@ -15,19 +17,28 @@ import type { ThemeChoice } from '../naf/ui/theme-toggle';
    تحفظ نسخةً خاصة بها — ما يكتبه applyAppearance في المتصفّح ذاكرةٌ مؤقتة
    لمنع الوميض، لا مصدر.
 
-   - عند الدخول: `appearance` من رمز المركز (`/api/auth/me`)، أو قراءة الحساب
-     إن لم يحمله الرمز.
+   - عند الدخول: لقطة `appearance` في رمز المركز (`/api/auth/me`) قيمةٌ وقت
+     الإصدار لا مصدر، فتُطبَّق لمتصفّحٍ لا نسخة فيه فقط
+     (`applySnapshotAppearance`)؛ ثم يُقرأ الحساب نفسه دائماً.
    - عند العودة إلى الصفحة: قراءة الحساب ثانيةً، فقارئٌ غيّر الوضع في منصةٍ
-     أخرى يجد هذه على اختياره الجديد.
-   - عند الاختيار من قائمة الحساب: يُطبَّق فوراً ثم يُكتب. وفشلُ الكتابة لا
-     يُعوَّض بنسخةٍ هنا: القراءة التالية تعيد ما في الحساب.
+     أخرى يجد هذه على اختياره الجديد. وكل قراءة تمرّ على `syncAccountAppearance`:
+     ردٌّ ناقص يُهمل، واختيارٌ لم يقرّه الحساب بعد يبقى مطبّقاً ويُعاد إرساله.
+   - عند الاختيار من قائمة الحساب: `commitTheme` يطبّقه فوراً ويعلّقه ثم يكتبه.
+     وفشلُ الكتابة لا يُبلَع: يبقى معلّقاً حتى يقرّه الحساب.
 
    وهذا الملف حلّ محلّ `lib/theme.ts`، وقد حُذف. */
+
+/** يكتب الوضع إلى الحساب عبر خادم المنصة؛ true فقط إن أقرّ المركز. */
+const writeTheme = (theme: ThemeChoice): Promise<boolean> =>
+  api.saveAccountTheme(theme).then(
+    (r) => r?.ok === true,
+    () => false,
+  );
 
 export function useAccountAppearance(signedIn: boolean): {
   theme: ThemeChoice;
   setTheme: (theme: ThemeChoice) => void;
-  /** يطبّق سجلّ المظهر الذي حمله رمز المركز، أو يقرأ الحساب إن لم يحمله. */
+  /** لقطة المظهر في رمز المركز — تُطبَّق لمتصفّحٍ لا نسخة فيه، ثم يُقرأ الحساب. */
   applyFromSession: (value: unknown) => void;
 } {
   // يبدأ بما طبّقه سطر الإقلاع من نسخة المتصفّح، ثم يغلبه ما في الحساب.
@@ -35,35 +46,29 @@ export function useAccountAppearance(signedIn: boolean): {
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
 
-  const applyAccount = useCallback((value: unknown) => {
-    const next = parseAppearance(value);
-    applyAppearance(next);
-    setPrefs(next);
-  }, []);
-
   const readAccount = useCallback(async () => {
     try {
       const r = await api.accountAppearance();
-      if (r?.appearance) applyAccount(r.appearance);
+      const next = syncAccountAppearance(r?.appearance, writeTheme);
+      if (next) setPrefs(next);
+      else void flushPendingTheme(writeTheme);
     } catch {
-      // المركز غير متاح — يبقى المطبَّق، والقراءة التالية تعيد ما في الحساب.
+      // المركز غير متاح — يبقى المطبَّق، ويُعاد إرسال المعلّق.
+      void flushPendingTheme(writeTheme);
     }
-  }, [applyAccount]);
+  }, []);
 
   const applyFromSession = useCallback(
     (value: unknown) => {
-      if (value) applyAccount(value);
-      else void readAccount();
+      const applied = applySnapshotAppearance(value);
+      if (applied) setPrefs(applied);
+      void readAccount();
     },
-    [applyAccount, readAccount]
+    [readAccount]
   );
 
   const setTheme = useCallback((theme: ThemeChoice) => {
-    // يُطبَّق أولاً: لا ينتظر القارئ الشبكة ليرى ما اختاره.
-    const next = { ...prefsRef.current, theme };
-    applyAppearance(next);
-    setPrefs(next);
-    api.saveAccountTheme(theme).catch(() => {});
+    setPrefs(commitTheme(prefsRef.current, theme, writeTheme));
   }, []);
 
   useEffect(() => {
