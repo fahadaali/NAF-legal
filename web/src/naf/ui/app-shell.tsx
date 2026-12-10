@@ -1,4 +1,4 @@
-/* من سجلّ ناف: fahadaali/naf-ui#v3.0.0 — العنصر «naf-app-shell».
+/* من سجلّ ناف: fahadaali/naf-ui#v3.0.1 — العنصر «naf-app-shell».
    منقول كما هو عدا مسارات الاستيراد المحلية. لا تعدّل هذا الملف —
    أي تغيير يحدث في السجلّ أولاً ثم يُنقل إلى المنصات الخمس.
    أنماطه في ../naf-app-shell.css و../naf-platform-switch.css، وهي مستوردة من main.tsx. */
