@@ -120,22 +120,22 @@ export default function NotificationBell({ state }: { state: NotificationsState 
         <Icon.notifications aria-hidden />
         <UnreadBadge unread={unread} />
       </Button>
-      {open && (
-        <div className="naf-header-panel">
-          <div className="notif-head">الإشعارات</div>
-          {items.length === 0 ? (
-            <div className="empty-state" style={{ padding: 'var(--space-6)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا إشعارات جديدة.</div>
-          ) : (
-            items.map((n) => (
-              <div key={n.id} className={`notif-item ${n.read_at ? '' : 'unread'}`}>
-                <div className="notif-title">{n.title}</div>
-                {n.body && <div className="notif-body">{n.body}</div>}
-                <div className="notif-time"><bdi>{formatDate(n.created_at)} {formatTime(n.created_at)}</bdi></div>
-              </div>
-            ))
-          )}
-        </div>
-      )}
+      {/* تبقى في الشجرة مطويّةً: الخروج حركةٌ تكتمل قبل أن تُخفى، والأنماط
+          تتكفّل بذلك من `data-state` (naf-app-shell.css «طبقاتٌ عابرة»). */}
+      <div className="naf-header-panel" data-state={open ? 'open' : 'closed'}>
+        <div className="notif-head">الإشعارات</div>
+        {items.length === 0 ? (
+          <div className="empty-state" style={{ padding: 'var(--space-6)', fontSize: 'var(--text-sm)', lineHeight: 'var(--text-sm--line-height)' }}>لا إشعارات جديدة.</div>
+        ) : (
+          items.map((n) => (
+            <div key={n.id} className={`notif-item ${n.read_at ? '' : 'unread'}`}>
+              <div className="notif-title">{n.title}</div>
+              {n.body && <div className="notif-body">{n.body}</div>}
+              <div className="notif-time"><bdi>{formatDate(n.created_at)} {formatTime(n.created_at)}</bdi></div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }
